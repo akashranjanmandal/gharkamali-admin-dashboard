@@ -39,6 +39,10 @@ export default function LeadsPage() {
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
+  // Date range: presets + custom from/to. Applies to KPIs, charts and table.
+  const [preset, setPreset] = useState<'all' | 'today' | '7d' | 'month' | 'lastmonth' | 'custom'>('all');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [selected, setSelected] = useState<Lead | null>(null);
   const [editNotes, setEditNotes] = useState('');
   const [editFollowUp, setEditFollowUp] = useState('');
@@ -93,36 +97,81 @@ export default function LeadsPage() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  // ── Derived stats ──
+  // ── Date range bounds (local dates, not UTC) ──
+  const bounds = useMemo(() => {
+    const d = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const now = new Date();
+    switch (preset) {
+      case 'today': return { from: d(now), to: d(now) };
+      case '7d': { const f = new Date(); f.setDate(f.getDate() - 6); return { from: d(f), to: d(now) }; }
+      case 'month': return { from: d(new Date(now.getFullYear(), now.getMonth(), 1)), to: d(now) };
+      case 'lastmonth': return {
+        from: d(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
+        to: d(new Date(now.getFullYear(), now.getMonth(), 0)),
+      };
+      case 'custom': return { from: fromDate || null, to: toDate || null };
+      default: return { from: null, to: null };
+    }
+  }, [preset, fromDate, toDate]);
+
+  // Leads inside the selected date range (everything below derives from this).
+  const dateFiltered = useMemo(() => leads.filter(l => {
+    const k = dayKey(leadDate(l));
+    if (bounds.from && k < bounds.from) return false;
+    if (bounds.to && k > bounds.to) return false;
+    return true;
+  }), [leads, bounds]);
+
+  // ── Derived stats (within the range) ──
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: leads.length };
+    const c: Record<string, number> = { all: dateFiltered.length };
     for (const s of STATUSES) c[s.key] = 0;
-    for (const l of leads) c[l.status] = (c[l.status] || 0) + 1;
+    for (const l of dateFiltered) c[l.status] = (c[l.status] || 0) + 1;
     return c;
-  }, [leads]);
-  const conversion = leads.length ? Math.round(((counts.booked || 0) / leads.length) * 100) : 0;
+  }, [dateFiltered]);
+  const conversion = dateFiltered.length ? Math.round(((counts.booked || 0) / dateFiltered.length) * 100) : 0;
+  // The follow-up queue is an action list — it ignores the date range on purpose.
   const followUpsDue = useMemo(() => leads.filter(l => l.follow_up_on && l.follow_up_on <= todayStr() && !['booked', 'not_interested', 'invalid'].includes(l.status)).length, [leads]);
 
-  // Leads per day — last 30 days.
+  // Volume chart: daily bars for spans up to ~10 weeks, monthly beyond that.
   const perDay = useMemo(() => {
-    const days: string[] = [];
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date(); d.setDate(d.getDate() - i);
-      days.push(d.toISOString().slice(0, 10));
+    const d = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    let from = bounds.from;
+    let to = bounds.to || d(new Date());
+    if (!from) { const f = new Date(); f.setDate(f.getDate() - 29); from = d(f); } // default view: last 30 days
+    const fromD = new Date(from + 'T00:00:00'), toD = new Date(to + 'T00:00:00');
+    const spanDays = Math.round((toD.getTime() - fromD.getTime()) / 864e5) + 1;
+    if (spanDays <= 0) return { labels: [], values: [], caption: '' };
+
+    if (spanDays <= 70) {
+      const days: string[] = [];
+      for (let x = new Date(fromD); x <= toD; x.setDate(x.getDate() + 1)) days.push(d(x));
+      const m = new Map(days.map(k => [k, 0]));
+      for (const l of dateFiltered) { const k = dayKey(leadDate(l)); if (m.has(k)) m.set(k, (m.get(k) || 0) + 1); }
+      return {
+        labels: days.map(k => new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })),
+        values: days.map(k => m.get(k) || 0),
+        caption: 'per day',
+      };
     }
-    const m = new Map(days.map(d => [d, 0]));
-    for (const l of leads) {
-      const k = dayKey(leadDate(l));
-      if (m.has(k)) m.set(k, (m.get(k) || 0) + 1);
+    const months: string[] = [];
+    for (let x = new Date(fromD.getFullYear(), fromD.getMonth(), 1); x <= toD; x.setMonth(x.getMonth() + 1)) {
+      months.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`);
     }
-    return { labels: days.map(d => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })), values: days.map(d => m.get(d) || 0) };
-  }, [leads]);
+    const m = new Map(months.map(k => [k, 0]));
+    for (const l of dateFiltered) { const k = dayKey(leadDate(l)).slice(0, 7); if (m.has(k)) m.set(k, (m.get(k) || 0) + 1); }
+    return {
+      labels: months.map(k => new Date(k + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })),
+      values: months.map(k => m.get(k) || 0),
+      caption: 'per month',
+    };
+  }, [dateFiltered, bounds]);
 
   // Top sources (fall back to cities when the sheet has no source column).
   const topGroups = useMemo(() => {
     const bySource = new Map<string, number>();
     const byCity = new Map<string, number>();
-    for (const l of leads) {
+    for (const l of dateFiltered) {
       if (l.source) bySource.set(l.source, (bySource.get(l.source) || 0) + 1);
       if (l.city) byCity.set(l.city, (byCity.get(l.city) || 0) + 1);
     }
@@ -130,18 +179,44 @@ export default function LeadsPage() {
     const label = bySource.size ? 'Leads by source' : 'Leads by city';
     const sorted = [...pick.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
     return { label, labels: sorted.map(x => x[0]), values: sorted.map(x => x[1]) };
-  }, [leads]);
+  }, [dateFiltered]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return leads.filter(l => {
+    return dateFiltered.filter(l => {
       if (statusFilter === 'due') {
         if (!(l.follow_up_on && l.follow_up_on <= todayStr() && !['booked', 'not_interested', 'invalid'].includes(l.status))) return false;
       } else if (statusFilter !== 'all' && l.status !== statusFilter) return false;
       if (!q) return true;
       return [l.name, l.phone, l.email, l.city, l.service, l.source, l.notes].some(v => String(v || '').toLowerCase().includes(q));
     });
-  }, [leads, statusFilter, search]);
+  }, [dateFiltered, statusFilter, search]);
+
+  // Excel-friendly CSV of the CURRENT view (date + status + search filters):
+  // panel-managed fields first, then every sheet column verbatim.
+  const downloadCsv = () => {
+    const rawKeys: string[] = [];
+    const parsedRaw = filtered.map(l => {
+      try { return JSON.parse(l.raw || '{}') as Record<string, string>; } catch { return {}; }
+    });
+    for (const r of parsedRaw) for (const k of Object.keys(r)) if (!rawKeys.includes(k)) rawKeys.push(k);
+    const cols = ['Panel Status', 'Follow-up Date', 'Panel Notes', ...rawKeys];
+    const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [
+      cols.map(esc).join(','),
+      ...filtered.map((l, i) => [
+        statusMeta(l.status).label, l.follow_up_on || '', l.notes || '',
+        ...rawKeys.map(k => parsedRaw[i][k] ?? ''),
+      ].map(esc).join(',')),
+    ];
+    const range = bounds.from || bounds.to ? `_${bounds.from || 'start'}_to_${bounds.to || 'today'}` : '';
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `gkm-leads${range}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(a.href);
+  };
 
   const openLead = (l: Lead) => { setSelected(l); setEditNotes(l.notes || ''); setEditFollowUp(l.follow_up_on || ''); };
   const rawFields = useMemo(() => {
@@ -255,6 +330,23 @@ function doGet(e) {
         </div>
       )}
 
+      {/* Date range filter — drives the KPIs, charts and table below */}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
+        {([['all', 'All time'], ['today', 'Today'], ['7d', 'Last 7 days'], ['month', 'This month'], ['lastmonth', 'Last month'], ['custom', 'Custom']] as const).map(([k, label]) => (
+          <button key={k} className={`btn btn-sm ${preset === k ? 'btn-primary' : 'btn-outline'}`} onClick={() => setPreset(k)}>{label}</button>
+        ))}
+        {preset === 'custom' && (
+          <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <input type="date" className="input" style={{ padding: '6px 10px', width: 150 }} value={fromDate} max={toDate || undefined} onChange={e => setFromDate(e.target.value)} />
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>to</span>
+            <input type="date" className="input" style={{ padding: '6px 10px', width: 150 }} value={toDate} min={fromDate || undefined} onChange={e => setToDate(e.target.value)} />
+          </span>
+        )}
+        <button className="btn btn-sm btn-outline" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }} onClick={downloadCsv} disabled={filtered.length === 0}>
+          ⬇ Download CSV ({filtered.length})
+        </button>
+      </div>
+
       {/* KPI row — value in ink, identity carried by the dot, not the number */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 16 }}>
         {[
@@ -284,8 +376,10 @@ function doGet(e) {
       <div className="leads-charts">
         {/* Daily volume — thin rounded bars, one hue, recessive grid */}
         <div style={{ ...card, minWidth: 0 }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 2 }}>Leads per day</div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>Last 30 days · {perDay.values.reduce((s, v) => s + v, 0)} leads</div>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 2 }}>Lead volume</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
+            {preset === 'all' ? 'Last 30 days' : perDay.caption === 'per month' ? 'Monthly' : 'Daily'} · {perDay.values.reduce((s, v) => s + v, 0)} leads
+          </div>
           <div style={{ height: 240 }}>
             <Bar
               data={{
