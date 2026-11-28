@@ -12,7 +12,7 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarEleme
 type Lead = {
   id: number; name?: string; phone?: string; email?: string; city?: string;
   service?: string; source?: string; sheet_date?: string; raw?: string;
-  status: string; notes?: string; follow_up_on?: string;
+  status: string; notes?: string; follow_up_on?: string; follow_up_time?: string;
   createdAt?: string; created_at?: string;
 };
 
@@ -34,6 +34,22 @@ const fmtDT = (v?: string) => {
 };
 const dayKey = (v: string) => String(v).slice(0, 10);
 const todayStr = () => new Date().toISOString().slice(0, 10);
+const fmtTime12 = (t?: string) => {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'pm' : 'am'}`;
+};
+// A follow-up is due once its date has passed — or today, once its time has.
+const isDue = (l: Lead) => {
+  if (!l.follow_up_on || ['booked', 'not_interested', 'invalid'].includes(l.status)) return false;
+  const today = todayStr();
+  if (l.follow_up_on < today) return true;
+  if (l.follow_up_on > today) return false;
+  if (!l.follow_up_time) return true;
+  const now = new Date();
+  const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return l.follow_up_time.slice(0, 5) <= hm;
+};
 
 export default function LeadsPage() {
   const qc = useQueryClient();
@@ -46,6 +62,7 @@ export default function LeadsPage() {
   const [selected, setSelected] = useState<Lead | null>(null);
   const [editNotes, setEditNotes] = useState('');
   const [editFollowUp, setEditFollowUp] = useState('');
+  const [editFollowUpTime, setEditFollowUpTime] = useState('');
   const [showConfig, setShowConfig] = useState(false);
   const [configMode, setConfigMode] = useState<'private' | 'link'>('private');
   const [sheetUrl, setSheetUrl] = useState('');
@@ -131,7 +148,7 @@ export default function LeadsPage() {
   }, [dateFiltered]);
   const conversion = dateFiltered.length ? Math.round(((counts.booked || 0) / dateFiltered.length) * 100) : 0;
   // The follow-up queue is an action list — it ignores the date range on purpose.
-  const followUpsDue = useMemo(() => leads.filter(l => l.follow_up_on && l.follow_up_on <= todayStr() && !['booked', 'not_interested', 'invalid'].includes(l.status)).length, [leads]);
+  const followUpsDue = useMemo(() => leads.filter(isDue).length, [leads]);
 
   // Volume chart: daily bars for spans up to ~10 weeks, monthly beyond that.
   const perDay = useMemo(() => {
@@ -185,7 +202,7 @@ export default function LeadsPage() {
     const q = search.trim().toLowerCase();
     return dateFiltered.filter(l => {
       if (statusFilter === 'due') {
-        if (!(l.follow_up_on && l.follow_up_on <= todayStr() && !['booked', 'not_interested', 'invalid'].includes(l.status))) return false;
+        if (!isDue(l)) return false;
       } else if (statusFilter !== 'all' && l.status !== statusFilter) return false;
       if (!q) return true;
       return [l.name, l.phone, l.email, l.city, l.service, l.source, l.notes].some(v => String(v || '').toLowerCase().includes(q));
@@ -200,12 +217,12 @@ export default function LeadsPage() {
       try { return JSON.parse(l.raw || '{}') as Record<string, string>; } catch { return {}; }
     });
     for (const r of parsedRaw) for (const k of Object.keys(r)) if (!rawKeys.includes(k)) rawKeys.push(k);
-    const cols = ['Panel Status', 'Follow-up Date', 'Panel Notes', ...rawKeys];
+    const cols = ['Panel Status', 'Follow-up Date', 'Follow-up Time', 'Panel Notes', ...rawKeys];
     const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [
       cols.map(esc).join(','),
       ...filtered.map((l, i) => [
-        statusMeta(l.status).label, l.follow_up_on || '', l.notes || '',
+        statusMeta(l.status).label, l.follow_up_on || '', l.follow_up_time ? fmtTime12(l.follow_up_time) : '', l.notes || '',
         ...rawKeys.map(k => parsedRaw[i][k] ?? ''),
       ].map(esc).join(',')),
     ];
@@ -218,7 +235,7 @@ export default function LeadsPage() {
     URL.revokeObjectURL(a.href);
   };
 
-  const openLead = (l: Lead) => { setSelected(l); setEditNotes(l.notes || ''); setEditFollowUp(l.follow_up_on || ''); };
+  const openLead = (l: Lead) => { setSelected(l); setEditNotes(l.notes || ''); setEditFollowUp(l.follow_up_on || ''); setEditFollowUpTime(l.follow_up_time ? l.follow_up_time.slice(0, 5) : ''); };
   const rawFields = useMemo(() => {
     if (!selected?.raw) return [] as [string, string][];
     try { return Object.entries(JSON.parse(selected.raw)).filter(([, v]) => String(v).trim() !== '') as [string, string][]; } catch { return []; }
@@ -504,7 +521,7 @@ function doGet(e) {
                 <tr><td colSpan={9} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>No leads match.</td></tr>
               ) : filtered.map(l => {
                 const m = statusMeta(l.status);
-                const due = l.follow_up_on && l.follow_up_on <= todayStr() && !['booked', 'not_interested', 'invalid'].includes(l.status);
+                const due = isDue(l);
                 return (
                   <tr key={l.id} onClick={() => openLead(l)} style={{ borderTop: '1px solid var(--border)', cursor: 'pointer' }}>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', color: 'var(--text-muted)' }}>{fmtDT(leadDate(l))}</td>
@@ -517,7 +534,9 @@ function doGet(e) {
                       <span style={{ background: m.bg, color: m.color, fontWeight: 700, fontSize: '0.72rem', borderRadius: 999, padding: '4px 10px', whiteSpace: 'nowrap' }}>{m.label}</span>
                     </td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', color: due ? '#b91c1c' : 'var(--text-muted)', fontWeight: due ? 800 : 500 }}>
-                      {l.follow_up_on ? new Date(l.follow_up_on + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—'}{due ? ' · due' : ''}
+                      {l.follow_up_on
+                        ? `${new Date(l.follow_up_on + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}${l.follow_up_time ? ` · ${fmtTime12(l.follow_up_time)}` : ''}`
+                        : '—'}{due ? ' · due' : ''}
                     </td>
                     <td style={{ padding: '11px 14px', color: 'var(--text-muted)' }}>{l.notes ? '📝' : ''}</td>
                   </tr>
@@ -585,9 +604,15 @@ function doGet(e) {
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 14, marginBottom: 18 }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-2)', marginBottom: 5 }}>Follow-up date</label>
-                    <input type="date" className="input" value={editFollowUp} onChange={e => setEditFollowUp(e.target.value)} />
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-2)', marginBottom: 5 }}>Follow-up date</label>
+                      <input type="date" className="input" value={editFollowUp} onChange={e => setEditFollowUp(e.target.value)} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-2)', marginBottom: 5 }}>Time (optional)</label>
+                      <input type="time" className="input" value={editFollowUpTime} onChange={e => setEditFollowUpTime(e.target.value)} disabled={!editFollowUp} />
+                    </div>
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-2)', marginBottom: 5 }}>Notes</label>
@@ -619,7 +644,7 @@ function doGet(e) {
                 <button className="btn btn-ghost" onClick={() => setSelected(null)}>Close</button>
                 <button className="btn btn-primary" style={{ flex: 1 }}
                   disabled={updateMut.isPending}
-                  onClick={() => updateMut.mutate({ id: selected.id, body: { notes: editNotes, follow_up_on: editFollowUp || null } }, { onSuccess: () => toast.success('Saved') })}>
+                  onClick={() => updateMut.mutate({ id: selected.id, body: { notes: editNotes, follow_up_on: editFollowUp || null, follow_up_time: (editFollowUp && editFollowUpTime) || null } }, { onSuccess: () => toast.success('Saved') })}>
                   {updateMut.isPending ? 'Saving…' : 'Save notes & follow-up'}
                 </button>
               </div>
