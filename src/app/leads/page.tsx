@@ -13,6 +13,7 @@ type Lead = {
   id: number; name?: string; phone?: string; email?: string; city?: string;
   service?: string; source?: string; sheet_date?: string; raw?: string;
   status: string; notes?: string; follow_up_on?: string; follow_up_time?: string;
+  status_updated_at?: string; status_updated_by_name?: string;
   createdAt?: string; created_at?: string;
 };
 
@@ -217,12 +218,12 @@ export default function LeadsPage() {
       try { return JSON.parse(l.raw || '{}') as Record<string, string>; } catch { return {}; }
     });
     for (const r of parsedRaw) for (const k of Object.keys(r)) if (!rawKeys.includes(k)) rawKeys.push(k);
-    const cols = ['Panel Status', 'Follow-up Date', 'Follow-up Time', 'Panel Notes', ...rawKeys];
+    const cols = ['Panel Status', 'Follow-up Date', 'Follow-up Time', 'Panel Notes', 'Handled By', ...rawKeys];
     const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [
       cols.map(esc).join(','),
       ...filtered.map((l, i) => [
-        statusMeta(l.status).label, l.follow_up_on || '', l.follow_up_time ? fmtTime12(l.follow_up_time) : '', l.notes || '',
+        statusMeta(l.status).label, l.follow_up_on || '', l.follow_up_time ? fmtTime12(l.follow_up_time) : '', l.notes || '', l.status_updated_by_name || '',
         ...rawKeys.map(k => parsedRaw[i][k] ?? ''),
       ].map(esc).join(',')),
     ];
@@ -509,16 +510,16 @@ function doGet(e) {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
             <thead>
               <tr style={{ background: 'var(--bg-muted, #f6f7f6)', textAlign: 'left' }}>
-                {['Date', 'Name', 'Phone', 'City', 'Interested in', 'Source', 'Status', 'Follow-up', ''].map(h => (
+                {['Date', 'Name', 'Phone', 'City', 'Interested in', 'Source', 'Status', 'Follow-up', 'Handled by', ''].map(h => (
                   <th key={h} style={{ padding: '11px 14px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {isLoading ? (
-                <tr><td colSpan={9} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>Loading leads…</td></tr>
+                <tr><td colSpan={10} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>Loading leads…</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={9} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>No leads match.</td></tr>
+                <tr><td colSpan={10} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>No leads match.</td></tr>
               ) : filtered.map(l => {
                 const m = statusMeta(l.status);
                 const due = isDue(l);
@@ -537,6 +538,10 @@ function doGet(e) {
                       {l.follow_up_on
                         ? `${new Date(l.follow_up_on + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}${l.follow_up_time ? ` · ${fmtTime12(l.follow_up_time)}` : ''}`
                         : '—'}{due ? ' · due' : ''}
+                    </td>
+                    <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', color: l.status_updated_by_name ? 'var(--text-2, #3f3f46)' : 'var(--text-muted)', fontWeight: l.status_updated_by_name ? 600 : 500 }}
+                      title={l.status_updated_by_name ? `Last action by ${l.status_updated_by_name}${l.status_updated_at ? ` · ${fmtDT(l.status_updated_at)}` : ''}` : undefined}>
+                      {l.status_updated_by_name || '—'}
                     </td>
                     <td style={{ padding: '11px 14px', color: 'var(--text-muted)' }}>{l.notes ? '📝' : ''}</td>
                   </tr>
@@ -562,7 +567,10 @@ function doGet(e) {
                     <h2 style={{ fontWeight: 800, fontSize: '1.15rem', lineHeight: 1.2 }}>{selected.name || 'Lead'}</h2>
                     <span style={{ background: sm.bg, color: sm.color, fontWeight: 700, fontSize: '0.7rem', borderRadius: 999, padding: '3px 10px' }}>{sm.label}</span>
                   </div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginTop: 4 }}>{fmtDT(leadDate(selected))}{selected.city ? ` · ${selected.city}` : ''}</div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginTop: 4 }}>
+                    {fmtDT(leadDate(selected))}{selected.city ? ` · ${selected.city}` : ''}
+                    {selected.status_updated_by_name ? ` · handled by ${selected.status_updated_by_name}${selected.status_updated_at ? ` (${fmtDT(selected.status_updated_at)})` : ''}` : ''}
+                  </div>
                 </div>
                 {selected.phone && (
                   <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
