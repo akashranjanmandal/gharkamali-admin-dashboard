@@ -64,6 +64,7 @@ export default function LeadsPage() {
   const [editNotes, setEditNotes] = useState('');
   const [editFollowUp, setEditFollowUp] = useState('');
   const [editFollowUpTime, setEditFollowUpTime] = useState('');
+  const [editStatus, setEditStatus] = useState('new');
   const [showConfig, setShowConfig] = useState(false);
   const [configMode, setConfigMode] = useState<'private' | 'link'>('private');
   const [sheetUrl, setSheetUrl] = useState('');
@@ -236,7 +237,7 @@ export default function LeadsPage() {
     URL.revokeObjectURL(a.href);
   };
 
-  const openLead = (l: Lead) => { setSelected(l); setEditNotes(l.notes || ''); setEditFollowUp(l.follow_up_on || ''); setEditFollowUpTime(l.follow_up_time ? l.follow_up_time.slice(0, 5) : ''); };
+  const openLead = (l: Lead) => { setSelected(l); setEditStatus(l.status); setEditNotes(l.notes || ''); setEditFollowUp(l.follow_up_on || ''); setEditFollowUpTime(l.follow_up_time ? l.follow_up_time.slice(0, 5) : ''); };
   const rawFields = useMemo(() => {
     if (!selected?.raw) return [] as [string, string][];
     try { return Object.entries(JSON.parse(selected.raw)).filter(([, v]) => String(v).trim() !== '') as [string, string][]; } catch { return []; }
@@ -593,10 +594,10 @@ function doGet(e) {
                 <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 8 }}>Status</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 18 }}>
                   {STATUSES.map(s => {
-                    const active = selected.status === s.key;
+                    const active = editStatus === s.key;
                     return (
                       <button key={s.key}
-                        onClick={() => updateMut.mutate({ id: selected.id, body: { status: s.key } })}
+                        onClick={() => setEditStatus(s.key)}
                         disabled={updateMut.isPending}
                         style={{
                           padding: '9px 6px', borderRadius: 11, cursor: 'pointer', fontWeight: 700, fontSize: '0.78rem',
@@ -652,8 +653,8 @@ function doGet(e) {
                 <button className="btn btn-ghost" onClick={() => setSelected(null)}>Close</button>
                 <button className="btn btn-primary" style={{ flex: 1 }}
                   disabled={updateMut.isPending}
-                  onClick={() => updateMut.mutate({ id: selected.id, body: { notes: editNotes, follow_up_on: editFollowUp || null, follow_up_time: (editFollowUp && editFollowUpTime) || null } }, { onSuccess: () => toast.success('Saved') })}>
-                  {updateMut.isPending ? 'Saving…' : 'Save notes & follow-up'}
+                  onClick={() => updateMut.mutate({ id: selected.id, body: { status: editStatus, notes: editNotes, follow_up_on: editFollowUp || null, follow_up_time: (editFollowUp && editFollowUpTime) || null } }, { onSuccess: () => toast.success('Saved') })}>
+                  {updateMut.isPending ? 'Saving…' : 'Save'}
                 </button>
               </div>
             </div>
