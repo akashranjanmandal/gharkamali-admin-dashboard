@@ -55,6 +55,7 @@ const isDue = (l: Lead) => {
 export default function LeadsPage() {
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [handlerFilter, setHandlerFilter] = useState<string>('all'); // 'all' | 'none' | a panel user's name
   const [search, setSearch] = useState('');
   // Date range: presets + custom from/to. Applies to KPIs, charts and table.
   const [preset, setPreset] = useState<'all' | 'today' | '7d' | 'month' | 'lastmonth' | 'custom'>('all');
@@ -200,16 +201,26 @@ export default function LeadsPage() {
     return { label, labels: sorted.map(x => x[0]), values: sorted.map(x => x[1]) };
   }, [dateFiltered]);
 
+  // Distinct "handled by" names in the current date range, for the filter dropdown.
+  const handlers = useMemo(() => {
+    const set = new Set<string>();
+    for (const l of dateFiltered) if (l.status_updated_by_name) set.add(l.status_updated_by_name);
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [dateFiltered]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return dateFiltered.filter(l => {
       if (statusFilter === 'due') {
         if (!isDue(l)) return false;
       } else if (statusFilter !== 'all' && l.status !== statusFilter) return false;
+      if (handlerFilter === 'none') {
+        if (l.status_updated_by_name) return false;
+      } else if (handlerFilter !== 'all' && l.status_updated_by_name !== handlerFilter) return false;
       if (!q) return true;
-      return [l.name, l.phone, l.email, l.city, l.service, l.source, l.notes].some(v => String(v || '').toLowerCase().includes(q));
+      return [l.name, l.phone, l.email, l.city, l.service, l.source, l.notes, l.status_updated_by_name].some(v => String(v || '').toLowerCase().includes(q));
     });
-  }, [dateFiltered, statusFilter, search]);
+  }, [dateFiltered, statusFilter, handlerFilter, search]);
 
   // Excel-friendly CSV of the CURRENT view (date + status + search filters):
   // panel-managed fields first, then every sheet column verbatim.
@@ -502,7 +513,13 @@ function doGet(e) {
         {[{ key: 'all', label: `All (${counts.all})` }, { key: 'due', label: `Follow-ups due (${followUpsDue})` }, ...STATUSES.map(s => ({ key: s.key, label: `${s.label} (${counts[s.key] || 0})` }))].map(t => (
           <button key={t.key} onClick={() => setStatusFilter(t.key)} className={`btn btn-sm ${statusFilter === t.key ? 'btn-primary' : 'btn-outline'}`}>{t.label}</button>
         ))}
-        <input className="input" style={{ marginLeft: 'auto', width: 240 }} placeholder="Search name / phone / city…" value={search} onChange={e => setSearch(e.target.value)} />
+        <select className="input" style={{ marginLeft: 'auto', width: 190, cursor: 'pointer' }} value={handlerFilter} onChange={e => setHandlerFilter(e.target.value)} title="Filter by who handled the lead">
+          <option value="all">Handled by: anyone</option>
+          <option value="none">Not handled yet</option>
+          {handlers.map(h => <option key={h} value={h}>{h}</option>)}
+          {handlerFilter !== 'all' && handlerFilter !== 'none' && !handlers.includes(handlerFilter) && <option value={handlerFilter}>{handlerFilter}</option>}
+        </select>
+        <input className="input" style={{ width: 240 }} placeholder="Search name / phone / city…" value={search} onChange={e => setSearch(e.target.value)} />
       </div>
 
       {/* Table */}
