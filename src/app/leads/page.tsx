@@ -22,6 +22,7 @@ const STATUSES = [
   { key: 'contacted',      label: 'Contacted',      color: '#b45309', bg: '#fef3c7' },
   { key: 'follow_up',      label: 'Follow-up',      color: '#7c3aed', bg: '#ede9fe' },
   { key: 'booked',         label: 'Booked',         color: '#15803d', bg: '#dcfce7' },
+  { key: 'completed',      label: 'Completed',      color: '#0f766e', bg: '#ccfbf1' },
   { key: 'not_interested', label: 'Not interested', color: '#52525b', bg: '#e4e4e7' },
   { key: 'invalid',        label: 'Invalid',        color: '#b91c1c', bg: '#fee2e2' },
 ];
@@ -42,7 +43,7 @@ const fmtTime12 = (t?: string) => {
 };
 // A follow-up is due once its date has passed — or today, once its time has.
 const isDue = (l: Lead) => {
-  if (!l.follow_up_on || ['booked', 'not_interested', 'invalid'].includes(l.status)) return false;
+  if (!l.follow_up_on || ['booked', 'completed', 'not_interested', 'invalid'].includes(l.status)) return false;
   const today = todayStr();
   if (l.follow_up_on < today) return true;
   if (l.follow_up_on > today) return false;
@@ -149,7 +150,8 @@ export default function LeadsPage() {
     for (const l of dateFiltered) c[l.status] = (c[l.status] || 0) + 1;
     return c;
   }, [dateFiltered]);
-  const conversion = dateFiltered.length ? Math.round(((counts.booked || 0) / dateFiltered.length) * 100) : 0;
+  const converted = (counts.booked || 0) + (counts.completed || 0);
+  const conversion = dateFiltered.length ? Math.round((converted / dateFiltered.length) * 100) : 0;
   // The follow-up queue is an action list — it ignores the date range on purpose.
   const followUpsDue = useMemo(() => leads.filter(isDue).length, [leads]);
 
@@ -385,7 +387,7 @@ function doGet(e) {
           { label: 'Contacted', value: counts.contacted, dot: '#b45309' },
           { label: 'Follow-ups due', value: followUpsDue, dot: '#7c3aed', alert: followUpsDue > 0 },
           { label: 'Booked', value: counts.booked, dot: '#15803d' },
-          { label: 'Conversion', value: `${conversion}%`, dot: '#15803d', sub: `${counts.booked || 0} of ${counts.all || 0} booked` },
+          { label: 'Conversion', value: `${conversion}%`, dot: '#15803d', sub: `${converted} of ${counts.all || 0} booked or completed` },
         ].map((k: any) => (
           <div key={k.label} style={{ ...card, padding: '14px 16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
