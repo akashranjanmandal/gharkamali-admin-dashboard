@@ -20,6 +20,7 @@ type Lead = {
 const STATUSES = [
   { key: 'new',            label: 'New',            color: '#2563eb', bg: '#dbeafe' },
   { key: 'contacted',      label: 'Contacted',      color: '#b45309', bg: '#fef3c7' },
+  { key: 'not_connected',  label: 'Not connected',  color: '#be185d', bg: '#fce7f3' },
   { key: 'follow_up',      label: 'Follow-up',      color: '#7c3aed', bg: '#ede9fe' },
   { key: 'booked',         label: 'Booked',         color: '#15803d', bg: '#dcfce7' },
   { key: 'completed',      label: 'Completed',      color: '#0f766e', bg: '#ccfbf1' },
