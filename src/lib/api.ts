@@ -325,6 +325,15 @@ export const AdminAPI = {
     req(`/admin/leads/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
   saveLeadsConfig: (cfg: { sheet_url?: string; webapp_url?: string; token?: string }) =>
     req('/admin/leads/config', { method: 'PUT', body: JSON.stringify(cfg) }),
+  // Offline monthly plans managed by ops (ex-Excel sheet)
+  manualPlans: () => req('/admin/manual-plans'),
+  createManualPlan: (b: any) => req('/admin/manual-plans', { method: 'POST', body: JSON.stringify(b) }),
+  updateManualPlan: (id: number, b: any) => req(`/admin/manual-plans/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
+  deleteManualPlan: (id: number) => req(`/admin/manual-plans/${id}`, { method: 'DELETE' }),
+  addPlanVisit: (id: number, b: { visited_on: string; note?: string }) =>
+    req(`/admin/manual-plans/${id}/visits`, { method: 'POST', body: JSON.stringify(b) }),
+  deletePlanVisit: (id: number, visitId: number) =>
+    req(`/admin/manual-plans/${id}/visits/${visitId}`, { method: 'DELETE' }),
   // Days on which new customer bookings are closed (holidays / capacity freezes)
   blockedDates: () => req('/admin/blocked-dates'),
   saveBlockedDates: (dates: { date: string; reason?: string }[]) =>

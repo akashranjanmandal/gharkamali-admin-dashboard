@@ -49,6 +49,7 @@ const NAV = [
     { href: '/tips', icon: 'payments', label: 'Tip Management' },
     { href: '/wallet', icon: 'wallet', label: 'Wallet & Cashback' },
     { href: '/subscriptions', icon: 'subscriptions', label: 'Subscriptions' },
+    { href: '/monthly-plans', icon: 'subscriptions', label: 'Monthly Plans' },
     { href: '/reviews', icon: 'star', label: 'Reviews' },
     { href: '/blogs', icon: 'blogs', label: 'Blogs' },
     { href: '/city-pages', icon: 'zones', label: 'City SEO' },

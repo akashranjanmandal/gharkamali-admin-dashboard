@@ -15,7 +15,7 @@ export const PAGE_MODULE: Record<string, string> = {
   '/create-invoice': 'invoices', '/manual-invoices': 'invoices',
   '/tips': 'payouts', '/rewards': 'payouts', '/withdrawals': 'payouts',
   '/wallet': 'wallet', '/payments': 'payments',
-  '/subscriptions': 'subscriptions',
+  '/subscriptions': 'subscriptions', '/monthly-plans': 'subscriptions',
   '/customers': 'customers', '/plant-history': 'customers',
   '/gardeners': 'staff', '/supervisors': 'staff',
   '/plans': 'pricing', '/geofencing': 'pricing', '/surcharges': 'pricing',
