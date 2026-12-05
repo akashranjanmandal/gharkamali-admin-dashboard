@@ -202,16 +202,16 @@ export default function MonthlyPlansPage() {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
             <thead>
               <tr style={{ background: 'var(--bg-muted, #f6f7f6)', textAlign: 'left' }}>
-                {['Customer', 'Phone', 'City', 'Gardener', 'Plan', 'This month', 'Next visit', 'Renewal', 'Status'].map(h => (
+                {['Customer', 'Phone', 'Address', 'City', 'Gardener', 'Plan', 'This month', 'Next visit', 'Renewal', 'Status'].map(h => (
                   <th key={h} style={{ padding: '11px 14px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {isLoading ? (
-                <tr><td colSpan={9} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>Loading plans…</td></tr>
+                <tr><td colSpan={10} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>Loading plans…</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={9} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>No plans match.</td></tr>
+                <tr><td colSpan={10} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>No plans match.</td></tr>
               ) : filtered.map(p => {
                 const done = visitsThisMonth(p);
                 const total = p.visits_per_month || 0;
@@ -222,6 +222,7 @@ export default function MonthlyPlansPage() {
                   <tr key={p.id} onClick={() => openPlan(p)} style={{ borderTop: '1px solid var(--border)', cursor: 'pointer', opacity: p.status === 'active' ? 1 : 0.55 }}>
                     <td style={{ padding: '11px 14px', fontWeight: 700 }}>{p.customer_name}</td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>{p.phone || '—'}</td>
+                    <td style={{ padding: '11px 14px', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={p.address || ''}>{p.address || '—'}</td>
                     <td style={{ padding: '11px 14px' }}>{p.city || '—'}</td>
                     <td style={{ padding: '11px 14px' }}>{p.gardener_name || '—'}</td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
