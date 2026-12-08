@@ -321,7 +321,7 @@ export const AdminAPI = {
   // Leads synced live from the marketing Google Sheet
   leads: () => req('/admin/leads'),
   syncLeads: () => req('/admin/leads?sync=1'),
-  updateLead: (id: number, b: { status?: string; notes?: string; follow_up_on?: string | null; follow_up_time?: string | null }) =>
+  updateLead: (id: number, b: { status?: string; notes?: string; follow_up_on?: string | null; follow_up_time?: string | null; assigned_to_name?: string | null }) =>
     req(`/admin/leads/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
   saveLeadsConfig: (cfg: { sheet_url?: string; webapp_url?: string; token?: string }) =>
     req('/admin/leads/config', { method: 'PUT', body: JSON.stringify(cfg) }),

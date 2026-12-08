@@ -6,6 +6,7 @@ import { Doughnut, Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePerms } from '@/lib/perms';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Tooltip, Legend, Filler);
 
@@ -14,8 +15,13 @@ type Lead = {
   service?: string; source?: string; sheet_date?: string; raw?: string;
   status: string; notes?: string; follow_up_on?: string; follow_up_time?: string;
   status_updated_at?: string; status_updated_by_name?: string;
+  assigned_to_name?: string; assigned_at?: string;
   createdAt?: string; created_at?: string;
 };
+
+// The auto-assignment names (backend defaults) — always offered in the
+// reassign dropdown even before anyone has a lead.
+const DEFAULT_ASSIGNEES = ['Poulami Kayal', 'Sanya', 'Rupali'];
 
 const STATUSES = [
   { key: 'new',            label: 'New',            color: '#2563eb', bg: '#dbeafe' },
@@ -58,6 +64,8 @@ export default function LeadsPage() {
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [handlerFilter, setHandlerFilter] = useState<string>('all'); // 'all' | 'none' | a panel user's name
+  const [assigneeFilter, setAssigneeFilter] = useState<string>('all'); // 'all' | 'none' | a sales person's name
+  const [editAssigned, setEditAssigned] = useState('');
   const [search, setSearch] = useState('');
   // Date range: presets + custom from/to. Applies to KPIs, charts and table.
   const [preset, setPreset] = useState<'all' | 'today' | '7d' | 'month' | 'lastmonth' | 'custom'>('all');
@@ -211,6 +219,18 @@ export default function LeadsPage() {
     return [...set].sort((a, b) => a.localeCompare(b));
   }, [dateFiltered]);
 
+  const { role } = usePerms();
+  const isAdmin = role === 'admin';
+  // Staff accounts feed the admin's reassign dropdown.
+  const { data: panelUsersData } = useQuery({ queryKey: ['panel-users'], queryFn: AdminAPI.panelUsers, enabled: isAdmin, staleTime: 5 * 60_000 });
+  const assignees = useMemo(() => {
+    const set = new Set<string>(DEFAULT_ASSIGNEES);
+    for (const l of leads) if (l.assigned_to_name) set.add(l.assigned_to_name);
+    const users = Array.isArray(panelUsersData) ? panelUsersData : (panelUsersData as any)?.data || [];
+    for (const u of users) if (u?.name && u.is_active !== false) set.add(u.name);
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [leads, panelUsersData]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return dateFiltered.filter(l => {
@@ -220,10 +240,13 @@ export default function LeadsPage() {
       if (handlerFilter === 'none') {
         if (l.status_updated_by_name) return false;
       } else if (handlerFilter !== 'all' && l.status_updated_by_name !== handlerFilter) return false;
+      if (assigneeFilter === 'none') {
+        if (l.assigned_to_name) return false;
+      } else if (assigneeFilter !== 'all' && l.assigned_to_name !== assigneeFilter) return false;
       if (!q) return true;
-      return [l.name, l.phone, l.email, l.city, l.service, l.source, l.notes, l.status_updated_by_name].some(v => String(v || '').toLowerCase().includes(q));
+      return [l.name, l.phone, l.email, l.city, l.service, l.source, l.notes, l.status_updated_by_name, l.assigned_to_name].some(v => String(v || '').toLowerCase().includes(q));
     });
-  }, [dateFiltered, statusFilter, handlerFilter, search]);
+  }, [dateFiltered, statusFilter, handlerFilter, assigneeFilter, search]);
 
   // Excel-friendly CSV of the CURRENT view (date + status + search filters):
   // panel-managed fields first, then every sheet column verbatim.
@@ -233,12 +256,12 @@ export default function LeadsPage() {
       try { return JSON.parse(l.raw || '{}') as Record<string, string>; } catch { return {}; }
     });
     for (const r of parsedRaw) for (const k of Object.keys(r)) if (!rawKeys.includes(k)) rawKeys.push(k);
-    const cols = ['Panel Status', 'Follow-up Date', 'Follow-up Time', 'Panel Notes', 'Handled By', ...rawKeys];
+    const cols = ['Panel Status', 'Assigned To', 'Follow-up Date', 'Follow-up Time', 'Panel Notes', 'Handled By', ...rawKeys];
     const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [
       cols.map(esc).join(','),
       ...filtered.map((l, i) => [
-        statusMeta(l.status).label, l.follow_up_on || '', l.follow_up_time ? fmtTime12(l.follow_up_time) : '', l.notes || '', l.status_updated_by_name || '',
+        statusMeta(l.status).label, l.assigned_to_name || '', l.follow_up_on || '', l.follow_up_time ? fmtTime12(l.follow_up_time) : '', l.notes || '', l.status_updated_by_name || '',
         ...rawKeys.map(k => parsedRaw[i][k] ?? ''),
       ].map(esc).join(',')),
     ];
@@ -251,7 +274,7 @@ export default function LeadsPage() {
     URL.revokeObjectURL(a.href);
   };
 
-  const openLead = (l: Lead) => { setSelected(l); setEditStatus(l.status); setEditNotes(l.notes || ''); setEditFollowUp(l.follow_up_on || ''); setEditFollowUpTime(l.follow_up_time ? l.follow_up_time.slice(0, 5) : ''); };
+  const openLead = (l: Lead) => { setSelected(l); setEditStatus(l.status); setEditNotes(l.notes || ''); setEditFollowUp(l.follow_up_on || ''); setEditFollowUpTime(l.follow_up_time ? l.follow_up_time.slice(0, 5) : ''); setEditAssigned(l.assigned_to_name || ''); };
   const rawFields = useMemo(() => {
     if (!selected?.raw) return [] as [string, string][];
     try { return Object.entries(JSON.parse(selected.raw)).filter(([, v]) => String(v).trim() !== '') as [string, string][]; } catch { return []; }
@@ -516,7 +539,12 @@ function doGet(e) {
         {[{ key: 'all', label: `All (${counts.all})` }, { key: 'due', label: `Follow-ups due (${followUpsDue})` }, ...STATUSES.map(s => ({ key: s.key, label: `${s.label} (${counts[s.key] || 0})` }))].map(t => (
           <button key={t.key} onClick={() => setStatusFilter(t.key)} className={`btn btn-sm ${statusFilter === t.key ? 'btn-primary' : 'btn-outline'}`}>{t.label}</button>
         ))}
-        <select className="input" style={{ marginLeft: 'auto', width: 190, cursor: 'pointer' }} value={handlerFilter} onChange={e => setHandlerFilter(e.target.value)} title="Filter by who handled the lead">
+        <select className="input" style={{ marginLeft: 'auto', width: 190, cursor: 'pointer' }} value={assigneeFilter} onChange={e => setAssigneeFilter(e.target.value)} title="Filter by assigned sales person">
+          <option value="all">Assigned: everyone</option>
+          <option value="none">Unassigned</option>
+          {assignees.map(a => <option key={a} value={a}>{a}</option>)}
+        </select>
+        <select className="input" style={{ width: 190, cursor: 'pointer' }} value={handlerFilter} onChange={e => setHandlerFilter(e.target.value)} title="Filter by who handled the lead">
           <option value="all">Handled by: anyone</option>
           <option value="none">Not handled yet</option>
           {handlers.map(h => <option key={h} value={h}>{h}</option>)}
@@ -531,16 +559,16 @@ function doGet(e) {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
             <thead>
               <tr style={{ background: 'var(--bg-muted, #f6f7f6)', textAlign: 'left' }}>
-                {['Date', 'Name', 'Phone', 'City', 'Interested in', 'Source', 'Status', 'Follow-up', 'Handled by', ''].map(h => (
+                {['Date', 'Name', 'Phone', 'City', 'Interested in', 'Source', 'Status', 'Assigned to', 'Follow-up', 'Handled by', ''].map(h => (
                   <th key={h} style={{ padding: '11px 14px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {isLoading ? (
-                <tr><td colSpan={10} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>Loading leads…</td></tr>
+                <tr><td colSpan={11} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>Loading leads…</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={10} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>No leads match.</td></tr>
+                <tr><td colSpan={11} style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>No leads match.</td></tr>
               ) : filtered.map(l => {
                 const m = statusMeta(l.status);
                 const due = isDue(l);
@@ -554,6 +582,10 @@ function doGet(e) {
                     <td style={{ padding: '11px 14px' }}>{l.source || '—'}</td>
                     <td style={{ padding: '11px 14px' }}>
                       <span style={{ background: m.bg, color: m.color, fontWeight: 700, fontSize: '0.72rem', borderRadius: 999, padding: '4px 10px', whiteSpace: 'nowrap' }}>{m.label}</span>
+                    </td>
+                    <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: l.assigned_to_name ? 600 : 500, color: l.assigned_to_name ? 'var(--text-2, #3f3f46)' : 'var(--text-muted)' }}
+                      title={l.assigned_to_name ? `Assigned to ${l.assigned_to_name}${l.assigned_at ? ` · ${fmtDT(l.assigned_at)}` : ''}` : 'Not assigned yet'}>
+                      {l.assigned_to_name || '—'}
                     </td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', color: due ? '#b91c1c' : 'var(--text-muted)', fontWeight: due ? 800 : 500 }}>
                       {l.follow_up_on
@@ -590,6 +622,7 @@ function doGet(e) {
                   </div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginTop: 4 }}>
                     {fmtDT(leadDate(selected))}{selected.city ? ` · ${selected.city}` : ''}
+                    {selected.assigned_to_name ? ` · assigned to ${selected.assigned_to_name}` : ' · unassigned'}
                     {selected.status_updated_by_name ? ` · handled by ${selected.status_updated_by_name}${selected.status_updated_at ? ` (${fmtDT(selected.status_updated_at)})` : ''}` : ''}
                   </div>
                 </div>
@@ -633,6 +666,16 @@ function doGet(e) {
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 14, marginBottom: 18 }}>
+                  {isAdmin && (
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-2)', marginBottom: 5 }}>Assigned to (admin only)</label>
+                      <select className="input" style={{ cursor: 'pointer' }} value={editAssigned} onChange={e => setEditAssigned(e.target.value)}>
+                        <option value="">Unassigned — auto-assign on next sync</option>
+                        {assignees.map(a => <option key={a} value={a}>{a}</option>)}
+                        {editAssigned && !assignees.includes(editAssigned) && <option value={editAssigned}>{editAssigned}</option>}
+                      </select>
+                    </div>
+                  )}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-2)', marginBottom: 5 }}>Follow-up date</label>
@@ -673,7 +716,7 @@ function doGet(e) {
                 <button className="btn btn-ghost" onClick={() => setSelected(null)}>Close</button>
                 <button className="btn btn-primary" style={{ flex: 1 }}
                   disabled={updateMut.isPending}
-                  onClick={() => updateMut.mutate({ id: selected.id, body: { status: editStatus, notes: editNotes, follow_up_on: editFollowUp || null, follow_up_time: (editFollowUp && editFollowUpTime) || null } }, { onSuccess: () => toast.success('Saved') })}>
+                  onClick={() => updateMut.mutate({ id: selected.id, body: { status: editStatus, notes: editNotes, follow_up_on: editFollowUp || null, follow_up_time: (editFollowUp && editFollowUpTime) || null, ...(isAdmin ? { assigned_to_name: editAssigned || null } : {}) } }, { onSuccess: () => toast.success('Saved') })}>
                   {updateMut.isPending ? 'Saving…' : 'Save'}
                 </button>
               </div>
