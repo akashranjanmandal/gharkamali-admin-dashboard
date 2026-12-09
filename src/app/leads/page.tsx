@@ -545,12 +545,14 @@ function doGet(e) {
         {[{ key: 'all', label: `All (${counts.all})` }, { key: 'due', label: `Follow-ups due (${followUpsDue})` }, ...STATUSES.map(s => ({ key: s.key, label: `${s.label} (${counts[s.key] || 0})` }))].map(t => (
           <button key={t.key} onClick={() => setStatusFilter(t.key)} className={`btn btn-sm ${statusFilter === t.key ? 'btn-primary' : 'btn-outline'}`}>{t.label}</button>
         ))}
-        <select className="input" style={{ marginLeft: 'auto', width: 190, cursor: 'pointer' }} value={assigneeFilter} onChange={e => setAssigneeFilter(e.target.value)} title="Filter by assigned sales person">
-          <option value="all">Assigned: everyone</option>
-          <option value="none">Unassigned</option>
-          {assignees.map(a => <option key={a} value={a}>{a}</option>)}
-        </select>
-        <select className="input" style={{ width: 190, cursor: 'pointer' }} value={handlerFilter} onChange={e => setHandlerFilter(e.target.value)} title="Filter by who handled the lead">
+        {isAdmin && (
+          <select className="input" style={{ marginLeft: 'auto', width: 190, cursor: 'pointer' }} value={assigneeFilter} onChange={e => setAssigneeFilter(e.target.value)} title="Filter by assigned sales person">
+            <option value="all">Assigned: everyone</option>
+            <option value="none">Unassigned</option>
+            {assignees.map(a => <option key={a} value={a}>{a}</option>)}
+          </select>
+        )}
+        <select className="input" style={{ ...(isAdmin ? {} : { marginLeft: 'auto' }), width: 190, cursor: 'pointer' }} value={handlerFilter} onChange={e => setHandlerFilter(e.target.value)} title="Filter by who handled the lead">
           <option value="all">Handled by: anyone</option>
           <option value="none">Not handled yet</option>
           {handlers.map(h => <option key={h} value={h}>{h}</option>)}
