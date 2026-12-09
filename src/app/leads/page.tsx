@@ -15,7 +15,7 @@ type Lead = {
   service?: string; source?: string; sheet_date?: string; raw?: string;
   status: string; notes?: string; follow_up_on?: string; follow_up_time?: string;
   status_updated_at?: string; status_updated_by_name?: string;
-  assigned_to_name?: string; assigned_at?: string;
+  assigned_to_name?: string; assigned_at?: string; assigned_by_name?: string;
   createdAt?: string; created_at?: string;
 };
 
@@ -584,7 +584,7 @@ function doGet(e) {
                       <span style={{ background: m.bg, color: m.color, fontWeight: 700, fontSize: '0.72rem', borderRadius: 999, padding: '4px 10px', whiteSpace: 'nowrap' }}>{m.label}</span>
                     </td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: l.assigned_to_name ? 600 : 500, color: l.assigned_to_name ? 'var(--text-2, #3f3f46)' : 'var(--text-muted)' }}
-                      title={l.assigned_to_name ? `Assigned to ${l.assigned_to_name}${l.assigned_at ? ` · ${fmtDT(l.assigned_at)}` : ''}` : 'Not assigned yet'}>
+                      title={l.assigned_to_name ? `Assigned to ${l.assigned_to_name}${l.assigned_by_name ? ` by ${l.assigned_by_name}` : ' (auto)'}${l.assigned_at ? ` · ${fmtDT(l.assigned_at)}` : ''}` : 'Not assigned yet'}>
                       {l.assigned_to_name || '—'}
                     </td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', color: due ? '#b91c1c' : 'var(--text-muted)', fontWeight: due ? 800 : 500 }}>
@@ -622,7 +622,9 @@ function doGet(e) {
                   </div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginTop: 4 }}>
                     {fmtDT(leadDate(selected))}{selected.city ? ` · ${selected.city}` : ''}
-                    {selected.assigned_to_name ? ` · assigned to ${selected.assigned_to_name}` : ' · unassigned'}
+                    {selected.assigned_to_name
+                      ? ` · assigned to ${selected.assigned_to_name}${selected.assigned_by_name ? ` by ${selected.assigned_by_name}` : ' (auto)'}${selected.assigned_at ? ` on ${fmtDT(selected.assigned_at)}` : ''}`
+                      : ' · unassigned'}
                     {selected.status_updated_by_name ? ` · handled by ${selected.status_updated_by_name}${selected.status_updated_at ? ` (${fmtDT(selected.status_updated_at)})` : ''}` : ''}
                   </div>
                 </div>
