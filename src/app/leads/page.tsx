@@ -152,17 +152,35 @@ export default function LeadsPage() {
     return true;
   }), [leads, bounds]);
 
-  // ── Derived stats (within the range) ──
+  // Non-status facets (assignee / handled-by / search). The status tabs, KPIs
+  // and charts all count within these, so picking a sales person makes every
+  // number on the page theirs.
+  const matchesFacets = (l: Lead) => {
+    if (handlerFilter === 'none') {
+      if (l.status_updated_by_name) return false;
+    } else if (handlerFilter !== 'all' && l.status_updated_by_name !== handlerFilter) return false;
+    if (assigneeFilter === 'none') {
+      if (l.assigned_to_name) return false;
+    } else if (assigneeFilter !== 'all' && l.assigned_to_name !== assigneeFilter) return false;
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return [l.name, l.phone, l.email, l.city, l.service, l.source, l.notes, l.status_updated_by_name, l.assigned_to_name].some(v => String(v || '').toLowerCase().includes(q));
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const facetFiltered = useMemo(() => dateFiltered.filter(matchesFacets), [dateFiltered, handlerFilter, assigneeFilter, search]);
+
+  // ── Derived stats (within the range + facets) ──
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: dateFiltered.length };
+    const c: Record<string, number> = { all: facetFiltered.length };
     for (const s of STATUSES) c[s.key] = 0;
-    for (const l of dateFiltered) c[l.status] = (c[l.status] || 0) + 1;
+    for (const l of facetFiltered) c[l.status] = (c[l.status] || 0) + 1;
     return c;
-  }, [dateFiltered]);
+  }, [facetFiltered]);
   const converted = (counts.booked || 0) + (counts.completed || 0);
-  const conversion = dateFiltered.length ? Math.round((converted / dateFiltered.length) * 100) : 0;
+  const conversion = facetFiltered.length ? Math.round((converted / facetFiltered.length) * 100) : 0;
   // The follow-up queue is an action list — it ignores the date range on purpose.
-  const followUpsDue = useMemo(() => leads.filter(isDue).length, [leads]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const followUpsDue = useMemo(() => leads.filter(l => isDue(l) && matchesFacets(l)).length, [leads, handlerFilter, assigneeFilter, search]);
 
   // Volume chart: daily bars for spans up to ~10 weeks, monthly beyond that.
   const perDay = useMemo(() => {
@@ -178,7 +196,7 @@ export default function LeadsPage() {
       const days: string[] = [];
       for (let x = new Date(fromD); x <= toD; x.setDate(x.getDate() + 1)) days.push(d(x));
       const m = new Map(days.map(k => [k, 0]));
-      for (const l of dateFiltered) { const k = dayKey(leadDate(l)); if (m.has(k)) m.set(k, (m.get(k) || 0) + 1); }
+      for (const l of facetFiltered) { const k = dayKey(leadDate(l)); if (m.has(k)) m.set(k, (m.get(k) || 0) + 1); }
       return {
         labels: days.map(k => new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })),
         values: days.map(k => m.get(k) || 0),
@@ -190,19 +208,19 @@ export default function LeadsPage() {
       months.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`);
     }
     const m = new Map(months.map(k => [k, 0]));
-    for (const l of dateFiltered) { const k = dayKey(leadDate(l)).slice(0, 7); if (m.has(k)) m.set(k, (m.get(k) || 0) + 1); }
+    for (const l of facetFiltered) { const k = dayKey(leadDate(l)).slice(0, 7); if (m.has(k)) m.set(k, (m.get(k) || 0) + 1); }
     return {
       labels: months.map(k => new Date(k + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })),
       values: months.map(k => m.get(k) || 0),
       caption: 'per month',
     };
-  }, [dateFiltered, bounds]);
+  }, [facetFiltered, bounds]);
 
   // Top sources (fall back to cities when the sheet has no source column).
   const topGroups = useMemo(() => {
     const bySource = new Map<string, number>();
     const byCity = new Map<string, number>();
-    for (const l of dateFiltered) {
+    for (const l of facetFiltered) {
       if (l.source) bySource.set(l.source, (bySource.get(l.source) || 0) + 1);
       if (l.city) byCity.set(l.city, (byCity.get(l.city) || 0) + 1);
     }
@@ -210,7 +228,7 @@ export default function LeadsPage() {
     const label = bySource.size ? 'Leads by source' : 'Leads by city';
     const sorted = [...pick.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
     return { label, labels: sorted.map(x => x[0]), values: sorted.map(x => x[1]) };
-  }, [dateFiltered]);
+  }, [facetFiltered]);
 
   // Distinct "handled by" names in the current date range, for the filter dropdown.
   const handlers = useMemo(() => {
@@ -231,22 +249,10 @@ export default function LeadsPage() {
     return [...set].sort((a, b) => a.localeCompare(b));
   }, [leads, panelUsersData]);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return dateFiltered.filter(l => {
-      if (statusFilter === 'due') {
-        if (!isDue(l)) return false;
-      } else if (statusFilter !== 'all' && l.status !== statusFilter) return false;
-      if (handlerFilter === 'none') {
-        if (l.status_updated_by_name) return false;
-      } else if (handlerFilter !== 'all' && l.status_updated_by_name !== handlerFilter) return false;
-      if (assigneeFilter === 'none') {
-        if (l.assigned_to_name) return false;
-      } else if (assigneeFilter !== 'all' && l.assigned_to_name !== assigneeFilter) return false;
-      if (!q) return true;
-      return [l.name, l.phone, l.email, l.city, l.service, l.source, l.notes, l.status_updated_by_name, l.assigned_to_name].some(v => String(v || '').toLowerCase().includes(q));
-    });
-  }, [dateFiltered, statusFilter, handlerFilter, assigneeFilter, search]);
+  const filtered = useMemo(() => facetFiltered.filter(l => {
+    if (statusFilter === 'due') return isDue(l);
+    return statusFilter === 'all' || l.status === statusFilter;
+  }), [facetFiltered, statusFilter]);
 
   // Excel-friendly CSV of the CURRENT view (date + status + search filters):
   // panel-managed fields first, then every sheet column verbatim.
