@@ -280,6 +280,62 @@ export default function LeadsPage() {
     URL.revokeObjectURL(a.href);
   };
 
+  // Super-admin sales report (daily / weekly / monthly): what every sales
+  // person did, from the backend activity log, as an Excel-friendly CSV.
+  const downloadReport = async (period: 'day' | 'week' | 'month') => {
+    const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const now = new Date();
+    const to = iso(now);
+    let from = to;
+    if (period === 'week') { const d = new Date(now); d.setDate(d.getDate() - 6); from = iso(d); }
+    if (period === 'month') { from = `${to.slice(0, 7)}-01`; }
+    try {
+      const res = await AdminAPI.leadsReport(from, to);
+      const r = res.data as {
+        from: string; to: string;
+        summary: { name: string; actions: number; updates: number; assigns: number; leads_worked: number; follow_ups_set: number; statuses: Record<string, number> }[];
+        portfolio: Record<string, { total: number; statuses: Record<string, number> }>;
+        activities: { at: string; user: string | null; action: string; old_status: string | null; new_status: string | null; follow_up_on: string | null; notes: string | null; lead: { id: number; name?: string; phone?: string; city?: string; service?: string; status?: string; assigned_to_name?: string } }[];
+      };
+      const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const statusLabel = (k: string) => STATUSES.find(s => s.key === k)?.label || k;
+      const lines: string[] = [];
+      lines.push(esc(`GKM sales report ${r.from} to ${r.to}`));
+      lines.push('');
+      lines.push(esc('ACTIVITY IN THIS PERIOD (every save counts)'));
+      lines.push(['Sales person', 'Total actions', 'Lead updates', 'Assignments made', 'Leads worked', 'Follow-ups set', ...STATUSES.map(s => `Set to ${s.label}`)].map(esc).join(','));
+      for (const p of r.summary) {
+        lines.push([p.name, p.actions, p.updates, p.assigns, p.leads_worked, p.follow_ups_set, ...STATUSES.map(s => p.statuses[s.key] || 0)].map(esc).join(','));
+      }
+      if (r.summary.length === 0) lines.push(esc('No activity recorded in this period'));
+      lines.push('');
+      lines.push(esc('CURRENT LEADS PER SALES PERSON (right now, all time)'));
+      lines.push(['Sales person', 'Total assigned', ...STATUSES.map(s => s.label)].map(esc).join(','));
+      for (const [name, p] of Object.entries(r.portfolio)) {
+        lines.push([name, p.total, ...STATUSES.map(s => p.statuses[s.key] || 0)].map(esc).join(','));
+      }
+      lines.push('');
+      lines.push(esc('FULL ACTIVITY LOG'));
+      lines.push(['Time', 'Sales person', 'Action', 'Lead', 'Phone', 'City', 'Interested in', 'Status before', 'Status after', 'Follow-up set', 'Notes'].map(esc).join(','));
+      for (const a of r.activities) {
+        lines.push([
+          new Date(a.at).toLocaleString('en-IN'), a.user || '', a.action === 'assign' ? 'Reassigned' : 'Worked lead',
+          a.lead?.name || `#${a.lead?.id}`, a.lead?.phone || '', a.lead?.city || '', a.lead?.service || '',
+          a.old_status ? statusLabel(a.old_status) : '', a.new_status ? statusLabel(a.new_status) : '',
+          a.follow_up_on || '', a.notes || '',
+        ].map(esc).join(','));
+      }
+      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const el = document.createElement('a');
+      el.href = URL.createObjectURL(blob);
+      el.download = `gkm-sales-report_${r.from}_to_${r.to}.csv`;
+      document.body.appendChild(el); el.click(); el.remove();
+      URL.revokeObjectURL(el.href);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not build the report');
+    }
+  };
+
   const openLead = (l: Lead) => { setSelected(l); setEditStatus(l.status); setEditNotes(l.notes || ''); setEditFollowUp(l.follow_up_on || ''); setEditFollowUpTime(l.follow_up_time ? l.follow_up_time.slice(0, 5) : ''); setEditAssigned(l.assigned_to_name || ''); };
   const rawFields = useMemo(() => {
     if (!selected?.raw) return [] as [string, string][];
@@ -407,6 +463,17 @@ function doGet(e) {
         <button className="btn btn-sm btn-outline" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }} onClick={downloadCsv} disabled={filtered.length === 0}>
           ⬇ Download CSV ({filtered.length})
         </button>
+        {isAdmin && (
+          <select
+            className="input" style={{ width: 200, cursor: 'pointer', fontWeight: 600 }} value=""
+            title="Download what each sales person did (from the activity log)"
+            onChange={e => { const v = e.target.value as 'day' | 'week' | 'month' | ''; if (v) downloadReport(v); e.target.value = ''; }}>
+            <option value="" disabled>⬇ Sales report…</option>
+            <option value="day">Today (daily)</option>
+            <option value="week">Last 7 days (weekly)</option>
+            <option value="month">This month (monthly)</option>
+          </select>
+        )}
       </div>
 
       {/* KPI row — value in ink, identity carried by the dot, not the number */}
