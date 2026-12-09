@@ -21,7 +21,7 @@ type Lead = {
 
 // The auto-assignment names (backend defaults) — always offered in the
 // reassign dropdown even before anyone has a lead.
-const DEFAULT_ASSIGNEES = ['Poulami Kayal', 'Sanya', 'Rupali'];
+const DEFAULT_ASSIGNEES = ['Poulami Kayal', 'Sanya', 'Rupali Mohan'];
 
 const STATUSES = [
   { key: 'new',            label: 'New',            color: '#2563eb', bg: '#dbeafe' },
