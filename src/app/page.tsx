@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { ROLE_LANDING } from '@/lib/perms';
 
 export default function Root() {
   const router = useRouter();
@@ -11,9 +12,7 @@ export default function Root() {
     if (!token || !raw) { router.replace('/login'); return; }
     try {
       const u = JSON.parse(raw);
-      if (u.role === 'supervisor') router.replace('/supervisor/dashboard');
-      else if (u.role === 'admin') router.replace('/dashboard');
-      else router.replace('/login');
+      router.replace(ROLE_LANDING[u.role] || '/login');
     } catch {
       router.replace('/login');
     }

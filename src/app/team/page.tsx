@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePerms } from '@/lib/perms';
 
 type PanelUser = {
   id: number; name: string; phone: string; email?: string;
@@ -15,7 +16,7 @@ const ROLE_META: Record<string, { label: string; desc: string; color: string; bg
   supervisor: { label: 'Operations',       desc: 'Field ops: assigned jobs, gardeners, attendance',        color: '#1d4ed8', bg: '#dbeafe' },
   accounts:   { label: 'Accounting',       desc: 'Payments, invoices, finance reports & exports',          color: '#15803d', bg: '#dcfce7' },
   sales:      { label: 'Sales',            desc: 'Leads, follow-ups, customers and bookings',              color: '#b45309', bg: '#fef3c7' },
-  business:   { label: 'Business Manager', desc: 'Read-only business dashboards and summaries',            color: '#7c3aed', bg: '#ede9fe' },
+  business:   { label: 'Business Manager', desc: 'Everything except managing accounts, roles & permissions', color: '#7c3aed', bg: '#ede9fe' },
 };
 const ACTION_LABEL: Record<string, string> = { view: 'View', manage: 'Manage', export: 'Export' };
 
@@ -27,6 +28,9 @@ const fmtDT = (v?: string) => {
 
 export default function TeamPage() {
   const qc = useQueryClient();
+  // Accounts & roles are Super Admin territory. Business managers have API
+  // read access to the team list (for lead reassignment) but not this page.
+  const { loaded, role } = usePerms();
   const [tab, setTab] = useState<'users' | 'matrix'>('users');
   const [modal, setModal] = useState<'create' | PanelUser | null>(null);
   const [form, setForm] = useState<any>({});
@@ -69,6 +73,17 @@ export default function TeamPage() {
   const openEdit = (u: PanelUser) => { setForm({ name: u.name, email: u.email || '', role: u.role, password: '' }); setModal(u); };
 
   const card: React.CSSProperties = { background: '#fff', borderRadius: 20, border: '1px solid var(--border)' };
+
+  if (loaded && role !== 'admin') {
+    return (
+      <AdminLayout>
+        <h1 className="page-title">Team &amp; Roles</h1>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginTop: 10 }}>
+          Only the Super Admin can manage staff accounts, roles and permissions.
+        </p>
+      </AdminLayout>
+    );
+  }
 
   return (
     <AdminLayout>

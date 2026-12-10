@@ -96,7 +96,7 @@ const SCROLL_KEY = 'gkm_sidebar_scroll';
 export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
   const { user, logout } = useAdmin();
-  const { canView } = usePerms();
+  const { canView, role } = usePerms();
   const navRef = useRef<HTMLElement>(null);
 
   // Restore scroll on mount (AdminLayout is per-page so it remounts on nav).
@@ -137,7 +137,9 @@ export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: (
       <nav ref={navRef} className="sidebar-nav">
         {NAV.map(group => ({
           ...group,
-          items: group.items.filter(item => canView(moduleForPath(item.href))),
+          // Team & Roles is Super Admin only — business managers have API read
+          // access to the team (it feeds lead reassignment) but not the page.
+          items: group.items.filter(item => (item.href === '/team' ? role === 'admin' : canView(moduleForPath(item.href)))),
         })).filter(group => group.items.length > 0).map(group => (
           <div key={group.section}>
             <div className="sidebar-section">{group.section}</div>

@@ -238,7 +238,9 @@ export default function LeadsPage() {
   }, [dateFiltered]);
 
   const { role } = usePerms();
-  const isAdmin = role === 'admin';
+  // Business managers have Super-Admin parity on leads: see everything,
+  // reassign, and download the sales report.
+  const isAdmin = role === 'admin' || role === 'business';
   // Staff accounts feed the admin's reassign dropdown.
   const { data: panelUsersData } = useQuery({ queryKey: ['panel-users'], queryFn: AdminAPI.panelUsers, enabled: isAdmin, staleTime: 5 * 60_000 });
   const assignees = useMemo(() => {
