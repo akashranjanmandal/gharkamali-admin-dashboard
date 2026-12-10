@@ -62,6 +62,7 @@ const NAV = [
     { href: '/customers', icon: 'customers', label: 'Customers' },
     { href: '/gardeners', icon: 'gardeners', label: 'Gardeners' },
     { href: '/supervisors', icon: 'supervisors', label: 'Supervisors' },
+    { href: '/staff-attendance', icon: 'sla', label: 'Staff Attendance' },
   ]},
   { section: 'Catalog', items: [
     { href: '/plans', icon: 'plans', label: 'Plans' },

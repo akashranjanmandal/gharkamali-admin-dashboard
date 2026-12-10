@@ -6,6 +6,7 @@ import { useAdmin } from '@/store/admin';
 import { AdminAPI } from '@/lib/api';
 import AdminNotificationListener from './AdminNotificationListener';
 import NotificationBell from './NotificationBell';
+import CheckInButton from './CheckInButton';
 import toast from 'react-hot-toast';
 import { usePerms, moduleForPath, ROLE_LANDING } from '@/lib/perms';
 
@@ -227,6 +228,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <CheckInButton />
             <NotificationBell />
             {/* Operations status pill — click to pause/resume */}
             {opsStatus && (

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import SupervisorSidebar from './SupervisorSidebar';
 import { useAdmin } from '@/store/admin';
+import CheckInButton from './CheckInButton';
 
 export default function SupervisorLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -39,6 +40,7 @@ export default function SupervisorLayout({ children }: { children: React.ReactNo
           </button>
           <div style={{ flex: 1 }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <CheckInButton />
             <span style={{ padding: '4px 12px', borderRadius: 99, fontSize: '0.72rem', fontWeight: 700, background: 'rgba(76,57,171,0.10)', color: '#4c39ab', border: '1px solid rgba(76,57,171,0.20)' }}>SUPERVISOR</span>
           </div>
         </header>

@@ -292,8 +292,8 @@ export default function LeadsPage() {
     if (period === 'week') { const d = new Date(now); d.setDate(d.getDate() - 6); from = iso(d); }
     if (period === 'month') { from = `${to.slice(0, 7)}-01`; }
     try {
-      const res = await AdminAPI.leadsReport(from, to);
-      const r = res.data as {
+      // req() already unwraps the response's data envelope.
+      const r = await AdminAPI.leadsReport(from, to) as {
         from: string; to: string;
         summary: { name: string; actions: number; updates: number; assigns: number; leads_worked: number; follow_ups_set: number; statuses: Record<string, number> }[];
         portfolio: Record<string, { total: number; statuses: Record<string, number> }>;

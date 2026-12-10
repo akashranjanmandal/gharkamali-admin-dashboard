@@ -23,6 +23,7 @@ export const PAGE_MODULE: Record<string, string> = {
   '/reviews': 'marketing', '/blogs': 'marketing', '/city-pages': 'marketing',
   '/faqs': 'marketing', '/taglines': 'marketing', '/notifications': 'marketing',
   '/complaints': 'support', '/sla': 'support',
+  '/staff-attendance': 'team_attendance',
   '/shop-products': 'shop', '/shop-categories': 'shop', '/shop-orders': 'shop',
   '/settings': 'settings', '/team': 'users', '/audit': 'audit',
 };

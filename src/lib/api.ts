@@ -324,6 +324,17 @@ export const AdminAPI = {
   updateLead: (id: number, b: { status?: string; notes?: string; follow_up_on?: string | null; follow_up_time?: string | null; assigned_to_name?: string | null }) =>
     req(`/admin/leads/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
   leadsReport: (from: string, to: string) => req(`/admin/leads/report?from=${from}&to=${to}`),
+
+  // Staff attendance — self check-in/out (any panel role) + management view
+  // (admin & business manager only).
+  myAttendance: () => req('/admin/staff-attendance/me'),
+  checkIn: () => req('/admin/staff-attendance/check-in', { method: 'POST' }),
+  checkOut: () => req('/admin/staff-attendance/check-out', { method: 'POST' }),
+  staffAttendance: (from: string, to: string) => req(`/admin/staff-attendance?from=${from}&to=${to}`),
+  addStaffAttendance: (b: { user_id: number; work_date: string; check_in?: string | null; check_out?: string | null; note?: string | null }) =>
+    req('/admin/staff-attendance', { method: 'POST', body: JSON.stringify(b) }),
+  updateStaffAttendance: (id: number, b: { check_in?: string | null; check_out?: string | null; note?: string | null }) =>
+    req(`/admin/staff-attendance/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
   saveLeadsConfig: (cfg: { sheet_url?: string; webapp_url?: string; token?: string }) =>
     req('/admin/leads/config', { method: 'PUT', body: JSON.stringify(cfg) }),
   // Offline monthly plans managed by ops (ex-Excel sheet)
