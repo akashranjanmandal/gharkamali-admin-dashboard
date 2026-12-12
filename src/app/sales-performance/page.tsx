@@ -138,7 +138,7 @@ export default function SalesPerformancePage() {
           <h1 className="page-title">Sales Performance</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: 4 }}>
             Every number counts a lead <strong>once per person per status</strong> — saving the same lead twice doesn&apos;t inflate anything.
-            Bookings and completions done before the activity log started (10 Dec 2026) are still credited to whoever made them.
+            Numbers cover everything from <strong>1 Dec 2026</strong>: work before the detailed log began (10 Dec) is credited from each lead&apos;s record to whoever did it.
           </p>
         </div>
         <button className="btn btn-outline" onClick={downloadCsv} disabled={rows.length === 0}>⬇ Download CSV</button>
