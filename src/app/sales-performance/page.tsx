@@ -74,11 +74,6 @@ export default function SalesPerformancePage() {
       const holdingTotal = hold?.total || 0;
       const holdingBooked = hold?.statuses?.booked || 0;
       const holdingCompleted = hold?.statuses?.completed || 0;
-      // Conversion is ALL-TIME, from the current status of their leads:
-      // (booked + completed) ÷ (assigned − invalid − not connected).
-      // It does not depend on the selected period or the activity log.
-      const convDen = holdingTotal - (hold?.statuses?.invalid || 0) - (hold?.statuses?.not_connected || 0);
-      const convNum = holdingBooked + holdingCompleted;
       return {
         name,
         worked,
@@ -86,8 +81,7 @@ export default function SalesPerformancePage() {
         followUps: s?.follow_ups_set || 0,
         outcomes: s?.outcomes || {},
         booked, completed, converted,
-        convNum, convDen,
-        conversion: convDen > 0 ? Math.round((convNum / convDen) * 100) : null,
+        conversion: worked ? Math.round((converted / worked) * 100) : null,
         holdingTotal, holdingBooked, holdingCompleted,
       };
     });
@@ -100,8 +94,6 @@ export default function SalesPerformancePage() {
     booked: rows.reduce((n, r) => n + r.booked, 0),
     completed: rows.reduce((n, r) => n + r.completed, 0),
     converted: rows.reduce((n, r) => n + r.converted, 0),
-    convNum: rows.reduce((n, r) => n + r.convNum, 0),
-    convDen: rows.reduce((n, r) => n + r.convDen, 0),
   }), [rows]);
 
   const downloadCsv = () => {
@@ -146,7 +138,7 @@ export default function SalesPerformancePage() {
           <h1 className="page-title">Sales Performance</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: 4 }}>
             Every number counts a lead <strong>once per person per status</strong> — saving the same lead twice doesn&apos;t inflate anything.
-            Counted from the activity log (started 10 Dec 2026).
+            Bookings and completions done before the activity log started (10 Dec 2026) are still credited to whoever made them.
           </p>
         </div>
         <button className="btn btn-outline" onClick={downloadCsv} disabled={rows.length === 0}>⬇ Download CSV</button>
@@ -196,7 +188,7 @@ export default function SalesPerformancePage() {
                   <th key={c.key} style={{ ...th, ...(c.key === 'booked' || c.key === 'completed' ? { color: '#15803d' } : {}) }}
                     title={`Distinct leads they moved to "${c.label}" in the period`}>{c.label}</th>
                 ))}
-                <th style={th} title="All-time: (Booked + Completed) ÷ (Assigned − Invalid − Not connected), from the current status of their leads">Conv %</th>
+                <th style={th} title="(Booked + Completed) ÷ Leads worked, for the selected period">Conv %</th>
                 <th style={th} title="Leads assigned to them right now (all time)">Assigned now</th>
                 <th style={th} title="Of their current leads, how many are booked / completed right now">Now booked / done</th>
               </tr>
@@ -232,7 +224,7 @@ export default function SalesPerformancePage() {
                     <td style={td}>{totals.actions}</td>
                     <td style={td}>{rows.reduce((n, r) => n + r.followUps, 0)}</td>
                     {OUTCOME_COLS.map(c => <td key={c.key} style={td}>{rows.reduce((n, r) => n + (r.outcomes[c.key] || 0), 0)}</td>)}
-                    <td style={td}>{totals.convDen > 0 ? `${Math.round((totals.convNum / totals.convDen) * 100)}%` : '—'}</td>
+                    <td style={td}>{totals.worked ? `${Math.round((totals.converted / totals.worked) * 100)}%` : '—'}</td>
                     <td style={td}>{rows.reduce((n, r) => n + r.holdingTotal, 0)}</td>
                     <td style={td}>{rows.reduce((n, r) => n + r.holdingBooked, 0)} / {rows.reduce((n, r) => n + r.holdingCompleted, 0)}</td>
                   </tr>
