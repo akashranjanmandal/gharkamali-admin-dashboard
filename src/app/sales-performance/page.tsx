@@ -69,7 +69,8 @@ export default function SalesPerformancePage() {
       const booked = s?.outcomes?.booked || 0;
       const completed = s?.outcomes?.completed || 0;
       const worked = s?.leads_worked || 0;
-      const converted = s?.converted ?? booked + completed;
+      // Booked and Completed are two separate achievements — both count.
+      const converted = booked + completed;
       return {
         name,
         worked,
@@ -186,7 +187,7 @@ export default function SalesPerformancePage() {
                   <th key={c.key} style={{ ...th, ...(c.key === 'booked' || c.key === 'completed' ? { color: '#15803d' } : {}) }}
                     title={`Distinct leads they moved to "${c.label}" in the period`}>{c.label}</th>
                 ))}
-                <th style={th} title="Distinct leads that reached Booked or Completed (counted once) ÷ Leads worked">Conv %</th>
+                <th style={th} title="(Booked + Completed) ÷ Leads worked">Conv %</th>
                 <th style={th} title="Leads assigned to them right now (all time)">Assigned now</th>
                 <th style={th} title="Of their current leads, how many are booked / completed right now">Now booked / done</th>
               </tr>
