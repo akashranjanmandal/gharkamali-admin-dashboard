@@ -11,6 +11,7 @@ import { AdminAPI } from './api';
 // Dashboard page → backend RBAC module (mirror of services/rbac.service.js).
 export const PAGE_MODULE: Record<string, string> = {
   '/dashboard': 'dashboard', '/analytics': 'analytics', '/leads': 'leads',
+  '/sales-performance': 'leads',
   '/bookings': 'bookings', '/blocked-dates': 'pricing', '/field-ops': 'operations',
   '/create-invoice': 'invoices', '/manual-invoices': 'invoices',
   '/tips': 'payouts', '/rewards': 'payouts', '/withdrawals': 'payouts',
