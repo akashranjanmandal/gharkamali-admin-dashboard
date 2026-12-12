@@ -13,6 +13,7 @@ type Summary = {
   name: string; actions: number; updates: number; assigns: number;
   leads_worked: number; follow_ups_set: number;
   statuses: Record<string, number>; outcomes: Record<string, number>;
+  converted: number; // distinct leads that reached Booked OR Completed (counted once)
 };
 type Portfolio = Record<string, { total: number; statuses: Record<string, number> }>;
 
@@ -68,20 +69,21 @@ export default function SalesPerformancePage() {
       const booked = s?.outcomes?.booked || 0;
       const completed = s?.outcomes?.completed || 0;
       const worked = s?.leads_worked || 0;
+      const converted = s?.converted ?? booked + completed;
       return {
         name,
         worked,
         actions: s?.actions || 0,
         followUps: s?.follow_ups_set || 0,
         outcomes: s?.outcomes || {},
-        booked, completed,
-        conversion: worked ? Math.round(((booked + completed) / worked) * 100) : null,
+        booked, completed, converted,
+        conversion: worked ? Math.round((converted / worked) * 100) : null,
         holdingTotal: hold?.total || 0,
         holdingBooked: hold?.statuses?.booked || 0,
         holdingCompleted: hold?.statuses?.completed || 0,
       };
     });
-    return list.sort((a, b) => (b.booked + b.completed) - (a.booked + a.completed) || b.worked - a.worked || a.name.localeCompare(b.name));
+    return list.sort((a, b) => b.converted - a.converted || b.worked - a.worked || a.name.localeCompare(b.name));
   }, [summary, portfolio]);
 
   const totals = useMemo(() => ({
@@ -89,6 +91,7 @@ export default function SalesPerformancePage() {
     actions: rows.reduce((n, r) => n + r.actions, 0),
     booked: rows.reduce((n, r) => n + r.booked, 0),
     completed: rows.reduce((n, r) => n + r.completed, 0),
+    converted: rows.reduce((n, r) => n + r.converted, 0),
   }), [rows]);
 
   const downloadCsv = () => {
@@ -183,7 +186,7 @@ export default function SalesPerformancePage() {
                   <th key={c.key} style={{ ...th, ...(c.key === 'booked' || c.key === 'completed' ? { color: '#15803d' } : {}) }}
                     title={`Distinct leads they moved to "${c.label}" in the period`}>{c.label}</th>
                 ))}
-                <th style={th} title="(Booked + Completed) ÷ Leads worked">Conv %</th>
+                <th style={th} title="Distinct leads that reached Booked or Completed (counted once) ÷ Leads worked">Conv %</th>
                 <th style={th} title="Leads assigned to them right now (all time)">Assigned now</th>
                 <th style={th} title="Of their current leads, how many are booked / completed right now">Now booked / done</th>
               </tr>
@@ -196,9 +199,9 @@ export default function SalesPerformancePage() {
               ) : (
                 <>
                   {rows.map((r, i) => (
-                    <tr key={r.name} style={{ borderTop: '1px solid var(--border)', background: i === 0 && r.booked + r.completed > 0 ? 'rgba(21,128,61,0.04)' : undefined }}>
+                    <tr key={r.name} style={{ borderTop: '1px solid var(--border)', background: i === 0 && r.converted > 0 ? 'rgba(21,128,61,0.04)' : undefined }}>
                       <td style={{ ...td, textAlign: 'left', fontWeight: 700 }}>
-                        {r.name}{i === 0 && r.booked + r.completed > 0 && <span title="Top performer this period" style={{ marginLeft: 6 }}>⭐</span>}
+                        {r.name}{i === 0 && r.converted > 0 && <span title="Top performer this period" style={{ marginLeft: 6 }}>⭐</span>}
                       </td>
                       <td style={td}>{r.worked}</td>
                       <td style={{ ...td, color: 'var(--text-muted)' }}>{r.actions}</td>
@@ -219,7 +222,7 @@ export default function SalesPerformancePage() {
                     <td style={td}>{totals.actions}</td>
                     <td style={td}>{rows.reduce((n, r) => n + r.followUps, 0)}</td>
                     {OUTCOME_COLS.map(c => <td key={c.key} style={td}>{rows.reduce((n, r) => n + (r.outcomes[c.key] || 0), 0)}</td>)}
-                    <td style={td}>{totals.worked ? `${Math.round(((totals.booked + totals.completed) / totals.worked) * 100)}%` : '—'}</td>
+                    <td style={td}>{totals.worked ? `${Math.round((totals.converted / totals.worked) * 100)}%` : '—'}</td>
                     <td style={td}>{rows.reduce((n, r) => n + r.holdingTotal, 0)}</td>
                     <td style={td}>{rows.reduce((n, r) => n + r.holdingBooked, 0)} / {rows.reduce((n, r) => n + r.holdingCompleted, 0)}</td>
                   </tr>
