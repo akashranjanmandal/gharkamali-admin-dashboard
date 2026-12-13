@@ -31,7 +31,7 @@ const OUTCOME_COLS: { key: string; label: string }[] = [
 const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 
 export default function SalesPerformancePage() {
-  const { loaded, role } = usePerms();
+  const { loaded, role, canExport } = usePerms();
   const todayStr = iso(new Date());
   const [preset, setPreset] = useState<'today' | '7d' | 'month' | 'lastmonth' | 'custom'>('month');
   const [fromCustom, setFromCustom] = useState(`${todayStr.slice(0, 7)}-01`);
@@ -50,7 +50,10 @@ export default function SalesPerformancePage() {
     return { from: `${todayStr.slice(0, 7)}-01`, to: todayStr };
   }, [preset, fromCustom, toCustom, todayStr]);
 
-  const allowed = role === 'admin' || role === 'business';
+  // Super Admin & Business Manager always; otherwise any role granted
+  // export on leads (HR's baseline) — except sales, who have the leads
+  // module for their own work but must not see each other's numbers.
+  const allowed = role === 'admin' || role === 'business' || (role !== 'sales' && canExport('leads'));
   const { data, isLoading } = useQuery({
     queryKey: ['sales-performance', from, to],
     queryFn: () => AdminAPI.leadsReport(from, to),

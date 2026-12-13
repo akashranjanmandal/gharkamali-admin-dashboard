@@ -99,7 +99,7 @@ const SCROLL_KEY = 'gkm_sidebar_scroll';
 export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
   const { user, logout } = useAdmin();
-  const { canView, role } = usePerms();
+  const { canView, canExport, role } = usePerms();
   const navRef = useRef<HTMLElement>(null);
 
   // Restore scroll on mount (AdminLayout is per-page so it remounts on nav).
@@ -143,11 +143,12 @@ export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: (
           // Role-gated pages: Team & Roles shows for the Super Admin and for
           // matrix roles explicitly granted the users module (never business
           // managers — their API read access is only for lead reassignment);
-          // Sales Performance is Super Admin + Business Manager (sales people
-          // have the leads module but must not see each other's numbers).
+          // Sales Performance is Super Admin + Business Manager + any role
+          // granted export on leads, e.g. HR (sales people have the leads
+          // module but must not see each other's numbers).
           items: group.items.filter(item => {
             if (item.href === '/team') return role === 'admin' || (role !== 'business' && canView('users'));
-            if (item.href === '/sales-performance') return role === 'admin' || role === 'business';
+            if (item.href === '/sales-performance') return role === 'admin' || role === 'business' || (role !== 'sales' && canExport('leads'));
             return canView(moduleForPath(item.href));
           }),
         })).filter(group => group.items.length > 0).map(group => (

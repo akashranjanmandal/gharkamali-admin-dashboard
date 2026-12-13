@@ -61,8 +61,12 @@ export function usePerms() {
     canView: (module: string | null) => {
       if (!module) return true;                 // unmapped page → leave to backend
       if (!modules) return true;                // still loading → don't flash "no access"
-      return Array.isArray(modules[module]) && modules[module].length > 0;
+      // The backend expands manage→view, so a viewable module always lists
+      // 'view'. An export-only grant (e.g. HR on leads = performance report
+      // only) must NOT open the module's pages.
+      return (modules[module] || []).includes('view');
     },
     canManage: (module: string) => !!modules && (modules[module] || []).includes('manage'),
+    canExport: (module: string) => !!modules && (modules[module] || []).includes('export'),
   };
 }
