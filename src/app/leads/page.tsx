@@ -93,11 +93,14 @@ export default function LeadsPage() {
     } catch { return 'gkm-' + Math.random().toString(36).slice(2, 12); }
   });
 
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, error: leadsError, refetch } = useQuery({
     queryKey: ['admin-leads'],
     queryFn: AdminAPI.leads,
     refetchInterval: 120_000, // keep it live — backend re-syncs from the sheet
+    retry: (count, err: any) => err?.data?.code !== 'CHECKIN_REQUIRED' && count < 2,
   });
+  // Sales people see their leads only after checking in for the day.
+  const checkinRequired = (leadsError as any)?.data?.code === 'CHECKIN_REQUIRED';
   const leads: Lead[] = Array.isArray((data as any)?.leads) ? (data as any).leads : [];
   const sync = (data as any)?.sync;
   const liveSheetUrl: string = (data as any)?.sheet_url || '';
@@ -345,6 +348,24 @@ export default function LeadsPage() {
   }, [selected]);
 
   const card: React.CSSProperties = { background: '#fff', borderRadius: 20, border: '1px solid var(--border)', padding: 20 };
+
+  if (checkinRequired) {
+    return (
+      <AdminLayout>
+        <h1 className="page-title">Leads</h1>
+        <div style={{ ...card, maxWidth: 560, marginTop: 16, textAlign: 'center', padding: '36px 28px' }}>
+          <div style={{ fontSize: '2rem', marginBottom: 10 }}>⏰</div>
+          <div style={{ fontWeight: 800, fontSize: '1.05rem', marginBottom: 8 }}>Check in to see your leads</div>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', lineHeight: 1.6, marginBottom: 18 }}>
+            Your leads unlock after you check in for the day — use the <strong>Check in</strong> button at the
+            top of the panel. Heads up: leads not checked in on by <strong>11:30 AM</strong> are shared out
+            to teammates who are in.
+          </p>
+          <button className="btn btn-primary" onClick={() => refetch()}>I&apos;ve checked in — show my leads</button>
+        </div>
+      </AdminLayout>
+    );
+  }
 
   return (
     <AdminLayout>
