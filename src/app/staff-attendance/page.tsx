@@ -16,7 +16,7 @@ type Row = {
 type PanelUser = { id: number; name: string | null; role: string };
 
 const ROLE_LABEL: Record<string, string> = {
-  admin: 'Super Admin', business: 'Business Manager', supervisor: 'Operations', accounts: 'Accounting', sales: 'Sales',
+  admin: 'Super Admin', business: 'Business Manager', supervisor: 'Operations', accounts: 'Accounting', sales: 'Sales', hr: 'HR',
 };
 
 const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;

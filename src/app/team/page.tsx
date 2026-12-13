@@ -17,6 +17,7 @@ const ROLE_META: Record<string, { label: string; desc: string; color: string; bg
   accounts:   { label: 'Accounting',       desc: 'Payments, invoices, finance reports & exports',          color: '#15803d', bg: '#dcfce7' },
   sales:      { label: 'Sales',            desc: 'Leads, follow-ups, customers and bookings',              color: '#b45309', bg: '#fef3c7' },
   business:   { label: 'Business Manager', desc: 'Everything except managing accounts, roles & permissions', color: '#7c3aed', bg: '#ede9fe' },
+  hr:         { label: 'HR',               desc: 'People ops: staff attendance, gardeners & supervisors',    color: '#be185d', bg: '#fce7f3' },
 };
 const ACTION_LABEL: Record<string, string> = { view: 'View', manage: 'Manage', export: 'Export' };
 
@@ -28,9 +29,11 @@ const fmtDT = (v?: string) => {
 
 export default function TeamPage() {
   const qc = useQueryClient();
-  // Accounts & roles are Super Admin territory. Business managers have API
-  // read access to the team list (for lead reassignment) but not this page.
-  const { loaded, role } = usePerms();
+  // Accounts & roles are Super Admin territory unless the matrix explicitly
+  // grants the users module to a role. Business managers never get this page —
+  // their API read access to the team list is only for lead reassignment.
+  const { loaded, role, canView } = usePerms();
+  const allowed = role === 'admin' || (role !== 'business' && canView('users'));
   const [tab, setTab] = useState<'users' | 'matrix'>('users');
   const [modal, setModal] = useState<'create' | PanelUser | null>(null);
   const [form, setForm] = useState<any>({});
@@ -43,7 +46,6 @@ export default function TeamPage() {
   const catalog: { key: string; label: string }[] = (cfg as any)?.catalog || [];
   const roles: string[] = (cfg as any)?.roles || [];
   const actions: string[] = (cfg as any)?.actions || ['view', 'manage', 'export'];
-  const adminOnly: string[] = (cfg as any)?.admin_only_modules || [];
   const [matrix, setMatrix] = useState<Record<string, Record<string, string[]>> | null>(null);
   useEffect(() => { if ((cfg as any)?.matrix && !matrix) setMatrix((cfg as any).matrix); }, [cfg, matrix]);
 
@@ -74,7 +76,7 @@ export default function TeamPage() {
 
   const card: React.CSSProperties = { background: '#fff', borderRadius: 20, border: '1px solid var(--border)' };
 
-  if (loaded && role !== 'admin') {
+  if (loaded && !allowed) {
     return (
       <AdminLayout>
         <h1 className="page-title">Team &amp; Roles</h1>
@@ -148,7 +150,8 @@ export default function TeamPage() {
         <>
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
             Baseline per role — <strong>View</strong> opens the section, <strong>Manage</strong> allows create/edit/approve, <strong>Export</strong> allows downloads.
-            Super Admin always has everything; Operations (supervisors) keep their existing field-ops access. Team, Settings and Audit stay Super-Admin-only.
+            Every section of the admin panel is listed. Super Admin always has everything; Business Managers have everything except accounts &amp; roles;
+            Operations (supervisors) keep their existing field-ops access.
           </p>
           {matrix && roles.map(role => {
             const m = ROLE_META[role] || ROLE_META.sales;
@@ -167,7 +170,7 @@ export default function TeamPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {catalog.filter(mod => !adminOnly.includes(mod.key)).map(mod => {
+                      {catalog.map(mod => {
                         const acts: string[] = matrix[role]?.[mod.key] || [];
                         return (
                           <tr key={mod.key} style={{ borderTop: '1px solid var(--border)' }}>

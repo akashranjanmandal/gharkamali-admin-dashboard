@@ -17,9 +17,10 @@ export default function AdminLoginPage() {
   const [showPass, setShowPass] = useState(false);
 
   // Role-based landing pages: Super Admin & Business Manager → dashboard,
-  // Accounts → transactions, Sales → leads, Supervisor → ops dashboard.
+  // Accounts → transactions, Sales → leads, HR → staff attendance,
+  // Supervisor → ops dashboard.
   const landing = (r?: string) =>
-    r === 'supervisor' ? '/supervisor/dashboard' : r === 'accounts' ? '/payments' : r === 'sales' ? '/leads' : '/dashboard';
+    r === 'supervisor' ? '/supervisor/dashboard' : r === 'accounts' ? '/payments' : r === 'sales' ? '/leads' : r === 'hr' ? '/staff-attendance' : '/dashboard';
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -32,7 +33,7 @@ export default function AdminLoginPage() {
     setLoading(true);
     try {
       const res: any = await adminLogin(phone.trim(), password);
-      const staffRoles = ['admin', 'supervisor', 'accounts', 'sales', 'business'];
+      const staffRoles = ['admin', 'supervisor', 'accounts', 'sales', 'business', 'hr'];
       if (!staffRoles.includes(res?.user?.role)) {
         toast.error('Access denied. Staff accounts only.');
         return;

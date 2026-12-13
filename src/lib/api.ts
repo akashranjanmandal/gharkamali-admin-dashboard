@@ -335,6 +335,11 @@ export const AdminAPI = {
     req('/admin/staff-attendance', { method: 'POST', body: JSON.stringify(b) }),
   updateStaffAttendance: (id: number, b: { check_in?: string | null; check_out?: string | null; note?: string | null }) =>
     req(`/admin/staff-attendance/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
+
+  // Offer letters (HR): list the 4 templates, download a filled-in PDF.
+  offerLetterTemplates: () => req('/admin/offer-letters/templates'),
+  downloadOfferLetter: (p: Record<string, any>) =>
+    downloadFile(`/admin/offer-letters/download${qs(p)}`, 'offer-letter.pdf'),
   saveLeadsConfig: (cfg: { sheet_url?: string; webapp_url?: string; token?: string }) =>
     req('/admin/leads/config', { method: 'PUT', body: JSON.stringify(cfg) }),
   // Offline monthly plans managed by ops (ex-Excel sheet)

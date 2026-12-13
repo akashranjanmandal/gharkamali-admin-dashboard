@@ -25,6 +25,7 @@ export const PAGE_MODULE: Record<string, string> = {
   '/faqs': 'marketing', '/taglines': 'marketing', '/notifications': 'marketing',
   '/complaints': 'support', '/sla': 'support',
   '/staff-attendance': 'team_attendance',
+  '/offer-letters': 'offer_letters',
   '/shop-products': 'shop', '/shop-categories': 'shop', '/shop-orders': 'shop',
   '/settings': 'settings', '/team': 'users', '/audit': 'audit',
 };
@@ -40,6 +41,7 @@ export const ROLE_LANDING: Record<string, string> = {
   business: '/dashboard',
   accounts: '/payments',
   sales: '/leads',
+  hr: '/staff-attendance',
   supervisor: '/supervisor/dashboard',
 };
 

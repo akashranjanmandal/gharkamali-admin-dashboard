@@ -64,6 +64,7 @@ const NAV = [
     { href: '/gardeners', icon: 'gardeners', label: 'Gardeners' },
     { href: '/supervisors', icon: 'supervisors', label: 'Supervisors' },
     { href: '/staff-attendance', icon: 'sla', label: 'Staff Attendance' },
+    { href: '/offer-letters', icon: 'id', label: 'Offer Letters' },
   ]},
   { section: 'Catalog', items: [
     { href: '/plans', icon: 'plans', label: 'Plans' },
@@ -139,11 +140,13 @@ export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: (
       <nav ref={navRef} className="sidebar-nav">
         {NAV.map(group => ({
           ...group,
-          // Role-gated pages: Team & Roles is Super Admin only; Sales
-          // Performance is Super Admin + Business Manager (sales people have
-          // the leads module but must not see each other's numbers).
+          // Role-gated pages: Team & Roles shows for the Super Admin and for
+          // matrix roles explicitly granted the users module (never business
+          // managers — their API read access is only for lead reassignment);
+          // Sales Performance is Super Admin + Business Manager (sales people
+          // have the leads module but must not see each other's numbers).
           items: group.items.filter(item => {
-            if (item.href === '/team') return role === 'admin';
+            if (item.href === '/team') return role === 'admin' || (role !== 'business' && canView('users'));
             if (item.href === '/sales-performance') return role === 'admin' || role === 'business';
             return canView(moduleForPath(item.href));
           }),
