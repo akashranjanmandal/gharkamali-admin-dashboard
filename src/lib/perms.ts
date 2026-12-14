@@ -22,7 +22,7 @@ export const PAGE_MODULE: Record<string, string> = {
   '/plans': 'pricing', '/geofencing': 'pricing', '/surcharges': 'pricing',
   '/addons': 'pricing', '/coupons': 'pricing',
   '/reviews': 'marketing', '/blogs': 'marketing', '/city-pages': 'marketing',
-  '/faqs': 'marketing', '/taglines': 'marketing', '/notifications': 'marketing',
+  '/faqs': 'marketing', '/taglines': 'marketing', '/banners': 'marketing', '/notifications': 'marketing',
   '/complaints': 'support', '/sla': 'support',
   '/staff-attendance': 'team_attendance',
   '/offer-letters': 'offer_letters',

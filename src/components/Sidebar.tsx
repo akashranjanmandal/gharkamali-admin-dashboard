@@ -74,6 +74,7 @@ const NAV = [
     { href: '/blogs', icon: 'blogs', label: 'Blogs' },
     { href: '/faqs', icon: 'bookings', label: 'FAQs' },
     { href: '/taglines', icon: 'shop', label: 'Taglines' },
+    { href: '/banners', icon: 'shop', label: 'App Banners' },
   ]},
 
   { section: 'Finance', items: [

@@ -449,6 +449,12 @@ export const AdminAPI = {
   shopOrders: (p?: any) => req(`/admin/shop/orders${qs(p)}`),
   updateOrderStatus: (id: number, status: string) => req(`/admin/shop/orders/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
 
+  // App banners (home-screen advertisements)
+  banners: () => req('/admin/banners'),
+  createBanner: (form: FormData) => req('/admin/banners', { method: 'POST', body: form }),
+  updateBanner: (id: number, form: FormData) => req(`/admin/banners/${id}`, { method: 'PUT', body: form }),
+  deleteBanner: (id: number) => req(`/admin/banners/${id}`, { method: 'DELETE' }),
+
   // Taglines
   taglines: () => req('/admin/taglines'),
   createTagline: (form: FormData) => req('/admin/taglines', { method: 'POST', body: form }),
