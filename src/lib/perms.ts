@@ -19,7 +19,8 @@ export const PAGE_MODULE: Record<string, string> = {
   '/create-invoice': 'invoices', '/manual-invoices': 'invoices',
   '/tips': 'payouts', '/rewards': 'payouts', '/withdrawals': 'payouts',
   '/wallet': 'wallet', '/payments': 'payments',
-  '/subscriptions': 'subscriptions', '/monthly-plans': 'subscriptions',
+  // The backend guard maps the /admin/renewals prefix to 'subscriptions'.
+  '/subscriptions': 'subscriptions', '/renewals': 'subscriptions', '/monthly-plans': 'subscriptions',
   '/customers': 'customers', '/plant-history': 'customers',
   '/gardeners': 'staff', '/supervisors': 'staff', '/gardener-policy': 'staff', '/payouts': 'staff',
   '/plans': 'pricing', '/monthly-matrix': 'pricing', '/geofencing': 'pricing', '/surcharges': 'pricing',

@@ -7,8 +7,9 @@ import { AdminAPI } from '@/lib/api';
 
 // ─── Policy field catalogue ──────────────────────────────────────────────────
 // kind 'paise' is shown in rupees and stored in paise; everything else is a
-// plain number except 'text'.
-type F = { path: string; label: string; kind: 'paise' | 'num' | 'text' };
+// plain number except 'text'. Optional: hint (help text under the input),
+// def (used when the live config lacks the key), positiveInt (validated on save).
+type F = { path: string; label: string; kind: 'paise' | 'num' | 'text'; hint?: string; def?: number; positiveInt?: boolean };
 const SECTIONS: { title: string; fields: F[] }[] = [
   { title: 'Model A — Monthly Salaried', fields: [
     { path: 'salaried.salary_min_paise', label: 'Salary min (₹/month)', kind: 'paise' },
@@ -52,6 +53,8 @@ const SECTIONS: { title: string; fields: F[] }[] = [
     { path: 'dispatch.radius_km', label: 'Radius (km)', kind: 'num' },
     { path: 'dispatch.expanded_radius_km', label: 'Expanded radius (km)', kind: 'num' },
     { path: 'dispatch.alert_after_minutes', label: 'Ops alert after (min)', kind: 'num' },
+    { path: 'dispatch.daily_visit_capacity', label: 'Visits per gardener per day', kind: 'num', def: 6, positiveInt: true,
+      hint: 'Used for the availability check customers see before paying' },
   ]},
   { title: 'Rating & Penalties', fields: [
     { path: 'rating.window_days', label: 'Rating window (days)', kind: 'num' },
@@ -116,7 +119,7 @@ export default function GardenerPolicyPage() {
     if (!policy || form) return;
     let f: any = { tnc_version: policy.tnc_version };
     for (const s of SECTIONS) for (const fl of s.fields) {
-      const v = getPath(policy, fl.path);
+      const v = getPath(policy, fl.path) ?? fl.def;
       f = setPath(f, fl.path, fl.kind === 'paise' ? (v ?? 0) / 100 : v);
     }
     setForm(f);
@@ -129,6 +132,7 @@ export default function GardenerPolicyPage() {
         const raw = getPath(form, fl.path);
         const n = Number(raw);
         if (!Number.isFinite(n)) throw new Error(`${fl.label} must be a number`);
+        if (fl.positiveInt && (!Number.isInteger(n) || n < 1)) throw new Error(`${fl.label} must be a whole number of at least 1`);
         patch = setPath(patch, fl.path, fl.kind === 'paise' ? Math.round(n * 100) : n);
       }
       return AdminAPI.saveGardenerPolicy(patch);
@@ -194,8 +198,11 @@ export default function GardenerPolicyPage() {
                         type="number"
                         className="input"
                         value={getPath(form, fl.path) ?? ''}
+                        min={fl.positiveInt ? 1 : undefined}
+                        step={fl.positiveInt ? 1 : undefined}
                         onChange={(e) => setForm(setPath(form, fl.path, e.target.value === '' ? '' : Number(e.target.value)))}
                       />
+                      {fl.hint && <div style={{ fontSize: '0.68rem', color: 'var(--text-faint)', marginTop: 4, lineHeight: 1.35 }}>{fl.hint}</div>}
                     </div>
                   ))}
                 </div>
