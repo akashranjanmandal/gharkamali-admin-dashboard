@@ -71,6 +71,7 @@ const NAV = [
     { href: '/gardeners', icon: 'gardeners', label: 'Gardeners' },
     { href: '/gardener-policy', icon: 'plans', label: 'Gardener Policy' },
     { href: '/payouts', icon: 'wallet', label: 'Gardener Payouts' },
+    { href: '/rating-appeals', icon: 'star', label: 'Rating Appeals' },
     { href: '/supervisors', icon: 'supervisors', label: 'Supervisors' },
     { href: '/staff-attendance', icon: 'sla', label: 'Staff Attendance' },
     { href: '/offer-letters', icon: 'id', label: 'Offer Letters' },

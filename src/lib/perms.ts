@@ -23,6 +23,7 @@ export const PAGE_MODULE: Record<string, string> = {
   '/subscriptions': 'subscriptions', '/renewals': 'subscriptions', '/monthly-plans': 'subscriptions',
   '/customers': 'customers', '/plant-history': 'customers',
   '/gardeners': 'staff', '/supervisors': 'staff', '/gardener-policy': 'staff', '/payouts': 'staff',
+  '/rating-appeals': 'staff',
   '/plans': 'pricing', '/monthly-matrix': 'pricing', '/geofencing': 'pricing', '/surcharges': 'pricing',
   '/addons': 'pricing', '/coupons': 'pricing',
   '/reviews': 'marketing', '/blogs': 'marketing', '/city-pages': 'marketing',

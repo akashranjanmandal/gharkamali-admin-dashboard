@@ -478,6 +478,14 @@ export const AdminAPI = {
   createGardenerReferral: (data: any) => req('/admin/gardener-referrals', { method: 'POST', body: JSON.stringify(data) }),
   cancelGardenerReferral: (id: number, reason?: string) => req(`/admin/gardener-referrals/${id}`, { method: 'DELETE', body: JSON.stringify(reason ? { reason } : {}) }),
 
+  // Rating appeals & warnings (policy v1.1 §8.3) — an uninvolved reviewer decides
+  ratingAppeals: (p?: { status?: string; kind?: string; overdue?: boolean }) =>
+    req(`/admin/rating-appeals${qs({ status: p?.status, kind: p?.kind, overdue: p?.overdue ? 'true' : undefined })}`),
+  ratingAppeal: (id: number) => req(`/admin/rating-appeals/${id}`),
+  decideRatingAppeal: (id: number, decision: 'upheld' | 'rejected', reason: string) =>
+    req(`/admin/rating-appeals/${id}/decide`, { method: 'POST', body: JSON.stringify({ decision, reason }) }),
+  ratingWarnings: (active = true) => req(`/admin/rating-warnings${qs({ active: active ? 'true' : undefined })}`),
+
   // App banners (home-screen advertisements)
   banners: () => req('/admin/banners'),
   createBanner: (form: FormData) => req('/admin/banners', { method: 'POST', body: form }),
