@@ -449,6 +449,14 @@ export const AdminAPI = {
   shopOrders: (p?: any) => req(`/admin/shop/orders${qs(p)}`),
   updateOrderStatus: (id: number, status: string) => req(`/admin/shop/orders/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
 
+  // Gardener policy (engagement models A/B/C, rates, fee ledger)
+  gardenerPolicy: () => req('/admin/gardener-policy'),
+  saveGardenerPolicy: (data: any) => req('/admin/gardener-policy', { method: 'PUT', body: JSON.stringify(data) }),
+  gardenerEngagements: () => req('/admin/gardener-policy/engagements'),
+  updateGardenerEngagement: (id: number, data: any) => req(`/admin/gardeners/${id}/engagement`, { method: 'PATCH', body: JSON.stringify(data) }),
+  gardenerFeeLedger: (id: number) => req(`/admin/gardeners/${id}/fee`),
+  recordGardenerFee: (id: number, data: any) => req(`/admin/gardeners/${id}/fee`, { method: 'POST', body: JSON.stringify(data) }),
+
   // App banners (home-screen advertisements)
   banners: () => req('/admin/banners'),
   createBanner: (form: FormData) => req('/admin/banners', { method: 'POST', body: form }),
