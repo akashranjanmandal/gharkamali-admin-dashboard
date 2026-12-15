@@ -255,6 +255,9 @@ export const AdminAPI = {
       method: 'PATCH',
       body: JSON.stringify({ gardener_id, ...(reason ? { reason } : {}) }),
     }),
+  // Wave dispatch monitor (live offer waves on unassigned on-demand bookings)
+  dispatchMonitor: () => req('/admin/dispatch'),
+  restartDispatch: (bookingId: number) => req(`/admin/dispatch/${bookingId}/restart`, { method: 'POST' }),
   // Admin correction of a wrong status (can reopen closed bookings) — logged.
   correctBookingStatus: (id: number, status: string, reason?: string) =>
     req(`/admin/bookings/${id}/status`, {

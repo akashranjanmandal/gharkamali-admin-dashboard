@@ -43,6 +43,7 @@ const NAV = [
   ]},
   { section: 'Operations', items: [
     { href: '/bookings', icon: 'bookings', label: 'Bookings' },
+    { href: '/dispatch', icon: 'sla', label: 'Dispatch' },
     { href: '/blocked-dates', icon: 'bookings', label: 'Blocked Dates' },
     { href: '/field-ops', icon: 'fieldops', label: 'Field Ops' },
     { href: '/create-invoice', icon: 'payments', label: 'Create Invoice' },

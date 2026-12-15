@@ -12,7 +12,7 @@ import { AdminAPI } from './api';
 export const PAGE_MODULE: Record<string, string> = {
   '/dashboard': 'dashboard', '/analytics': 'analytics', '/leads': 'leads',
   '/sales-performance': 'leads',
-  '/bookings': 'bookings', '/blocked-dates': 'pricing', '/field-ops': 'operations',
+  '/bookings': 'bookings', '/dispatch': 'bookings', '/blocked-dates': 'pricing', '/field-ops': 'operations',
   '/create-invoice': 'invoices', '/manual-invoices': 'invoices',
   '/tips': 'payouts', '/rewards': 'payouts', '/withdrawals': 'payouts',
   '/wallet': 'wallet', '/payments': 'payments',
