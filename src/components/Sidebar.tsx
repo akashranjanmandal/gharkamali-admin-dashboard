@@ -32,6 +32,8 @@ const icons: Record<string, JSX.Element> = {
   bell: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>,
   coupon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><line x1="13" y1="7" x2="13" y2="17" strokeDasharray="1 3"/></svg>,
   fieldops: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 13l2 2 4-4"/></svg>,
+  camera: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
+  tools: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>,
 };
 
 const NAV = [
@@ -44,8 +46,11 @@ const NAV = [
   { section: 'Operations', items: [
     { href: '/bookings', icon: 'bookings', label: 'Bookings' },
     { href: '/dispatch', icon: 'sla', label: 'Dispatch' },
+    { href: '/visits', icon: 'camera', label: 'Visit Monitor' },
+    { href: '/customer-requests', icon: 'shop', label: 'Customer Requests' },
     { href: '/blocked-dates', icon: 'bookings', label: 'Blocked Dates' },
     { href: '/field-ops', icon: 'fieldops', label: 'Field Ops' },
+    { href: '/assets', icon: 'tools', label: 'Tools & Assets' },
     { href: '/create-invoice', icon: 'payments', label: 'Create Invoice' },
     { href: '/manual-invoices', icon: 'payments', label: 'Invoice History' },
     { href: '/tips', icon: 'payments', label: 'Tip Management' },

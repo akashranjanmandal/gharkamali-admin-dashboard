@@ -575,6 +575,32 @@ export const AdminAPI = {
 
   // Full visit report for a booking (photos, health reports, materials, lead)
   visitReport: (bookingId: number) => req(`/admin/visits/${bookingId}/report`),
+
+  // ── Visit monitor (checklist responses + digital proof of service) ──────────
+  adminVisits: (p?: { date_from?: string; date_to?: string; gardener_id?: string | number; status?: string; missing?: string }) =>
+    req(`/admin/visits${qs(p)}`),
+  // Unified full report (visit-report module — checklist, photos, materials, requests)
+  visitFullReport: (bookingId: number) => req(`/visits/${bookingId}/report`),
+  reopenChecklist: (bookingId: number) =>
+    req(`/admin/visits/${bookingId}/reopen-checklist`, { method: 'POST', body: '{}' }),
+
+  // ── Customer requests (requested → acknowledged → quoted → approved/rejected → completed)
+  customerRequests: (p?: { status?: string; category?: string }) => req(`/admin/customer-requests${qs(p)}`),
+  updateCustomerRequest: (id: number, b: { status?: string; quote_amount_paise?: number; admin_notes?: string }) =>
+    req(`/admin/customer-requests/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
+
+  // ── Tools & assets (asset master + allocation lifecycle + maintenance) ───────
+  assetsDashboard: () => req('/admin/assets/dashboard'),
+  assets: (p?: { status?: string; category?: string; q?: string; gardener_id?: string | number }) =>
+    req(`/admin/assets${qs(p)}`),
+  createAsset: (b: any) => req('/admin/assets', { method: 'POST', body: JSON.stringify(b) }),
+  updateAsset: (id: number, b: any) => req(`/admin/assets/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
+  assetHistory: (id: number) => req(`/admin/assets/${id}/history`),
+  allocateAsset: (id: number, b: any) => req(`/admin/assets/${id}/allocate`, { method: 'POST', body: JSON.stringify(b) }),
+  returnAsset: (id: number, b: any) => req(`/admin/assets/${id}/return`, { method: 'POST', body: JSON.stringify(b) }),
+  transferAsset: (id: number, b: any) => req(`/admin/assets/${id}/transfer`, { method: 'POST', body: JSON.stringify(b) }),
+  recordAssetMaintenance: (id: number, b: any) => req(`/admin/assets/${id}/maintenance`, { method: 'POST', body: JSON.stringify(b) }),
+  gardenerAssets: (gardenerId: number) => req(`/admin/gardeners/${gardenerId}/assets`),
 };
 
 // ─── SUPERVISOR PORTAL ────────────────────────────────────────────────────────

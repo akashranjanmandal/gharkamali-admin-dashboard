@@ -13,6 +13,9 @@ export const PAGE_MODULE: Record<string, string> = {
   '/dashboard': 'dashboard', '/analytics': 'analytics', '/leads': 'leads',
   '/sales-performance': 'leads',
   '/bookings': 'bookings', '/dispatch': 'bookings', '/blocked-dates': 'pricing', '/field-ops': 'operations',
+  // Visit-report module pages: the backend guard maps the /admin/visits,
+  // /admin/customer-requests and /admin/assets prefixes to 'operations'.
+  '/visits': 'operations', '/customer-requests': 'operations', '/assets': 'operations',
   '/create-invoice': 'invoices', '/manual-invoices': 'invoices',
   '/tips': 'payouts', '/rewards': 'payouts', '/withdrawals': 'payouts',
   '/wallet': 'wallet', '/payments': 'payments',
