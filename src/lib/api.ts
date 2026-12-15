@@ -486,6 +486,13 @@ export const AdminAPI = {
     req(`/admin/rating-appeals/${id}/decide`, { method: 'POST', body: JSON.stringify({ decision, reason }) }),
   ratingWarnings: (active = true) => req(`/admin/rating-warnings${qs({ active: active ? 'true' : undefined })}`),
 
+  // Engagement model switch requests (policy v1.1 §10) — every request needs ops approval
+  modelSwitches: (status?: string) => req(`/admin/model-switches${qs({ status })}`),
+  approveModelSwitch: (id: number, data: { reason?: string; vacancy_confirmed?: boolean; monthly_salary_paise?: number; effective_date?: string }) =>
+    req(`/admin/model-switches/${id}/approve`, { method: 'POST', body: JSON.stringify(data) }),
+  rejectModelSwitch: (id: number, reason: string) =>
+    req(`/admin/model-switches/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) }),
+
   // App banners (home-screen advertisements)
   banners: () => req('/admin/banners'),
   createBanner: (form: FormData) => req('/admin/banners', { method: 'POST', body: form }),
