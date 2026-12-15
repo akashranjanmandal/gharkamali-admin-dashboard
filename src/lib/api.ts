@@ -464,6 +464,16 @@ export const AdminAPI = {
   gardenerFeeLedger: (id: number) => req(`/admin/gardeners/${id}/fee`),
   recordGardenerFee: (id: number, data: any) => req(`/admin/gardeners/${id}/fee`, { method: 'POST', body: JSON.stringify(data) }),
 
+  // Gardener earnings & monthly payout statements (policy v1.1 pay models)
+  payoutStatements: (period?: string, status?: string) => req(`/admin/payouts/statements${qs({ period, status })}`),
+  generateStatements: (period?: string) => req('/admin/payouts/generate', { method: 'POST', body: JSON.stringify(period ? { period } : {}) }),
+  markStatementPaid: (id: number, reference?: string) => req(`/admin/payouts/statements/${id}/pay`, { method: 'PATCH', body: JSON.stringify(reference ? { reference } : {}) }),
+  gardenerMonthEarnings: (id: number, period?: string) => req(`/admin/payouts/gardeners/${id}/earnings${qs({ period })}`),
+  addPayoutAdjustment: (id: number, data: any) => req(`/admin/payouts/gardeners/${id}/adjustment`, { method: 'POST', body: JSON.stringify(data) }),
+  gardenerReferrals: () => req('/admin/gardener-referrals'),
+  createGardenerReferral: (data: any) => req('/admin/gardener-referrals', { method: 'POST', body: JSON.stringify(data) }),
+  cancelGardenerReferral: (id: number, reason?: string) => req(`/admin/gardener-referrals/${id}`, { method: 'DELETE', body: JSON.stringify(reason ? { reason } : {}) }),
+
   // App banners (home-screen advertisements)
   banners: () => req('/admin/banners'),
   createBanner: (form: FormData) => req('/admin/banners', { method: 'POST', body: form }),
