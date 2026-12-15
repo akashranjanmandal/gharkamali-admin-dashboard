@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST='{"app\\\\geofencing\\\\page.tsx -> @/components/GeofenceMapPicker":{"id":5602,"files":["static/chunks/5602.7eb38f2f30ee9106.js"]}}';
