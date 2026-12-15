@@ -261,6 +261,7 @@ export const AdminAPI = {
   // Monthly-plan auto-renewals (wallet first, Razorpay autopay backup)
   renewals: (status?: string) => req(`/admin/renewals${qs({ status })}`),
   runRenewals: () => req('/admin/renewals/run', { method: 'POST' }),
+  downloadRenewalInvoice: (id: number) => downloadFile(`/admin/renewals/${id}/invoice`, `invoice-renewal-${id}.pdf`),
   // Admin correction of a wrong status (can reopen closed bookings) — logged.
   correctBookingStatus: (id: number, status: string, reason?: string) =>
     req(`/admin/bookings/${id}/status`, {

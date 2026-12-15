@@ -6,6 +6,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { IconDownload } from '@tabler/icons-react';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
 import { usePerms } from '@/lib/perms';
@@ -46,6 +47,20 @@ export default function RenewalsPage() {
   const [status, setStatus] = useState('');
   const [coverOnly, setCoverOnly] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [downloading, setDownloading] = useState<number | null>(null);
+
+  // GST tax invoice for a paid renewal. The number is assigned on first
+  // download if the row didn't have one yet, so refresh the list afterwards.
+  const downloadInvoice = async (r: any) => {
+    setDownloading(r.id);
+    try {
+      await AdminAPI.downloadRenewalInvoice(r.id);
+      if (!r.invoice_number) qc.invalidateQueries({ queryKey: ['admin-renewals'] });
+    } catch (e: any) {
+      toast.error(e?.message || 'Failed to download invoice');
+    }
+    setDownloading(null);
+  };
 
   // Unfiltered list drives the tab counts; the selected tab is fetched with ?status=.
   const { data: allRaw, isLoading: loadingAll } = useQuery({ queryKey: ['admin-renewals', ''], queryFn: () => AdminAPI.renewals() });
@@ -152,13 +167,14 @@ export default function RenewalsPage() {
               <th>Method</th>
               <th>Attempts</th>
               <th>Last error</th>
+              <th>Invoice</th>
             </tr>
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={8} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>Loading…</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>Loading…</td></tr>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={8} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
                 {coverOnly ? 'No renewals in this view need cover.' : 'No renewals here yet — they appear 5 days before a monthly plan ends.'}
               </td></tr>
             ) : rows.map((r: any) => {
@@ -201,10 +217,25 @@ export default function RenewalsPage() {
                     <td style={{ maxWidth: 260, fontSize: '0.78rem', color: r.last_error ? '#7f1d1d' : 'var(--text-muted)' }} title={r.last_error || ''}>
                       {r.last_error || '—'}
                     </td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      {r.status === 'paid' && r.invoice_path ? (
+                        <>
+                          {r.invoice_number && <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.78rem', marginBottom: 4 }}>{r.invoice_number}</div>}
+                          <button
+                            className="btn btn-xs btn-outline"
+                            disabled={downloading === r.id}
+                            onClick={(e) => { e.stopPropagation(); downloadInvoice(r); }}
+                            style={{ gap: 4 }}
+                          >
+                            <IconDownload size={13} /> {downloading === r.id ? '…' : 'Invoice'}
+                          </button>
+                        </>
+                      ) : <span style={{ color: 'var(--text-muted)' }}>—</span>}
+                    </td>
                   </tr>
                   {isOpen && (
                     <tr>
-                      <td colSpan={8} style={{ background: 'var(--bg)', padding: '12px 24px', fontSize: '0.8rem' }}>
+                      <td colSpan={9}style={{ background: 'var(--bg)', padding: '12px 24px', fontSize: '0.8rem' }}>
                         <div style={{ fontWeight: 700, marginBottom: 8 }}>Visit dates ({dates.length})</div>
                         {dates.length === 0 ? (
                           <div style={{ color: 'var(--text-muted)' }}>No dates on this renewal.</div>
