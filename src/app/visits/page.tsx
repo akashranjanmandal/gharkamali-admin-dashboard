@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { gardenerNotesOf } from '@/lib/gardenerNotes';
 
 const BOOKING_STATUSES = ['pending', 'assigned', 'en_route', 'arrived', 'in_progress', 'completed', 'cancelled', 'failed'];
 
@@ -25,6 +26,17 @@ const inr = (paise: number) => '₹' + ((paise || 0) / 100).toLocaleString('en-I
 const dt = (v?: string | null) => (v ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const fmtT = (v: any) => (v ? new Date(v).toLocaleTimeString('en-IN', { timeStyle: 'short' }) : '—');
 const fmtTime = (t?: string) => (t ? t.slice(0, 5) : '');
+const fmtIST = (v?: string | null) => (v
+  ? new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST'
+  : '—');
+
+// The report may carry the parsed note fields at the top level or on `booking`;
+// gardenerNotesOf falls back to parsing gardener_notes when neither is present.
+const reportNotesSource = (rep: any) => ({
+  gardener_notes: rep?.booking?.gardener_notes ?? rep?.gardener_notes,
+  gardener_note_text: rep?.gardener_note_text !== undefined ? rep.gardener_note_text : rep?.booking?.gardener_note_text,
+  completed_tasks: rep?.completed_tasks ?? rep?.booking?.completed_tasks,
+});
 const titleCase = (s?: string) => (s || '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 function flagBadges(flags: any) {
@@ -239,6 +251,14 @@ export default function VisitsMonitorPage() {
                       <div>{dt(rep.booking?.scheduled_date)} {fmtTime(rep.booking?.scheduled_time)}</div>
                     </div>
                     <div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>STARTED</div>
+                      <div>{fmtIST(rep.booking?.started_at)}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>COMPLETED</div>
+                      <div>{fmtIST(rep.booking?.completed_at)}</div>
+                    </div>
+                    <div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>DURATION</div>
                       <div>{rep.duration_minutes != null ? `${rep.duration_minutes} min` : '—'}</div>
                     </div>
@@ -263,6 +283,38 @@ export default function VisitsMonitorPage() {
                       )}
                     </div>
                   )}
+
+                  {/* Notes — gardener's note (parsed, never raw JSON) and the customer's booking notes */}
+                  {(() => {
+                    const { tasks, notes } = gardenerNotesOf(reportNotesSource(rep));
+                    const customerNotes = typeof rep.booking?.customer_notes === 'string' ? rep.booking.customer_notes.trim() : '';
+                    // completed_tasks come from the gardener app's quick checklist; only list
+                    // them when the structured checklist below has nothing to show.
+                    const showTasks = tasks.length > 0 && !(rep.checklist?.items?.length > 0);
+                    return (
+                      <div style={{ marginBottom: 18 }}>
+                        <h4 style={{ fontSize: '0.85rem', marginBottom: 8 }}>Notes</h4>
+                        <div className="card" style={{ padding: 12, background: 'var(--bg)', display: 'grid', gap: 10 }}>
+                          <div>
+                            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: 2 }}>GARDENER NOTE</div>
+                            <div style={{ fontSize: '0.84rem', whiteSpace: 'pre-line', color: notes ? undefined : 'var(--text-faint)' }}>{notes || '—'}</div>
+                          </div>
+                          {showTasks && (
+                            <div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: 4 }}>TASKS MARKED DONE</div>
+                              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                                {tasks.map((t, i) => <span key={i} className="badge badge-green">{t}</span>)}
+                              </div>
+                            </div>
+                          )}
+                          <div>
+                            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: 2 }}>CUSTOMER NOTES</div>
+                            <div style={{ fontSize: '0.84rem', whiteSpace: 'pre-line', color: customerNotes ? undefined : 'var(--text-faint)' }}>{customerNotes || '—'}</div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Checklist */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>

@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { AdminAPI } from '@/lib/api';
+import { parseGardenerNotes } from '@/lib/gardenerNotes';
 import { useParams, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 
@@ -30,19 +31,6 @@ const GARDENER_CHECKLIST_ITEMS = [
   'Pest check done',
   'Garden cleaned up',
 ];
-
-function parseGardenerNotes(raw: any): { tasks: string[]; notes: string | null } {
-  if (!raw) return { tasks: [], notes: null };
-  if (typeof raw === 'object') {
-    return { tasks: Array.isArray(raw.tasks) ? raw.tasks : [], notes: raw.notes || null };
-  }
-  try {
-    const parsed = JSON.parse(String(raw));
-    return { tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [], notes: parsed.notes || null };
-  } catch {
-    return { tasks: [], notes: String(raw) };
-  }
-}
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
   pending: { bg: 'rgba(234,179,8,0.15)', color: '#eab308' },
