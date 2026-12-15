@@ -69,6 +69,7 @@ const NAV = [
   ]},
   { section: 'Catalog', items: [
     { href: '/plans', icon: 'plans', label: 'Plans' },
+    { href: '/monthly-matrix', icon: 'plans', label: 'Monthly Pricing' },
     { href: '/geofencing', icon: 'geofencing', label: 'Geofencing' },
     { href: '/surcharges', icon: 'payments', label: 'Surcharges' },
     { href: '/addons', icon: 'addons', label: 'Add-Ons' },

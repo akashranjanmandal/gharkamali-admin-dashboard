@@ -283,6 +283,10 @@ export const AdminAPI = {
   setPlanActive: (id: number, active: boolean) => req(`/admin/plans/${id}/active`, { method: 'PATCH', body: JSON.stringify({ is_active: active }) }),
   deletePlan: (id: number) => req(`/admin/plans/${id}`, { method: 'DELETE' }),
 
+  // Monthly 3-step matrix pricing (plants × visits)
+  monthlyMatrix: () => req('/admin/pricing/monthly-matrix'),
+  saveMonthlyMatrix: (data: any) => req('/admin/pricing/monthly-matrix', { method: 'PUT', body: JSON.stringify(data) }),
+
   addons: () => req('/admin/addons'),
   // Online tip management (gateway-verified tips + audited payouts)
   tipSummary: () => req('/admin/tips/summary'),
