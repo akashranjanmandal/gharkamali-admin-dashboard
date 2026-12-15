@@ -235,7 +235,7 @@ export default function RenewalsPage() {
                   </tr>
                   {isOpen && (
                     <tr>
-                      <td colSpan={9}style={{ background: 'var(--bg)', padding: '12px 24px', fontSize: '0.8rem' }}>
+                      <td colSpan={9} style={{ background: 'var(--bg)', padding: '12px 24px', fontSize: '0.8rem' }}>
                         <div style={{ fontWeight: 700, marginBottom: 8 }}>Visit dates ({dates.length})</div>
                         {dates.length === 0 ? (
                           <div style={{ color: 'var(--text-muted)' }}>No dates on this renewal.</div>
