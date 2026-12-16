@@ -141,6 +141,11 @@ export default function AdminShopCategoriesPage() {
                   When set, this rate applies to EVERY product in this category — it overrides each product&apos;s own GST dropdown.
                 </p>
               </div>
+              <div className="form-group">
+                <label>Category HSN code</label>
+                <input className="input" inputMode="numeric" maxLength={8} value={form.hsn_code || ''} onChange={e => f('hsn_code', e.target.value.replace(/\D/g, ''))} placeholder="Used for products without their own HSN" style={{ fontFamily: 'monospace' }} />
+                {form.hsn_code && !/^\d{4,8}$/.test(form.hsn_code) && <p style={{ fontSize: '0.72rem', color: 'var(--error)', marginTop: 4 }}>HSN must be 4–8 digits</p>}
+              </div>
               <div className="form-row">
                 <div className="form-group" style={{ flex: 1 }}>
                   <label>Emoji Icon</label>

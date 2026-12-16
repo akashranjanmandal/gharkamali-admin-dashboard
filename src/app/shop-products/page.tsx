@@ -402,6 +402,11 @@ export default function AdminShopProductsPage() {
                 </select>
                 <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>Always added on top of the price at checkout and shown on the tax invoice. Within UP: split as SGST + CGST; other states: IGST. Orders remember the rate they were charged at — changing it here only affects future orders. <strong>If the product&apos;s category has a GST set (Shop Categories page), the category rate wins and this dropdown is ignored.</strong></p>
               </div>
+              <div className="form-group">
+                <label>HSN code (for the tax invoice)</label>
+                <input className="input" inputMode="numeric" maxLength={8} value={form.hsn_code || ''} onChange={e => f('hsn_code', e.target.value.replace(/\D/g, ''))} placeholder="Blank = category HSN, else HSN master keyword match" style={{ fontFamily: 'monospace' }} />
+                {form.hsn_code && !/^\d{4,8}$/.test(form.hsn_code) && <p style={{ fontSize: '0.72rem', color: 'var(--error)', marginTop: 4 }}>HSN must be 4–8 digits</p>}
+              </div>
               <div className="form-group"><label>Short Description</label><textarea className="input" rows={3} value={form.description || ''} onChange={e => f('description', e.target.value)} placeholder="Brief description shown on the product card and top of detail page..." /></div>
               <div className="form-group"><label>Long Description</label><textarea className="input" rows={5} value={form.long_description || ''} onChange={e => f('long_description', e.target.value)} placeholder="Full detailed description shown in the Description tab..." /></div>
 
