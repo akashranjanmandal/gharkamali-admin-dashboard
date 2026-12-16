@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 const STATUSES = ['available', 'allocated', 'maintenance', 'damaged', 'lost', 'retired'];
 const CONDITIONS = ['new', 'good', 'fair', 'damaged', 'broken', 'missing'];
@@ -27,6 +28,8 @@ const blankAsset = { name: '', category: '', is_consumable: false, condition: 'n
 
 export default function AssetsPage() {
   const qc = useQueryClient();
+  // allocate / return / transfer / maintenance are POSTs on a record id → edit.
+  const pp = usePagePerms('operations');
   // Filters
   const [status, setStatus] = useState('');
   const [category, setCategory] = useState('');
@@ -207,7 +210,7 @@ export default function AssetsPage() {
             Company tools issued to gardeners — allocation, returns, transfers and maintenance. Every movement is audited.
           </p>
         </div>
-        <button className="btn btn-primary" onClick={() => { setAddForm(blankAsset); setAddModal(true); }}>Add Asset</button>
+        {pp.create && <button className="btn btn-primary" onClick={() => { setAddForm(blankAsset); setAddModal(true); }}>Add Asset</button>}
       </div>
 
       {/* Dashboard cards */}
@@ -315,20 +318,20 @@ export default function AssetsPage() {
                   </td>
                   <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                      {canAllocate && (
+                      {canAllocate && pp.edit && (
                         <button className="btn btn-xs btn-primary" onClick={() => { setAllocModal(a); setAllocForm({ gardener_id: '', condition: '', quantity: '1', expected_return_date: '' }); }}>Allocate</button>
                       )}
-                      {al && (
+                      {al && pp.edit && (
                         <button className="btn btn-xs btn-outline" onClick={() => { setReturnModal(a); setReturnForm({ condition: 'good', note: '' }); }}>Return</button>
                       )}
-                      {al && !a.is_consumable && (
+                      {al && !a.is_consumable && pp.edit && (
                         <button className="btn btn-xs btn-outline" onClick={() => { setTransferModal(a); setTransferForm({ to_gardener_id: '', condition: '' }); }}>Transfer</button>
                       )}
-                      <button className="btn btn-xs btn-ghost" onClick={() => { setMaintModal(a); setMaintForm({ service_date: new Date().toISOString().slice(0, 10), next_due_date: '', cost_rupees: '', vendor: '', notes: '' }); }}>Maintenance</button>
-                      <button className="btn btn-xs btn-ghost" onClick={() => {
+                      {pp.edit && <button className="btn btn-xs btn-ghost" onClick={() => { setMaintModal(a); setMaintForm({ service_date: new Date().toISOString().slice(0, 10), next_due_date: '', cost_rupees: '', vendor: '', notes: '' }); }}>Maintenance</button>}
+                      {pp.edit && <button className="btn btn-xs btn-ghost" onClick={() => {
                         setEditModal(a);
                         setEditForm({ name: a.name, category: a.category, condition: a.condition, status: a.status, purchase_rupees: a.purchase_cost_paise != null ? String(a.purchase_cost_paise / 100) : '', notes: a.notes || '' });
-                      }}>Edit</button>
+                      }}>Edit</button>}
                       <button className="btn btn-xs btn-ghost" onClick={() => setHistoryModal(a)}>History</button>
                     </div>
                   </td>

@@ -4,9 +4,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 export default function AdminShopCategoriesPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('shop');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<any>({});
 
@@ -54,7 +56,7 @@ export default function AdminShopCategoriesPage() {
           <h1 className="page-title" style={{ marginBottom: 4 }}>Shop Categories</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Manage product classification and display icons</p>
         </div>
-        <button onClick={() => { setForm({ name: '', slug: '', icon: '🌿', is_active: true, gst_rate: '' }); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Add Category</button>
+        {pp.create && <button onClick={() => { setForm({ name: '', slug: '', icon: '🌿', is_active: true, gst_rate: '' }); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Add Category</button>}
       </div>
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
@@ -101,8 +103,8 @@ export default function AdminShopCategoriesPage() {
                 <td><span className={`badge ${c.is_active ? 'badge-forest' : 'badge-gold'}`}>{c.is_active ? 'Active' : 'Inactive'}</span></td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                    <button onClick={() => { setForm({ ...c, gst_rate: c.gst_rate ?? '' }); setModal(c); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>
-                    <button onClick={() => window.confirm('Deactivate Category?') && deleteMut.mutate(c.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>Delete</button>
+                    {pp.edit && <button onClick={() => { setForm({ ...c, gst_rate: c.gst_rate ?? '' }); setModal(c); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>}
+                    {pp.del && <button onClick={() => window.confirm('Deactivate Category?') && deleteMut.mutate(c.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>Delete</button>}
                   </div>
                 </td>
               </tr>

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI, getBlogs } from '@/lib/api';
 import { v, firstError } from '@/lib/validators';
+import { usePagePerms } from '@/lib/perms';
 
 const slugify = (s: string) =>
   s.toLowerCase().trim()
@@ -24,6 +25,7 @@ const defaultBlogForm = () => ({
 
 export default function AdminBlogsPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('marketing');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<any>(defaultBlogForm());
   const [slugLocked, setSlugLocked] = useState(false);
@@ -104,7 +106,7 @@ export default function AdminBlogsPage() {
           <h1 className="page-title">Blog Posts</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: 4 }}>{blogs.length} posts</p>
         </div>
-        <button onClick={openNew} className="btn btn-primary">+ New Post</button>
+        {pp.create && <button onClick={openNew} className="btn btn-primary">+ New Post</button>}
       </div>
 
       <div className="card">
@@ -126,8 +128,8 @@ export default function AdminBlogsPage() {
                     <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{b.created_at && new Date(b.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' })}</td>
                     <td>
                       <div style={{ display: 'flex', gap: 6 }}>
-                        <button onClick={() => openEdit(b)} className="btn btn-sm btn-outline">Edit</button>
-                        <button onClick={() => window.confirm('Delete?') && deleteMut.mutate(b.id)} className="btn btn-sm btn-danger">Del</button>
+                        {pp.edit && <button onClick={() => openEdit(b)} className="btn btn-sm btn-outline">Edit</button>}
+                        {pp.del && <button onClick={() => window.confirm('Delete?') && deleteMut.mutate(b.id)} className="btn btn-sm btn-danger">Del</button>}
                       </div>
                     </td>
                   </tr>

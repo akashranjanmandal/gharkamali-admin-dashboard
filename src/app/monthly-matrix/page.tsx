@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 // Editable row: strings while typing; parsed on save. A blank price cell
 // means that plants × visits combination is not offered to customers.
@@ -17,6 +18,8 @@ const VISIT_KEYS: Array<{ key: keyof Row; visits: number; label: string }> = [
 
 export default function MonthlyMatrixPage() {
   const qc = useQueryClient();
+  // Saved with PUT /admin/pricing/monthly-matrix → edit.
+  const pp = usePagePerms('pricing');
   const { data: matrix, isLoading } = useQuery({ queryKey: ['monthly-matrix'], queryFn: AdminAPI.monthlyMatrix });
 
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -92,9 +95,9 @@ export default function MonthlyMatrixPage() {
             Leave a price blank to NOT offer that combination.
           </p>
         </div>
-        <button className="btn btn-primary" disabled={saveMut.isPending || !rows} onClick={() => saveMut.mutate()}>
+        {pp.edit && <button className="btn btn-primary" disabled={saveMut.isPending || !rows} onClick={() => saveMut.mutate()}>
           {saveMut.isPending ? 'Saving…' : 'Save Pricing (new version)'}
-        </button>
+        </button>}
       </div>
 
       <div className="card" style={{ padding: 20, marginBottom: 16 }}>
@@ -137,7 +140,7 @@ export default function MonthlyMatrixPage() {
                   </td>
                 ))}
                 <td style={{ textAlign: 'center' }}>
-                  <button className="btn btn-sm btn-danger-ghost" style={{ padding: 6 }} onClick={() => removeRow(i)}>✕</button>
+                  {pp.edit && <button className="btn btn-sm btn-danger-ghost" style={{ padding: 6 }} onClick={() => removeRow(i)}>✕</button>}
                 </td>
               </tr>
             ))}
@@ -146,7 +149,7 @@ export default function MonthlyMatrixPage() {
       </div>
 
       <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button className="btn btn-ghost" onClick={addRow}>+ Add tier</button>
+        {pp.edit ? <button className="btn btn-ghost" onClick={addRow}>+ Add tier</button> : <span />}
         <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
           Customers see only the quantities listed here, and only the visit options with a price.
         </p>

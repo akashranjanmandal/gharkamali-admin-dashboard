@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 // Global template stored as a single system setting (JSON string).
 const TEMPLATE_KEY = 'city_seo_template';
@@ -29,6 +30,9 @@ const TPL_FIELDS: { k: TplKey; label: string; rows?: number }[] = [
 
 export default function CityPagesAdmin() {
   const qc = useQueryClient();
+  const pp = usePagePerms('marketing');
+  // The global template is a system setting (PUT /admin/settings/:key).
+  const canSaveTpl = pp.can('settings', 'edit');
 
   // Load existing template (system setting). Falls back to defaults.
   const { data: settings } = useQuery({ queryKey: ['admin-settings'], queryFn: AdminAPI.settings });
@@ -97,9 +101,9 @@ export default function CityPagesAdmin() {
               </div>
             ))}
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => saveTplMut.mutate()} disabled={saveTplMut.isPending} className="btn btn-primary">
+              {canSaveTpl && <button onClick={() => saveTplMut.mutate()} disabled={saveTplMut.isPending} className="btn btn-primary">
                 {saveTplMut.isPending ? 'Saving…' : 'Save Global Template'}
-              </button>
+              </button>}
               <button onClick={() => setTpl(DEFAULT_TEMPLATE)} className="btn btn-ghost">Reset to defaults</button>
             </div>
           </div>
@@ -129,7 +133,7 @@ export default function CityPagesAdmin() {
           <h2>Cities</h2>
           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Just toggle active. Content comes from the global template above.</span>
         </div>
-        <div style={{ padding: 14, borderBottom: '1px solid var(--border)', display: 'flex', gap: 8 }}>
+        {pp.create && <div style={{ padding: 14, borderBottom: '1px solid var(--border)', display: 'flex', gap: 8 }}>
           <input className="input" placeholder="Add city name (e.g. Pune)" value={newCity} onChange={e => setNewCity(e.target.value)} style={{ flex: 1 }} />
           <button
             onClick={() => { if (!newCity.trim()) return; upsertMut.mutate({ city_name: newCity.trim(), is_active: true }, { onSuccess: () => setNewCity('') }); }}
@@ -137,7 +141,7 @@ export default function CityPagesAdmin() {
             className="btn btn-primary">
             + Add City
           </button>
-        </div>
+        </div>}
         <div className="table-wrap">
           <table>
             <thead><tr><th>City</th><th>Slug</th><th>Status</th><th style={{ textAlign: 'right' }}>Action</th></tr></thead>
@@ -150,11 +154,11 @@ export default function CityPagesAdmin() {
                     <td style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: 'var(--text-muted)' }}>/{p.slug || p.city_name?.toLowerCase().replace(/\s+/g, '-')}</td>
                     <td><span className={`badge ${p.is_active ? 'badge-green' : 'badge-gray'}`}>{p.is_active ? 'Active' : 'Inactive'}</span></td>
                     <td style={{ textAlign: 'right' }}>
-                      <button
+                      {pp.create && <button
                         onClick={() => upsertMut.mutate({ city_name: p.city_name, is_active: !p.is_active })}
                         className={`btn btn-sm ${p.is_active ? 'btn-danger-ghost' : 'btn-outline'}`}>
                         {p.is_active ? 'Deactivate' : 'Activate'}
-                      </button>
+                      </button>}
                     </td>
                   </tr>
                 ))}

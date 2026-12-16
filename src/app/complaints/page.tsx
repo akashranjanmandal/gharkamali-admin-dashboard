@@ -10,6 +10,7 @@ import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period } from '@/components/PeriodFilter';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
 import { v, firstError } from '@/lib/validators';
+import { usePagePerms } from '@/lib/perms';
 import {
   IconSearch, IconBuilding, IconPaperclip, IconSend, IconLock, IconHistory,
   IconX, IconEdit, IconPlus, IconAlertTriangle, IconClock, IconUser, IconFlame,
@@ -50,6 +51,7 @@ const COLS: Col[] = [
 
 export default function AdminComplaintsPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('support');
   const [status, setStatus] = useState<'' | Status>('');
   const [priority, setPriority] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
@@ -115,10 +117,10 @@ export default function AdminComplaintsPage() {
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{total} total tickets</p>
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <ExportButton filename="SupportTickets" fetchAll={fetchAllComplaints} mapRow={mapExportRow} />
-          <button onClick={() => setShowDepts(true)} className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', gap: 6, height: 40 }}>
+          <ExportButton filename="SupportTickets" fetchAll={fetchAllComplaints} mapRow={mapExportRow} module="support" />
+          {(pp.create || pp.edit || pp.del) && <button onClick={() => setShowDepts(true)} className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', gap: 6, height: 40 }}>
             <IconBuilding size={16} /> Manage Departments
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -256,6 +258,8 @@ function StatTile({ icon, color, bg, label, value }: any) {
 // ── Ticket Drawer ────────────────────────────────────────────────────────────
 function TicketDrawer({ id, onClose, onChanged, departments, assignees }: any) {
   const qc = useQueryClient();
+  // Ticket updates (PUT) and replies (POST on the ticket id) → edit.
+  const pp = usePagePerms('support');
   const { data: ticket, isLoading } = useQuery({
     queryKey: ['complaint-detail', id],
     queryFn: () => AdminAPI.complaintDetail(id),
@@ -340,7 +344,7 @@ function TicketDrawer({ id, onClose, onChanged, departments, assignees }: any) {
             </div>
 
             {/* Meta edit grid */}
-            <MetaEditor t={t} departments={departments} assignees={assignees} onSave={updateMut.mutate} saving={updateMut.isPending} />
+            <MetaEditor t={t} departments={departments} assignees={assignees} onSave={updateMut.mutate} saving={updateMut.isPending} canEdit={pp.edit} />
 
             {/* Original */}
             <div style={{ padding: 20, borderBottom: '1px solid var(--border)' }}>
@@ -368,7 +372,7 @@ function TicketDrawer({ id, onClose, onChanged, departments, assignees }: any) {
             </div>
 
             {/* Composer */}
-            <div style={{ padding: 16, borderTop: '1px solid var(--border)', background: '#fff', position: 'sticky', bottom: 0 }}>
+            {pp.edit && <div style={{ padding: 16, borderTop: '1px solid var(--border)', background: '#fff', position: 'sticky', bottom: 0 }}>
               <textarea className="input" rows={3} placeholder="Type your reply…" value={comment} onChange={e => setComment(e.target.value)} />
               {files.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
@@ -398,7 +402,7 @@ function TicketDrawer({ id, onClose, onChanged, departments, assignees }: any) {
                   <IconSend size={14} /> {commentMut.isPending ? 'Sending…' : 'Send Reply'}
                 </button>
               </div>
-            </div>
+            </div>}
           </>
         )}
       </div>
@@ -406,7 +410,7 @@ function TicketDrawer({ id, onClose, onChanged, departments, assignees }: any) {
   );
 }
 
-function MetaEditor({ t, departments, assignees, onSave, saving }: any) {
+function MetaEditor({ t, departments, assignees, onSave, saving, canEdit }: any) {
   const [edit, setEdit] = useState({
     status: t.status, priority: t.priority,
     department_id: t.department_id || '',
@@ -451,7 +455,7 @@ function MetaEditor({ t, departments, assignees, onSave, saving }: any) {
         </Field>
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-        <button onClick={() => onSave(edit)} disabled={saving} className="btn btn-primary">{saving ? 'Saving…' : 'Save Changes'}</button>
+        {canEdit && <button onClick={() => onSave(edit)} disabled={saving} className="btn btn-primary">{saving ? 'Saving…' : 'Save Changes'}</button>}
       </div>
     </div>
   );
@@ -525,6 +529,7 @@ function AttachChip({ a }: any) {
 }
 
 function DepartmentsModal({ departments, onClose, onChanged }: any) {
+  const pp = usePagePerms('support');
   const [editing, setEditing] = useState<any>(null);
   const [form, setForm] = useState({ name: '', description: '', is_active: true });
 
@@ -567,12 +572,12 @@ function DepartmentsModal({ departments, onClose, onChanged }: any) {
                   {d.description && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{d.description}</div>}
                 </div>
                 {!d.is_active && <span className="badge badge-gray">Inactive</span>}
-                <button onClick={() => { setEditing(d); setForm({ name: d.name, description: d.description || '', is_active: !!d.is_active }); }} className="btn btn-sm btn-ghost"><IconEdit size={14} /></button>
-                <button onClick={() => window.confirm('Deactivate this department?') && deleteMut.mutate(d.id)} className="btn btn-sm btn-danger-ghost"><IconX size={14} /></button>
+                {pp.edit && <button onClick={() => { setEditing(d); setForm({ name: d.name, description: d.description || '', is_active: !!d.is_active }); }} className="btn btn-sm btn-ghost"><IconEdit size={14} /></button>}
+                {pp.del && <button onClick={() => window.confirm('Deactivate this department?') && deleteMut.mutate(d.id)} className="btn btn-sm btn-danger-ghost"><IconX size={14} /></button>}
               </div>
             ))}
           </div>
-          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 16 }}>
+          {(editing ? pp.edit : pp.create) && <div style={{ borderTop: '1px solid var(--border)', paddingTop: 16 }}>
             <div style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: 8 }}>{editing ? 'Edit Department' : 'Add Department'}</div>
             <div className="form-group"><input className="input" placeholder="Name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
             <div className="form-group"><input className="input" placeholder="Description (optional)" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></div>
@@ -580,13 +585,13 @@ function DepartmentsModal({ departments, onClose, onChanged }: any) {
               <input type="checkbox" id="d_act" checked={form.is_active} onChange={e => setForm({ ...form, is_active: e.target.checked })} />
               <label htmlFor="d_act" style={{ marginBottom: 0 }}>Active</label>
             </div>
-          </div>
+          </div>}
         </div>
         <div className="modal-footer">
           {editing && <button onClick={() => { setEditing(null); setForm({ name: '', description: '', is_active: true }); }} className="btn btn-ghost">Cancel Edit</button>}
-          <button onClick={() => createMut.mutate()} disabled={!form.name || createMut.isPending} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {(editing ? pp.edit : pp.create) && <button onClick={() => createMut.mutate()} disabled={!form.name || createMut.isPending} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <IconPlus size={14} /> {createMut.isPending ? 'Saving…' : (editing ? 'Update' : 'Create')}
-          </button>
+          </button>}
         </div>
       </div>
     </div>

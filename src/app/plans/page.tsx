@@ -10,6 +10,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 const MATRIX_SLUG = 'monthly-care-matrix';
 const NEW_ONE_TIME = {
@@ -20,6 +21,7 @@ const NEW_ONE_TIME = {
 
 export default function AdminPlansPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('pricing');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<any>({});
   const [showRetired, setShowRetired] = useState(false);
@@ -94,7 +96,7 @@ export default function AdminPlansPage() {
     <AdminLayout>
       <div style={{marginBottom:16,display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
         <div><h1 className="page-title">Service Plans</h1></div>
-        <button onClick={() => { setForm({ ...NEW_ONE_TIME }); setModal({new:true}); }} className="btn btn-primary">+ New One-Time Plan</button>
+        {pp.create && <button onClick={() => { setForm({ ...NEW_ONE_TIME }); setModal({new:true}); }} className="btn btn-primary">+ New One-Time Plan</button>}
       </div>
 
       <div className="card" style={{padding:'14px 18px',borderLeft:'4px solid var(--forest)',fontSize:'0.85rem',lineHeight:1.5}}>
@@ -113,7 +115,7 @@ export default function AdminPlansPage() {
               : <div className="card" style={{padding:20,fontSize:'0.85rem',color:'var(--text-muted)'}}>The Monthly Plant Care card appears here once the monthly price matrix is saved in {matrixLink}.</div>}
             {legacyActive.map((item) => renderCard(item, <div style={{display:'flex',flexDirection:'column',gap:8}}>
               {note('Fixed monthly plan — retired and read-only. Monthly prices are set in the monthly price matrix.')}
-              <button onClick={()=>window.confirm(`Retire "${item.name}"? It will be hidden from customers (existing subscribers keep it).`)&&deleteMut.mutate(item.id)} disabled={deleteMut.isPending} className="btn btn-sm btn-danger">Retire</button>
+              {pp.del && <button onClick={()=>window.confirm(`Retire "${item.name}"? It will be hidden from customers (existing subscribers keep it).`)&&deleteMut.mutate(item.id)} disabled={deleteMut.isPending} className="btn btn-sm btn-danger">Retire</button>}
             </div>))}
           </>)}
 
@@ -122,10 +124,10 @@ export default function AdminPlansPage() {
             ? <div className="card" style={{padding:20,fontSize:'0.85rem',color:'var(--text-muted)'}}>No one-time plans yet.</div>
             : grid(oneTime.map((item) => renderCard(item, (
               <div style={{display:'flex',gap:8}}>
-                <button onClick={() => { setForm({...item}); setModal(item); }} className="btn btn-sm btn-outline" style={{flex:1}}>Edit</button>
+                {pp.edit && <button onClick={() => { setForm({...item}); setModal(item); }} className="btn btn-sm btn-outline" style={{flex:1}}>Edit</button>}
                 {!item.is_active
-                  ? <button onClick={()=>restoreMut.mutate(item.id)} disabled={restoreMut.isPending} className="btn btn-sm btn-primary">Restore</button>
-                  : <button onClick={()=>window.confirm('Delete this plan?')&&deleteMut.mutate(item.id)} className="btn btn-sm btn-danger">Del</button>}
+                  ? pp.edit && <button onClick={()=>restoreMut.mutate(item.id)} disabled={restoreMut.isPending} className="btn btn-sm btn-primary">Restore</button>
+                  : pp.del && <button onClick={()=>window.confirm('Delete this plan?')&&deleteMut.mutate(item.id)} className="btn btn-sm btn-danger">Del</button>}
               </div>
             ))))}
 

@@ -10,6 +10,7 @@ import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period, inPeriod } from '@/components/PeriodFilter';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
 import * as XLSX from 'xlsx';
+import { usePagePerms } from '@/lib/perms';
 
 const PRODUCT_ICONS = ['soil', 'pest', 'pot', 'fert', 'plant', 'tool'];
 
@@ -104,6 +105,7 @@ export default function AdminShopProductsPage() {
   const [period, setPeriod] = useState<Period>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const ctl = useTableControls(COLS);
+  const pp = usePagePerms('shop');
 
   const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -266,9 +268,9 @@ export default function AdminShopProductsPage() {
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <PeriodFilter onChange={p => setPeriod(p)} />
           <Link href="/shop-categories" className="btn btn-outline" style={{ height: 44, display: 'flex', alignItems: 'center' }}>Manage Categories</Link>
-          <ExportButton filename="ShopProducts" fetchAll={fetchAllProducts} mapRow={mapExportRow} />
-          <button onClick={() => { setImportRows([]); setImportResult(null); setImportModal(true); }} className="btn btn-outline" style={{ height: 44 }}>⬆ Import Excel / CSV</button>
-          <button onClick={() => { setForm({ name: '', price: '', mrp: '', stock_quantity: 50, icon_key: 'plant', is_active: true, features: [], faqs: [], tags: [] }); setFeatInput(''); setFaqQ(''); setFaqA(''); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Add Product</button>
+          <ExportButton filename="ShopProducts" fetchAll={fetchAllProducts} mapRow={mapExportRow} module="shop" />
+          {pp.create && <button onClick={() => { setImportRows([]); setImportResult(null); setImportModal(true); }} className="btn btn-outline" style={{ height: 44 }}>⬆ Import Excel / CSV</button>}
+          {pp.create && <button onClick={() => { setForm({ name: '', price: '', mrp: '', stock_quantity: 50, icon_key: 'plant', is_active: true, features: [], faqs: [], tags: [] }); setFeatInput(''); setFaqQ(''); setFaqA(''); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Add Product</button>}
         </div>
       </div>
 
@@ -340,10 +342,10 @@ export default function AdminShopProductsPage() {
                 <td><span className={`badge ${p.is_active ? 'badge-forest' : 'badge-gold'}`}>{p.is_active ? 'Active' : 'Inactive'}</span></td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                    <button onClick={() => { setForm({ ...p, category_id: p.category_id, features: toArr(p.features), faqs: toArr(p.faqs), tags: toArr(p.tags) }); setFeatInput(''); setFaqQ(''); setFaqA(''); setModal(p); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>
-                    <button onClick={() => window.confirm('Deactivate product?') && deleteMut.mutate(p.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>
+                    {pp.edit && <button onClick={() => { setForm({ ...p, category_id: p.category_id, features: toArr(p.features), faqs: toArr(p.faqs), tags: toArr(p.tags) }); setFeatInput(''); setFaqQ(''); setFaqA(''); setModal(p); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>}
+                    {pp.del && <button onClick={() => window.confirm('Deactivate product?') && deleteMut.mutate(p.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-                    </button>
+                    </button>}
                   </div>
                 </td>
               </tr>

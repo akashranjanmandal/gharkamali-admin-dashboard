@@ -8,7 +8,8 @@ import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period } from '@/components/PeriodFilter';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
 import toast from 'react-hot-toast';
-import { 
+import { usePagePerms } from '@/lib/perms';
+import {
   IconStar, 
   IconFilter, 
   IconChevronLeft, 
@@ -49,6 +50,7 @@ export default function ReviewsPage() {
   const [page, setPage] = useState(1);
   const queryClient = useQueryClient();
   const ctl = useTableControls(COLS);
+  const pp = usePagePerms('marketing');
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-reviews', statusFilter, page, period],
@@ -147,7 +149,7 @@ export default function ReviewsPage() {
               <option value="rejected">🔴 Rejected</option>
             </select>
           </div>
-          <ExportButton filename="Reviews" fetchAll={fetchAllReviews} mapRow={mapExportRow} />
+          <ExportButton filename="Reviews" fetchAll={fetchAllReviews} mapRow={mapExportRow} module="marketing" />
         </div>
       </div>
 
@@ -217,11 +219,12 @@ export default function ReviewsPage() {
                         type="checkbox" 
                         checked={(r as any).is_website_visible === 1 || (r as any).is_website_visible === true}
                         onChange={(e) => updateMutation.mutate({ id: r.id, status: r.status, is_website_visible: e.target.checked ? 1 : 0 } as any)}
+                        disabled={!pp.edit}
                         style={{ width: 18, height: 18, cursor: 'pointer' }}
                       />
                     </td>
                     <td>
-                      {r.status === 'pending' ? (
+                      {r.status === 'pending' ? (pp.edit &&
                         <div style={{ display: 'flex', gap: 8 }}>
                           <button 
                             className="btn btn-xs btn-primary" 

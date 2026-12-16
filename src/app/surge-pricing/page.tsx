@@ -4,9 +4,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 export default function SurgePricingPage() {
   const qc = useQueryClient();
+  // POST /admin/price-hike → create on pricing (page is not in PAGE_MODULE).
+  const pp = usePagePerms('pricing');
   const [form, setForm] = useState({ percentage: '', reason: '', zone_ids: [] as number[], plan_ids: [] as number[] });
   const { data: zonesData } = useQuery({ queryKey: ['admin-zones'], queryFn: AdminAPI.zones });
   const zones: any[] = zonesData || [];
@@ -59,9 +62,9 @@ export default function SurgePricingPage() {
               ))}
             </div>
           </div>
-          <button onClick={()=>applyMut.mutate()} disabled={applyMut.isPending || !form.percentage || !form.reason} className="btn btn-primary">
+          {pp.create && <button onClick={()=>applyMut.mutate()} disabled={applyMut.isPending || !form.percentage || !form.reason} className="btn btn-primary">
             {applyMut.isPending?'Applying...':'Apply Surge Pricing'}
-          </button>
+          </button>}
         </div>
       </div>
     </AdminLayout>

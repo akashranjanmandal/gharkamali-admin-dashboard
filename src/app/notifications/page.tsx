@@ -5,8 +5,10 @@ import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
 import { IconBell, IconSend, IconUsers, IconMapPin, IconInfoCircle, IconAlertTriangle } from '@tabler/icons-react';
+import { usePagePerms } from '@/lib/perms';
 
 export default function NotificationsPage() {
+  const pp = usePagePerms('marketing');
   const [form, setForm] = useState({
     title: '',
     body: '',
@@ -111,15 +113,15 @@ export default function NotificationsPage() {
               </p>
             </div>
 
-            <button 
-              type="submit" 
-              className="btn btn-primary" 
+            {pp.create && <button
+              type="submit"
+              className="btn btn-primary"
               style={{ width: '100%', gap: 8 }}
               disabled={sendMut.isPending}
             >
               <IconSend size={18} />
               {sendMut.isPending ? 'Sending Broadcast...' : 'Fire Notification'}
-            </button>
+            </button>}
           </form>
         </div>
 

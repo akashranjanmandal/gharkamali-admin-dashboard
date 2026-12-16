@@ -5,9 +5,11 @@ import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
 import { IconPlus, IconEdit, IconTrash, IconChevronUp, IconChevronDown } from '@tabler/icons-react';
+import { usePagePerms } from '@/lib/perms';
 
 export default function FaqsPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('marketing');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<any>({});
 
@@ -55,9 +57,9 @@ export default function FaqsPage() {
           <h1 className="page-title">FAQ Management</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: 4 }}>Manage frequently asked questions for the website.</p>
         </div>
-        <button onClick={() => { setForm({ question: '', answer: '', category: 'General', is_active: true, display_order: 0 }); setModal({ new: true }); }} className="btn btn-primary">
+        {pp.create && <button onClick={() => { setForm({ question: '', answer: '', category: 'General', is_active: true, display_order: 0 }); setModal({ new: true }); }} className="btn btn-primary">
           <IconPlus size={18} /> New FAQ
-        </button>
+        </button>}
       </div>
 
       <div className="card">
@@ -79,9 +81,9 @@ export default function FaqsPage() {
                   <tr key={f.id}>
                     <td>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                        <button onClick={() => moveOrder(f, 'up')} className="btn-icon" style={{ width: 24, height: 24 }}><IconChevronUp size={14} /></button>
+                        {pp.edit && <button onClick={() => moveOrder(f, 'up')} className="btn-icon" style={{ width: 24, height: 24 }}><IconChevronUp size={14} /></button>}
                         <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{f.display_order}</span>
-                        <button onClick={() => moveOrder(f, 'down')} className="btn-icon" style={{ width: 24, height: 24 }}><IconChevronDown size={14} /></button>
+                        {pp.edit && <button onClick={() => moveOrder(f, 'down')} className="btn-icon" style={{ width: 24, height: 24 }}><IconChevronDown size={14} /></button>}
                       </div>
                     </td>
                     <td>
@@ -92,7 +94,7 @@ export default function FaqsPage() {
                       <span className="badge badge-outline">{f.category || 'General'}</span>
                     </td>
                     <td>
-                      <div onClick={() => toggleStatus(f)} style={{ cursor: 'pointer' }}>
+                      <div onClick={() => pp.edit && toggleStatus(f)} style={{ cursor: pp.edit ? 'pointer' : 'default' }}>
                         <span className={`badge ${f.is_active ? 'badge-green' : 'badge-gray'}`}>
                           {f.is_active ? 'Active' : 'Inactive'}
                         </span>
@@ -100,12 +102,12 @@ export default function FaqsPage() {
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: 8 }}>
-                        <button onClick={() => { setForm({ ...f }); setModal(f); }} className="btn-icon">
+                        {pp.edit && <button onClick={() => { setForm({ ...f }); setModal(f); }} className="btn-icon">
                           <IconEdit size={16} />
-                        </button>
-                        <button onClick={() => { if (confirm('Are you sure you want to delete this FAQ?')) deleteMut.mutate(f.id); }} className="btn-icon" style={{ color: 'var(--error)' }}>
+                        </button>}
+                        {pp.del && <button onClick={() => { if (confirm('Are you sure you want to delete this FAQ?')) deleteMut.mutate(f.id); }} className="btn-icon" style={{ color: 'var(--error)' }}>
                           <IconTrash size={16} />
-                        </button>
+                        </button>}
                       </div>
                     </td>
                   </tr>
