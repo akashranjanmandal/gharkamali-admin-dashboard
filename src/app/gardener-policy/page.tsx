@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
 import { OpsAPI, errCode, errData } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 
 // ─── Policy field catalogue ──────────────────────────────────────────────────
 // Every key mirrors the backend DEFAULT_POLICY (gardenerPolicy.service); the
@@ -167,6 +168,7 @@ const humanize = (s: string) => s.replace(/_/g, ' ');
 
 export default function GardenerPolicyPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('payroll');
   const [tab, setTab] = useState<'policy' | 'gardeners'>('policy');
   const [form, setForm] = useState<any>(null);          // display values (₹ for paise)
   const [rows, setRows] = useState<Record<number, any>>({});
@@ -350,9 +352,9 @@ export default function GardenerPolicyPage() {
             ))}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 32 }}>
               <button className="btn btn-ghost" onClick={() => setForm(null)}>Reset</button>
-              <button className="btn btn-primary" disabled={saveMut.isPending} onClick={() => saveMut.mutate()}>
+              {pp.edit && <button className="btn btn-primary" disabled={saveMut.isPending} onClick={() => saveMut.mutate()}>
                 {saveMut.isPending ? 'Saving…' : 'Save Policy (new version)'}
-              </button>
+              </button>}
             </div>
           </>
         )
@@ -445,7 +447,7 @@ export default function GardenerPolicyPage() {
                       <td>{g.dispatch_eligible ? <span className="badge badge-green">Eligible</span> : <span className="badge badge-gray">No offers</span>}</td>
                       <td style={{ textAlign: 'right' }}>
                         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                          <button className="btn btn-sm btn-primary" style={{ padding: '6px 10px' }} disabled={engMut.isPending} onClick={() => saveRow(g)}>Save</button>
+                          {pp.edit && <button className="btn btn-sm btn-primary" style={{ padding: '6px 10px' }} disabled={engMut.isPending} onClick={() => saveRow(g)}>Save</button>}
                           <button className="btn btn-sm btn-ghost" style={{ padding: '6px 10px' }} onClick={() => { setFeeModal(g); setFeeForm({ entry_type: 'payment', method: 'cash' }); }}>Fee</button>
                           <Link className="btn btn-sm btn-ghost" style={{ padding: '6px 10px' }} href={`/gardener-onboarding?g=${g.id}`}>Checklist</Link>
                         </div>
@@ -481,10 +483,10 @@ export default function GardenerPolicyPage() {
               </div>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                 <button className="btn btn-ghost" onClick={() => setGate(null)}>Cancel</button>
-                <button className="btn btn-primary" disabled={engMut.isPending || overrideReason.trim().length < 10}
+                {pp.edit && <button className="btn btn-primary" disabled={engMut.isPending || overrideReason.trim().length < 10}
                   onClick={() => engMut.mutate({ id: gate.gardener.id, gardener: gate.gardener, data: { ...gate.body, override: true, override_reason: overrideReason.trim() } })}>
                   {engMut.isPending ? 'Activating…' : 'Override and activate'}
-                </button>
+                </button>}
               </div>
             </div>
           </div>
@@ -543,9 +545,9 @@ export default function GardenerPolicyPage() {
                 <label>Notes</label>
                 <input className="input" value={feeForm.notes || ''} onChange={(e) => setFeeForm({ ...feeForm, notes: e.target.value })} />
               </div>
-              <button className="btn btn-primary" disabled={feeMut.isPending} onClick={() => feeMut.mutate()}>
+              {pp.edit && <button className="btn btn-primary" disabled={feeMut.isPending} onClick={() => feeMut.mutate()}>
                 {feeMut.isPending ? 'Recording…' : 'Record entry'}
-              </button>
+              </button>}
 
               <h4 style={{ margin: '18px 0 8px', fontSize: '0.85rem' }}>Ledger</h4>
               {(Array.isArray(ledger) ? ledger : []).length === 0 ? (

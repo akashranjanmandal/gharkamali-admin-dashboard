@@ -7,9 +7,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
 import { inr, day, dtT, Badge, Who, Modal, FilterBar, Field, EmptyRow, asList, thisMonth } from './shared';
+import { usePagePerms } from '@/lib/perms';
 
 export default function OvertimeTab() {
   const qc = useQueryClient();
+  // POST payouts/overtime/:id/decide → payroll:approve.
+  const pp = usePagePerms('payroll');
   const [status, setStatus] = useState('pending');
   const [period, setPeriod] = useState('');
   const [modal, setModal] = useState<{ row: any; decision: 'approve' | 'reject' } | null>(null);
@@ -84,7 +87,7 @@ export default function OvertimeTab() {
                   {r.status === 'pending' && <span style={{ color: 'var(--text-faint)' }}>—</span>}
                 </td>
                 <td style={{ textAlign: 'right' }}>
-                  {r.status === 'pending' && (
+                  {r.status === 'pending' && pp.approve && (
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                       <button className="btn btn-sm btn-primary" style={{ padding: '6px 10px' }} onClick={() => open(r, 'approve')}>Approve</button>
                       <button className="btn btn-sm btn-danger-ghost" style={{ padding: '6px 10px' }} onClick={() => open(r, 'reject')}>Reject</button>

@@ -7,11 +7,15 @@ import toast from 'react-hot-toast';
 import { AdminAPI } from '@/lib/api';
 import { OpsAPI } from '@/lib/opsApi';
 import { dt, day, Badge, Who, Modal, FilterBar, Field, EmptyRow, asList, useGardenerOptions, GardenerSelect } from './shared';
+import { usePagePerms } from '@/lib/perms';
 
 const blank = { referrer_id: '', referred_id: '', joined: '', notes: '', before_fee: false };
 
 export default function ReferralsTab() {
   const qc = useQueryClient();
+  // Record (POST gardener-referrals) → create; hold release/cancel (POST …/:id/hold) → edit;
+  // cancel active (DELETE …/:id) → delete.
+  const pp = usePagePerms('payroll');
   const [status, setStatus] = useState('');
   const [modal, setModal] = useState(false);
   const [f, setF] = useState(blank);
@@ -69,7 +73,7 @@ export default function ReferralsTab() {
         <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', flex: 1, minWidth: 240, margin: 0 }}>
           Bonuses accrue from the referee&apos;s first job, in successful months only. Gardeners can also enter a code at registration (before paying the fee).
         </p>
-        <button className="btn btn-primary" onClick={() => { setF(blank); setModal(true); }}>Record referral</button>
+        {pp.create && <button className="btn btn-primary" onClick={() => { setF(blank); setModal(true); }}>Record referral</button>}
       </FilterBar>
       <div className="card" style={{ padding: 0, overflow: 'auto' }}>
         <table className="admin-table">
@@ -90,13 +94,13 @@ export default function ReferralsTab() {
                 <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: 200 }}>{r.notes || '—'}</td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                    {r.status === 'held' && (
+                    {r.status === 'held' && pp.edit && (
                       <>
                         <button className="btn btn-sm btn-primary" style={{ padding: '6px 10px' }} disabled={holdMut.isPending} onClick={() => resolve(r.id, 'release')}>Release</button>
                         <button className="btn btn-sm btn-danger-ghost" style={{ padding: '6px 10px' }} disabled={holdMut.isPending} onClick={() => resolve(r.id, 'cancel')}>Cancel</button>
                       </>
                     )}
-                    {r.status === 'active' && (
+                    {r.status === 'active' && pp.del && (
                       <button className="btn btn-sm btn-danger-ghost" style={{ padding: '6px 10px' }} disabled={cancelMut.isPending} onClick={() => {
                         const reason = window.prompt('Cancel this referral? No further bonuses will be paid.\nReason (optional):');
                         if (reason !== null) cancelMut.mutate({ id: r.id, reason: reason.trim() || undefined });

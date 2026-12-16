@@ -8,12 +8,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
 import { inr, day, titleCase, Badge, Who, Modal, FilterBar, Field, EmptyRow, asList, thisMonth, useGardenerOptions, GardenerSelect } from './shared';
+import { usePagePerms } from '@/lib/perms';
 
 const OUTCOMES = ['successful', 'partial', 'open', 'needs_review', 'absent'];
 const yesNo = (v: boolean) => <span style={{ color: v ? 'var(--forest)' : 'var(--error)', fontWeight: 600 }}>{v ? 'Yes' : 'No'}</span>;
 
 export default function DayOutcomesTab() {
   const qc = useQueryClient();
+  // POST payouts/day-outcomes/:id/override → payroll:edit (no approve suffix).
+  const pp = usePagePerms('payroll');
   const [period, setPeriod] = useState(thisMonth());
   const [outcome, setOutcome] = useState('needs_review');
   const [gardenerId, setGardenerId] = useState('');
@@ -82,7 +85,7 @@ export default function DayOutcomesTab() {
                   {r.ops_override ? <><strong>{titleCase(r.ops_override)}</strong>{r.override_hours != null && ` · ${Number(r.override_hours)}h`}<div style={{ color: 'var(--text-muted)' }}>{r.override_reason}</div></> : '—'}
                 </td>
                 <td style={{ textAlign: 'right' }}>
-                  <button className="btn btn-sm btn-ghost" style={{ padding: '6px 10px' }} onClick={() => { setModal(r); setForm({ outcome: r.selected ? 'successful' : 'partial', hours: '', reason: '' }); }}>Decide</button>
+                  {pp.edit && <button className="btn btn-sm btn-ghost" style={{ padding: '6px 10px' }} onClick={() => { setModal(r); setForm({ outcome: r.selected ? 'successful' : 'partial', hours: '', reason: '' }); }}>Decide</button>}
                 </td>
               </tr>
             ))}

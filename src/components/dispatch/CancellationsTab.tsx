@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 
 const fmtDT = (v: any) => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 const fmtDate = (v: any) => (v ? new Date(v).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '—');
@@ -14,6 +15,10 @@ const EMERGENCY_BADGE: Record<string, string> = { claimed: 'badge-gold', verifie
 
 export default function CancellationsTab() {
   const qc = useQueryClient();
+  // Emergency review (POST dispatch/cancellations/:id/emergency) → dispatch:edit;
+  // offers pause/resume (POST gardeners/:id/offers-pause…) → staff:edit.
+  const pp = usePagePerms('dispatch');
+  const canPause = pp.can('staff', 'edit');
   const [month, setMonth] = useState(thisMonth());
   const [pauseId, setPauseId] = useState('');
   const [pauseReason, setPauseReason] = useState('');
@@ -77,17 +82,17 @@ export default function CancellationsTab() {
                   <td>{fmtDT(p.paused_at)}</td>
                   <td style={{ color: 'var(--text-muted)' }}>{p.reason || '—'}</td>
                   <td style={{ textAlign: 'right' }}>
-                    <button className="btn btn-xs btn-primary" disabled={clearMut.isPending} onClick={() => {
+                    {canPause && <button className="btn btn-xs btn-primary" disabled={clearMut.isPending} onClick={() => {
                       const note = window.prompt(`Resume job offers for ${p.name}? Note (optional):`);
                       if (note !== null) clearMut.mutate({ id: p.gardener_id, note: note.trim() || undefined });
-                    }}>Resume offers</button>
+                    }}>Resume offers</button>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        {canPause && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <div className="form-group" style={{ marginBottom: 0 }}>
             <label style={{ fontSize: '0.72rem' }}>Pause a gardener (ID)</label>
             <input type="number" className="input" style={{ width: 130 }} value={pauseId} onChange={(e) => setPauseId(e.target.value)} />
@@ -97,7 +102,7 @@ export default function CancellationsTab() {
             <input className="input" value={pauseReason} onChange={(e) => setPauseReason(e.target.value)} />
           </div>
           <button className="btn btn-sm btn-outline" disabled={pauseMut.isPending} onClick={() => pauseMut.mutate()}>Pause offers</button>
-        </div>
+        </div>}
       </div>
 
       <div className="card" style={{ padding: 0, overflow: 'auto' }}>
@@ -120,7 +125,7 @@ export default function CancellationsTab() {
                 </td>
                 <td>{r.exempt ? <span className="badge badge-gray">Exempt</span> : r.counts ? <span className="badge badge-red">Counts</span> : <span className="badge badge-green">No</span>}</td>
                 <td style={{ textAlign: 'right' }}>
-                  {r.emergency_status === 'claimed' && (
+                  {r.emergency_status === 'claimed' && pp.edit && (
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                       <button className="btn btn-xs btn-primary" disabled={reviewMut.isPending} onClick={() => review(r, true)}>Verify</button>
                       <button className="btn btn-xs btn-danger-ghost" disabled={reviewMut.isPending} onClick={() => review(r, false)}>Reject</button>

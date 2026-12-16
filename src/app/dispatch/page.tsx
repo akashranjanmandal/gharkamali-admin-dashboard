@@ -10,6 +10,7 @@ import { AdminAPI } from '@/lib/api';
 import { OpsAPI } from '@/lib/opsApi';
 import CancellationsTab from '@/components/dispatch/CancellationsTab';
 import NoShowsTab from '@/components/dispatch/NoShowsTab';
+import { usePagePerms } from '@/lib/perms';
 
 const PUSH_BADGE: Record<string, string> = { sent: 'badge-green', failed: 'badge-red', no_token: 'badge-orange' };
 const EMERGENCY_BADGE: Record<string, string> = { claimed: 'badge-gold', verified: 'badge-green', rejected: 'badge-red' };
@@ -51,6 +52,10 @@ function roundWave(offers: any[]): { round: number; wave: number } {
 
 export default function DispatchMonitorPage() {
   const qc = useQueryClient();
+  // Restart (POST dispatch/:id/restart) and reassign (bookings/:id/reassign
+  // route rule) → dispatch:edit; gardener no-show (POST bookings/:id/…) → bookings:edit.
+  const pp = usePagePerms('dispatch');
+  const canNoShow = pp.can('bookings', 'edit');
   const [tab, setTab] = useState<'monitor' | 'cancellations' | 'no_shows'>('monitor');
   const [expanded, setExpanded] = useState<number | null>(null);
   const [assignModal, setAssignModal] = useState<any>(null);
@@ -201,7 +206,7 @@ export default function DispatchMonitorPage() {
                     <td style={{ fontWeight: 700 }}>{openOffers(b)}</td>
                     <td style={{ fontSize: '0.78rem' }}>{fmtDT(b.dispatch_started_at)}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                      {canRestart(b) && (
+                      {canRestart(b) && pp.edit && (
                         <button
                           className="btn btn-xs btn-outline"
                           onClick={(e) => {
@@ -212,10 +217,10 @@ export default function DispatchMonitorPage() {
                           style={{ marginRight: 8 }}
                         >Restart</button>
                       )}
-                      {b.status === 'pending' && !b.gardener_id && (
+                      {b.status === 'pending' && !b.gardener_id && pp.edit && (
                         <button className="btn btn-xs btn-primary" onClick={(e) => { e.stopPropagation(); setAssignModal(b); }}>Assign</button>
                       )}
-                      {['assigned', 'en_route'].includes(b.status) && b.gardener_id && (
+                      {['assigned', 'en_route'].includes(b.status) && b.gardener_id && canNoShow && (
                         <button className="btn btn-xs btn-danger-ghost" disabled={noShowMut.isPending} onClick={(e) => {
                           e.stopPropagation();
                           const note = window.prompt(`Mark ${b.gardener?.name || 'the gardener'} as a no-show on ${b.booking_number}? The job is re-dispatched and the conduct step applies (no pay deduction).\nNote (optional):`);

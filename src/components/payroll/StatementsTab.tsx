@@ -7,9 +7,13 @@ import toast from 'react-hot-toast';
 import { AdminAPI } from '@/lib/api';
 import StatementDetail from './StatementDetail';
 import { inr, dt, Badge, Who, Modal, FilterBar, Field, EmptyRow, prevMonth, MODEL_LABELS } from './shared';
+import { usePagePerms } from '@/lib/perms';
 
 export default function StatementsTab() {
   const qc = useQueryClient();
+  // Generate (POST payouts/generate) → create; mark paid (PATCH statements/:id/pay)
+  // and adjustment (payouts/gardeners/:id/adjustment route rule) → edit.
+  const pp = usePagePerms('payroll');
   const [period, setPeriod] = useState(prevMonth());
   const [status, setStatus] = useState('');
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -71,9 +75,9 @@ export default function StatementsTab() {
           <span className="badge badge-outline" style={{ padding: '8px 14px' }}>TDS {inr(totals.tds_paise)}</span>
           {totals.carry_forward_paise > 0 && <span className="badge badge-orange" style={{ padding: '8px 14px' }}>Carried forward {inr(totals.carry_forward_paise)}</span>}
         </div>
-        <button className="btn btn-primary" disabled={genMut.isPending} onClick={() => {
+        {pp.create && <button className="btn btn-primary" disabled={genMut.isPending} onClick={() => {
           if (window.confirm(`Generate statements for ${period}? Accrued earnings are rolled into statements (existing ones are skipped).`)) genMut.mutate();
-        }}>{genMut.isPending ? 'Generating…' : 'Generate statements'}</button>
+        }}>{genMut.isPending ? 'Generating…' : 'Generate statements'}</button>}
       </FilterBar>
 
       <div className="card" style={{ padding: 0, overflow: 'auto' }}>
@@ -106,8 +110,8 @@ export default function StatementsTab() {
                   </td>
                   <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                      {st.status === 'issued' && <button className="btn btn-sm btn-primary" style={{ padding: '6px 10px' }} onClick={() => { setPayModal(st); setPayRef(''); }}>Mark paid</button>}
-                      <button className="btn btn-sm btn-ghost" style={{ padding: '6px 10px' }} onClick={() => { setAdjModal({ gardener_id: st.gardener_id, name: st.gardener?.name }); setAdj({ rupees: '', note: '' }); }}>Adjustment</button>
+                      {st.status === 'issued' && pp.edit && <button className="btn btn-sm btn-primary" style={{ padding: '6px 10px' }} onClick={() => { setPayModal(st); setPayRef(''); }}>Mark paid</button>}
+                      {pp.edit && <button className="btn btn-sm btn-ghost" style={{ padding: '6px 10px' }} onClick={() => { setAdjModal({ gardener_id: st.gardener_id, name: st.gardener?.name }); setAdj({ rupees: '', note: '' }); }}>Adjustment</button>}
                     </div>
                   </td>
                 </tr>
