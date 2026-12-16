@@ -97,7 +97,7 @@ function GrievancesTab() {
               const resLate = openState(r.status) && isPast(r.resolve_due_at);
               return (
                 <tr key={r.id} style={{ cursor: 'pointer' }} onClick={() => open(r)}>
-                  <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{r.ticket_no}</td>
+                  <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{r.ticket_no}</td>
                   <td><div style={{ fontWeight: 600 }}>{r.gardener?.name || `#${r.gardener_id}`}</div><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{r.gardener?.phone}</div></td>
                   <td><span className={`badge ${URGENT.includes(r.category) ? 'badge-red' : 'badge-gray'}`}>{titleCase(r.category)}</span></td>
                   <td style={{ maxWidth: 260 }}>{r.subject}</td>

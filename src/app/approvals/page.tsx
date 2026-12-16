@@ -74,12 +74,12 @@ export default function ApprovalsPage() {
                       <tr style={{ cursor: 'pointer' }} onClick={() => setOpen(open === r.id ? null : r.id)}>
                         <td style={{ fontFamily: 'monospace' }}>#{r.id}</td>
                         <td>
-                          <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>{TYPE_LABEL[r.request_type] || r.request_type}</div>
+                          <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{TYPE_LABEL[r.request_type] || r.request_type}</div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-2)' }}>{r.summary}</div>
                           {r.reason && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Reason: {r.reason}</div>}
                         </td>
                         <td style={{ fontSize: '0.78rem' }}>{moduleLabel(r.module)}</td>
-                        <td style={{ fontWeight: 800 }}>{r.amount_paise != null ? inr(r.amount_paise) : r.value_percent != null ? `${Number(r.value_percent)}%` : '—'}</td>
+                        <td style={{ fontWeight: 600 }}>{r.amount_paise != null ? inr(r.amount_paise) : r.value_percent != null ? `${Number(r.value_percent)}%` : '—'}</td>
                         <td style={{ fontSize: '0.78rem' }}>{r.requested_by_name || `#${r.requested_by}`}<div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{fmtDT(r.created_at || r.createdAt)}</div></td>
                         <td><span className={`badge badge-sm ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{r.status}</span></td>
                         <td style={{ fontSize: '0.75rem' }}>{r.decided_by_name || (r.decided_by ? `#${r.decided_by}` : '—')}<div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{r.decided_at ? fmtDT(r.decided_at) : ''}</div></td>
@@ -122,7 +122,7 @@ export default function ApprovalsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
             <div className="modal-header">
               <h3>{decide.action === 'approve' ? 'Approve' : 'Reject'} request #{decide.row.id}</h3>
-              <button className="modal-close" onClick={() => setDecide(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setDecide(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.85rem', marginBottom: 10 }}>{decide.row.summary}</p>

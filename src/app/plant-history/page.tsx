@@ -57,7 +57,7 @@ export default function PlantHistoryAdmin() {
         <div style={{ position: 'relative', flex: 1, minWidth: 240 }}>
           <IconSearch size={18} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input type="text" placeholder="Search plant name or username…" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
-            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'Poppins', fontSize: '0.875rem', outline: 'none' }} />
+            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'inherit', fontSize: '0.875rem', outline: 'none' }} />
         </div>
         <PeriodFilter onChange={p => { setPeriod(p); setPage(1); }} />
       </div>
@@ -77,11 +77,11 @@ export default function PlantHistoryAdmin() {
                 </div>
               </div>
               <div style={{ padding: 16 }}>
-                <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-1)', marginBottom: 2 }}>{item.plant_name}</div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--forest)', fontWeight: 600, letterSpacing: '0.02em', textTransform: 'uppercase', marginBottom: 12 }}>{item.scientific_name || 'Generic Identification'}</div>
+                <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--text-1)', marginBottom: 2 }}>{item.plant_name}</div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--forest)', fontWeight: 600, marginBottom: 12 }}>{item.scientific_name || 'Generic Identification'}</div>
                 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
-                   <div style={{ width: 32, height: 32, borderRadius: 99, background: 'var(--forest-light)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: 'var(--forest)' }}>
+                   <div style={{ width: 32, height: 32, borderRadius: 99, background: 'var(--forest-light)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, color: 'var(--forest)' }}>
                     {item.user?.name?.[0]}
                    </div>
                    <div>
@@ -108,32 +108,32 @@ export default function PlantHistoryAdmin() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 520, padding: 0, overflow: 'hidden' }}>
             <div style={{ height: 260, position: 'relative' }}>
                <img src={selected.image_url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-               <button className="modal-close" onClick={() => setSelected(null)} style={{ position: 'absolute', top: 12, right: 12, background: '#fff', borderRadius: '50%', padding: 4 }}>✕</button>
+               <button className="modal-close" aria-label="Close" onClick={() => setSelected(null)} style={{ position: 'absolute', top: 12, right: 12, background: '#fff', borderRadius: '50%', padding: 4 }}>✕</button>
             </div>
             <div className="modal-body" style={{ padding: 24 }}>
                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
                   <div>
-                    <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text)' }}>{selected.plant_name}</h2>
+                    <h2 style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--text)' }}>{selected.plant_name}</h2>
                     <div style={{ fontSize: '0.85rem', color: 'var(--forest)', fontStyle: 'italic', fontWeight: 600 }}>{selected.scientific_name}</div>
                   </div>
-                  <div style={{ background: 'var(--forest-light)', color: 'var(--forest)', padding: '6px 12px', borderRadius: 12, fontWeight: 800, fontSize: '0.9rem' }}>{selected.confidence_score}%</div>
+                  <div style={{ background: 'var(--forest-light)', color: 'var(--forest)', padding: '6px 12px', borderRadius: 12, fontWeight: 600, fontSize: '0.9rem' }}>{selected.confidence_score}%</div>
                </div>
                
                <div style={{ marginBottom: 24 }}>
-                 <h4 style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}><IconLeaf size={14} /> Description</h4>
+                 <h4 style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}><IconLeaf size={14} /> Description</h4>
                  <div style={{ fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--text)' }}>{selected.description}</div>
                </div>
 
                <div style={{ display: 'flex', gap: 20, paddingTop: 20, borderTop: '1px solid var(--border)' }}>
                  <div>
-                    <h4 style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Identified by</h4>
+                    <h4 style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>Identified by</h4>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                        <IconUser size={16} style={{ color: 'var(--forest)' }} />
-                       <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{selected.user?.name}</span>
+                       <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{selected.user?.name}</span>
                     </div>
                  </div>
                  <div>
-                    <h4 style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Date</h4>
+                    <h4 style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>Date</h4>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                        <IconCalendar size={16} style={{ color: 'var(--text-muted)' }} />
                        <span style={{ fontSize: '0.85rem' }}>{new Date(selected.created_at).toLocaleString('en-IN', { dateStyle: 'medium' })}</span>

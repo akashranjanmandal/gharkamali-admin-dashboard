@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import AdminLayout from '@/components/AdminLayout';
+import { useUrlSearch } from '@/lib/useUrlSearch';
 import { AdminAPI, downloadFile } from '@/lib/api';
 import { fetchAllPages } from '@/lib/utils';
 import ExportButton from '@/components/ExportButton';
@@ -31,7 +32,7 @@ function fmtDateSafe(row: any, fmt: 'short' | 'full' = 'short'): string {
 
 // Column definitions for header sort/filter (accessors match the cell renders).
 const COLS: Col[] = [
-  { key: 'txn_id', label: 'Txn ID', get: (p) => p.txn_id || 'N/A' },
+  { key: 'txn_id', label: 'Txn ID', get: (p) => p.txn_id || p.transaction_id || 'N/A' },
   { key: 'customer', label: 'Customer', get: (p) => `${p.user?.name || 'Unknown User'} ${p.user?.phone || ''}` },
   { key: 'amount', label: 'Amount', type: 'number' },
   { key: 'payment_for', label: 'Purpose', get: (p) => p.payment_for?.replace(/_/g, ' ') || '' },
@@ -42,6 +43,7 @@ const COLS: Col[] = [
 export default function PaymentsAdmin() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  useUrlSearch(q => { setSearch(q); });
   const [status, setStatus] = useState('');
   const [period, setPeriod] = useState<Period>(null);
   const [selected, setSelected] = useState<any>(null);
@@ -70,7 +72,7 @@ export default function PaymentsAdmin() {
     (res: any) => res?.items ?? [],
   );
   const mapExportRow = (p: any) => ({
-    TxnID: p.txn_id || 'N/A',
+    TxnID: p.txn_id || p.transaction_id || 'N/A',
     Customer: p.user?.name,
     Phone: p.user?.phone,
     Amount: p.amount,
@@ -101,7 +103,7 @@ export default function PaymentsAdmin() {
         <div style={{ position: 'relative', flex: 1, minWidth: 240 }}>
           <IconSearch size={18} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input type="text" placeholder="Search Txn ID or customer name…" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
-            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'Poppins', fontSize: '0.875rem', outline: 'none' }} />
+            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'inherit', fontSize: '0.875rem', outline: 'none' }} />
         </div>
         <PeriodFilter onChange={p => { setPeriod(p); setPage(1); }} />
         <select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }} className="input" style={{ width: 'auto', minWidth: 140 }}>
@@ -129,12 +131,12 @@ export default function PaymentsAdmin() {
               ) : (
                 rows.map((p: any) => (
                   <tr key={p.id} onClick={() => setSelected(p)} style={{ cursor: 'pointer' }}>
-                    <td style={{ fontSize: '0.78rem', fontFamily: 'monospace', fontWeight: 600, color: 'var(--forest)' }}>{p.txn_id || 'N/A'}</td>
+                    <td style={{ fontSize: '0.78rem', fontFamily: 'monospace', fontWeight: 600, color: 'var(--forest)' }}>{p.txn_id || p.transaction_id || 'N/A'}</td>
                     <td>
-                      <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>{p.user?.name || 'Unknown User'}</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{p.user?.name || 'Unknown User'}</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>+91 {p.user?.phone}</div>
                     </td>
-                    <td style={{ fontWeight: 800, fontSize: '0.95rem' }}>₹{parseFloat(p.amount).toLocaleString('en-IN')}</td>
+                    <td style={{ fontWeight: 600, fontSize: '0.95rem' }}>₹{parseFloat(p.amount).toLocaleString('en-IN')}</td>
                     <td style={{ fontSize: '0.82rem', textTransform: 'capitalize', color: 'var(--text-muted)' }}>{p.payment_for?.replace(/_/g, ' ')}</td>
                     <td><span className={`badge ${STATUS_BADGE[p.status] || 'badge-outline'}`}>{p.status}</span></td>
                     <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -159,33 +161,33 @@ export default function PaymentsAdmin() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 480 }}>
             <div className="modal-header">
               <h3>Transaction Audit</h3>
-              <button className="modal-close" onClick={() => setSelected(null)}><IconX size={20} /></button>
+              <button className="modal-close" aria-label="Close" onClick={() => setSelected(null)}><IconX size={20} /></button>
             </div>
             <div className="modal-body">
               <div style={{ textAlign: 'center', marginBottom: 24, padding: 24, background: 'var(--bg)', borderRadius: 20 }}>
                 <IconCreditCard size={40} style={{ color: 'var(--forest)', marginBottom: 12 }} />
-                <div style={{ fontSize: '2rem', fontWeight: 900, marginBottom: 4 }}>₹{parseFloat(selected.amount).toLocaleString('en-IN')}</div>
+                <div style={{ fontSize: '2rem', fontWeight: 600, marginBottom: 4 }}>₹{parseFloat(selected.amount).toLocaleString('en-IN')}</div>
                 <span className={`badge ${STATUS_BADGE[selected.status] || 'badge-outline'}`} style={{ textTransform: 'uppercase' }}>{selected.status}</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 12 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>TXN ID</span>
-                  <span style={{ fontSize: '0.82rem', fontFamily: 'monospace', fontWeight: 800 }}>{selected.txn_id || 'N/A'}</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>TXN ID</span>
+                  <span style={{ fontSize: '0.82rem', fontFamily: 'monospace', fontWeight: 600 }}>{selected.txn_id || selected.transaction_id || 'N/A'}</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 12 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>CUSTOMER</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>CUSTOMER</span>
                   <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>{selected.user?.name} (+91 {selected.user?.phone})</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 12 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>PURPOSE</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>PURPOSE</span>
                   <span style={{ fontSize: '0.82rem', textTransform: 'capitalize' }}>{selected.payment_for?.replace(/_/g, ' ')}</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 12 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>METHOD</span>
-                  <span style={{ fontSize: '0.82rem', textTransform: 'uppercase' }}>{selected.payment_method || 'PAYU'}</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>METHOD</span>
+                  <span style={{ fontSize: '0.82rem' }}>{selected.payment_method || 'PAYU'}</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 12 }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>TIMESTAMP</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>TIMESTAMP</span>
                   <span style={{ fontSize: '0.82rem' }}><IconCalendar size={14} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} /> {fmtDateSafe(selected, 'full')}</span>
                 </div>
                 {selected.gateway_response && (

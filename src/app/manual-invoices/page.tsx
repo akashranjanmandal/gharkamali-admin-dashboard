@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
+import { useUrlSearch } from '@/lib/useUrlSearch';
 import { AdminAPI } from '@/lib/api';
 import { fetchAllPages } from '@/lib/utils';
 import ExportButton from '@/components/ExportButton';
@@ -15,6 +16,7 @@ import { usePagePerms } from '@/lib/perms';
 // sequential one (same series as automatic invoices); INV… is internal.
 export default function ManualInvoicesPage() {
   const [search, setSearch] = useState('');
+  useUrlSearch(q => { setSearch(q); });
   const [page, setPage] = useState(1);
   const [period, setPeriod] = useState<Period>(null);
   const [downloading, setDownloading] = useState<number | null>(null);
@@ -210,7 +212,7 @@ export default function ManualInvoicesPage() {
           <IconSearch size={18} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input type="text" placeholder="Search by number, customer or phone…" value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'Poppins', fontSize: '0.875rem', outline: 'none' }} />
+            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'inherit', fontSize: '0.875rem', outline: 'none' }} />
         </div>
         <PeriodFilter onChange={(p) => { setPeriod(p); setPage(1); }} />
       </div>
@@ -225,17 +227,17 @@ export default function ManualInvoicesPage() {
                 items.map((m: any) => (
                   <tr key={m.id}>
                     <td>
-                      <div style={{ fontWeight: 700, color: 'var(--forest)', fontFamily: 'monospace', fontSize: '0.8rem' }}>{m.gkm_invoice_number || '—'}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--forest)', fontFamily: 'monospace', fontSize: '0.8rem' }}>{m.gkm_invoice_number || '—'}</div>
                       <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>ref {m.invoice_number}</div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>{m.customer_name}</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{m.customer_name}</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{m.customer_phone || '—'}</div>
                     </td>
                     <td><span className={`badge badge-sm ${typeBadge[m.invoice_type] || 'badge-gray'}`}>{typeLabel[m.invoice_type] || m.invoice_type}</span></td>
                     <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>{String(m.outcome || '').replace(/_/g, ' ')}</td>
                     <td><span className={`badge badge-sm ${(m.payment_status || 'paid') === 'paid' ? 'badge-green' : 'badge-yellow'}`}>{(m.payment_status || 'paid').toUpperCase()}</span></td>
-                    <td style={{ fontWeight: 700 }}>₹{Number(m.total_amount ?? 0).toLocaleString('en-IN')}</td>
+                    <td style={{ fontWeight: 600 }}>₹{Number(m.total_amount ?? 0).toLocaleString('en-IN')}</td>
                     <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{m.creator?.name || '—'}</td>
                     <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                       {(m.invoice_date ?? m.created_at ?? m.createdAt) ? new Date(m.invoice_date ?? m.created_at ?? m.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—'}
@@ -276,7 +278,7 @@ export default function ManualInvoicesPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
             <div className="modal-header">
               <h3>Edit — {editModal.gkm_invoice_number || editModal.invoice_number}</h3>
-              <button className="modal-close" onClick={() => setEditModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setEditModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>

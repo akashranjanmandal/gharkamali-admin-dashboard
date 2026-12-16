@@ -34,7 +34,7 @@ export default function StatementDetail({ id }: { id: number }) {
                 return (
                   <Fragment key={`${l.group}-${l.type}-${i}`}>
                     {newGroup && (
-                      <tr><td colSpan={3} style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', background: 'var(--bg)' }}>{l.group_label}</td></tr>
+                      <tr><td colSpan={3} style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)', background: 'var(--bg)' }}>{l.group_label}</td></tr>
                     )}
                     <tr>
                       <td>
@@ -70,7 +70,7 @@ export default function StatementDetail({ id }: { id: number }) {
             <tr><td>Deductions (incl. TDS)</td><td style={{ textAlign: 'right', color: st.deduction_paise > 0 ? 'var(--error)' : undefined }}>{st.deduction_paise > 0 ? `−${inr(st.deduction_paise)}` : '—'}</td></tr>
             <tr><td>TDS</td><td style={{ textAlign: 'right' }}>{st.tds_paise ? inr(st.tds_paise) : '—'}</td></tr>
             {st.carried_in_paise > 0 && <tr><td>Balance brought forward from last month</td><td style={{ textAlign: 'right', color: 'var(--error)' }}>−{inr(st.carried_in_paise)}</td></tr>}
-            <tr><td style={{ fontWeight: 700 }}>Net payable</td><td style={{ textAlign: 'right', fontWeight: 700 }}>{inr(st.net_paise)}</td></tr>
+            <tr><td style={{ fontWeight: 600 }}>Net payable</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{inr(st.net_paise)}</td></tr>
           </tbody>
         </table>
         {st.carry_forward_paise > 0 && (

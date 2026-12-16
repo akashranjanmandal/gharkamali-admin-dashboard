@@ -174,7 +174,7 @@ export default function VisitsMonitorPage() {
               const missingReq: string[] = cl.required_missing || [];
               return (
                 <tr key={b.id} onClick={() => setViewer(b)} style={{ cursor: 'pointer' }}>
-                  <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{b.booking_number}</td>
+                  <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{b.booking_number}</td>
                   <td>
                     <div style={{ fontWeight: 600 }}>{b.customer?.name || '—'}</div>
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{b.customer?.phone}</div>
@@ -188,7 +188,7 @@ export default function VisitsMonitorPage() {
                     <span style={{ color: 'var(--gold-deep)' }}> {fmtTime(b.scheduled_time)}</span>
                   </td>
                   <td><span className={`badge ${STATUS_BADGE[b.status] || 'badge-gray'}`}>{titleCase(b.status)}</span></td>
-                  <td style={{ fontWeight: 700 }}>{b.photos?.before ?? 0} / {b.photos?.after ?? 0}</td>
+                  <td style={{ fontWeight: 600 }}>{b.photos?.before ?? 0} / {b.photos?.after ?? 0}</td>
                   <td>
                     {b.has_checklist ? (
                       <div>

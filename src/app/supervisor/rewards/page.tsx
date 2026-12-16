@@ -48,7 +48,7 @@ export default function MyRewardsPage() {
                     <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{new Date(r.created_at).toLocaleDateString()}</td>
                     <td>{r.gardener?.name || '—'}</td>
                     <td><span className={`badge ${r.type === 'reward' ? 'badge-green' : 'badge-red'}`}>{r.type}</span></td>
-                    <td style={{ fontWeight: 700 }}>₹{r.amount}</td>
+                    <td style={{ fontWeight: 600 }}>₹{r.amount}</td>
                     <td style={{ maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.reason}</td>
                     <td><span className="badge badge-gray">{r.status}</span></td>
                   </tr>
@@ -61,7 +61,7 @@ export default function MyRewardsPage() {
       {show && (
         <div className="modal-overlay" onClick={() => setShow(false)}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 460 }}>
-            <div className="modal-header"><h3>New Entry</h3><button className="modal-close" onClick={() => setShow(false)}>✕</button></div>
+            <div className="modal-header"><h3>New Entry</h3><button className="modal-close" aria-label="Close" onClick={() => setShow(false)}>✕</button></div>
             <div className="modal-body">
               <div className="form-group"><label>Gardener *</label>
                 <select className="input" value={form.gardener_id} onChange={e => setForm({ ...form, gardener_id: e.target.value })} required>

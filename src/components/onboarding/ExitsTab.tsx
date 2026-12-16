@@ -194,7 +194,7 @@ export default function ExitsTab() {
           )}
           {s && (
             <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 10, marginBottom: 12, fontSize: '0.8rem' }}>
-              <div style={{ fontWeight: 700, marginBottom: 6 }}>Settlement {inr(s.total_paise)}</div>
+              <div style={{ fontWeight: 600, marginBottom: 6 }}>Settlement {inr(s.total_paise)}</div>
               {s.final_statement && <div>Final statement #{s.final_statement.id} ({s.final_statement.period}): {inr(s.final_statement.net_paise)}</div>}
               {s.pending_earnings && <div>Earnings not yet on a statement: {inr(s.pending_earnings.total_paise)} <span style={{ color: 'var(--text-muted)' }}>— {s.pending_earnings.note}</span></div>}
               {asList(s.unpaid_statements).map((u: any) => <div key={u.id}>Unpaid statement #{u.id} ({u.period}): {inr(u.net_paise)}</div>)}

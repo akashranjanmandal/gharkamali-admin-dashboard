@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
+import { useUrlSearch } from '@/lib/useUrlSearch';
 import { AdminAPI } from '@/lib/api';
 import { fetchAllPages } from '@/lib/utils';
 import ExportButton from '@/components/ExportButton';
@@ -38,6 +39,7 @@ export default function AdminShopOrdersPage() {
   const qc = useQueryClient();
   const [filter, setFilter] = useState('');
   const [search, setSearch] = useState('');
+  useUrlSearch(q => { setSearch(q); });
   const [period, setPeriod] = useState<Period>(null);
   const [selected, setSelected] = useState<any>(null);
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
@@ -122,10 +124,10 @@ export default function AdminShopOrdersPage() {
         <div style={{ position: 'relative', flex: 1, minWidth: 240 }}>
           <IconSearch size={18} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input type="text" placeholder="Search order # or customer…" value={search} onChange={e => setSearch(e.target.value)}
-            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'Poppins', fontSize: '0.875rem', outline: 'none' }} />
+            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'inherit', fontSize: '0.875rem', outline: 'none' }} />
         </div>
         <PeriodFilter onChange={p => setPeriod(p)} />
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {['', 'pending', 'processing', 'shipped', 'delivered', 'cancelled'].map(s => (
             <button key={s} onClick={() => setFilter(s)} className={`btn btn-sm ${filter === s ? 'btn-forest' : 'btn-ghost'}`} style={{ textTransform: 'capitalize' }}>
               {s || 'All'}
@@ -149,9 +151,9 @@ export default function AdminShopOrdersPage() {
               <tr><td colSpan={8} style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>No orders yet. Once customers start purchasing, orders will appear here.</td></tr>
             ) : rows.map((o: any) => (
               <tr key={o.id}>
-                <td style={{ fontWeight: 800, color: 'var(--forest)', fontFamily: 'monospace', fontSize: '0.8rem' }}>{o.order_number || `#${o.id}`}</td>
+                <td style={{ fontWeight: 600, color: 'var(--forest)', fontFamily: 'monospace', fontSize: '0.8rem' }}>{o.order_number || `#${o.id}`}</td>
                 <td>
-                  <div style={{ fontWeight: 700 }}>{o.customer?.name || 'Unknown'}</div>
+                  <div style={{ fontWeight: 600 }}>{o.customer?.name || 'Unknown'}</div>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{o.customer?.phone}</div>
                 </td>
                 <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{o.geofence?.name || '—'}</td>
@@ -165,7 +167,7 @@ export default function AdminShopOrdersPage() {
                     {(o.items || []).length > 2 && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>+{o.items.length - 2} more</div>}
                   </div>
                 </td>
-                <td style={{ fontWeight: 800 }}>₹{Number(o.total_amount).toLocaleString('en-IN')}</td>
+                <td style={{ fontWeight: 600 }}>₹{Number(o.total_amount).toLocaleString('en-IN')}</td>
                 <td><span className={`badge ${o.payment_status === 'paid' ? 'badge-forest' : o.payment_status === 'failed' ? 'badge-danger' : 'badge-gold'}`}>{o.payment_status}</span></td>
                 <td><span className={`badge ${STATUS_COLORS[o.status] || 'badge-outline'}`} style={{ textTransform: 'capitalize' }}>{o.status}</span></td>
                 <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -188,38 +190,38 @@ export default function AdminShopOrdersPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 860 }}>
             <div className="modal-header">
               <h3>Order {selected.order_number || `#${selected.id}`}</h3>
-              <button className="modal-close" onClick={() => setSelected(null)}><IconX size={20} /></button>
+              <button className="modal-close" aria-label="Close" onClick={() => setSelected(null)}><IconX size={20} /></button>
             </div>
             <div className="modal-body order-modal-grid">
               <div className="modal-scroll-area">
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16, marginBottom: 24 }}>
                   <div className="card" style={{ padding: 12, background: 'var(--bg)', border: 'none' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>STATUS</div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>STATUS</div>
                     <span className={`badge ${STATUS_COLORS[selected.status] || 'badge-outline'}`} style={{ textTransform: 'capitalize' }}>{selected.status}</span>
                   </div>
                   <div className="card" style={{ padding: 12, background: 'var(--bg)', border: 'none' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>PAYMENT</div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>PAYMENT</div>
                     <span className={`badge ${selected.payment_status === 'paid' ? 'badge-forest' : selected.payment_status === 'failed' ? 'badge-danger' : 'badge-gold'}`}>{selected.payment_status?.toUpperCase()}</span>
                   </div>
                   <div className="card" style={{ padding: 12, background: 'var(--bg)', border: 'none' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>TOTAL</div>
-                    <div style={{ fontWeight: 800, color: 'var(--forest)', fontSize: '1.1rem' }}>₹{Number(selected.total_amount).toLocaleString('en-IN')}</div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>TOTAL</div>
+                    <div style={{ fontWeight: 600, color: 'var(--forest)', fontSize: '1.1rem' }}>₹{Number(selected.total_amount).toLocaleString('en-IN')}</div>
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 24, marginBottom: 24 }}>
                   <div>
-                    <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Customer</h4>
+                    <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Customer</h4>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-                      <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--forest-light)', color: 'var(--forest)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>{selected.customer?.name?.charAt(0)}</div>
+                      <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--forest-light)', color: 'var(--forest)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600 }}>{selected.customer?.name?.charAt(0)}</div>
                       <div>
-                        <div style={{ fontWeight: 700 }}>{selected.customer?.name}</div>
+                        <div style={{ fontWeight: 600 }}>{selected.customer?.name}</div>
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>+91 {selected.customer?.phone}</div>
                       </div>
                     </div>
                   </div>
                   <div>
-                    <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Shipping Address</h4>
+                    <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Shipping Address</h4>
                     <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--forest)', marginBottom: 4 }}>{selected.geofence?.name || 'No Geofence'}</div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'start' }}>
                       <IconTruck size={18} style={{ color: 'var(--forest)', marginTop: 2, flexShrink: 0 }} />
@@ -229,7 +231,7 @@ export default function AdminShopOrdersPage() {
                 </div>
 
                 <div style={{ marginBottom: 24 }}>
-                  <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Order Items</h4>
+                  <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Order Items</h4>
                   {(selected.items || []).map((item: any, i: number) => (
                     <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
                       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -239,7 +241,7 @@ export default function AdminShopOrdersPage() {
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Quantity: {item.quantity}</div>
                         </div>
                       </div>
-                      <div style={{ fontWeight: 700 }}>₹{Number(item.price * item.quantity).toLocaleString('en-IN')}</div>
+                      <div style={{ fontWeight: 600 }}>₹{Number(item.price * item.quantity).toLocaleString('en-IN')}</div>
                     </div>
                   ))}
                 </div>
@@ -247,7 +249,7 @@ export default function AdminShopOrdersPage() {
                 <InvoiceBlock order={selected} />
 
                 {pp.edit && <div className="form-group" style={{ padding: 16, background: 'var(--bg)', borderRadius: 12 }}>
-                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Update Order Status</label>
+                  <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Update Order Status</label>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {STATUS_OPTIONS.map(s => (
                       <button key={s} onClick={() => statusMut.mutate({ id: selected.id, status: s })} disabled={statusMut.isPending || selected.status === s}
@@ -259,7 +261,7 @@ export default function AdminShopOrdersPage() {
 
               <div className="modal-side-panel">
                 <div style={{ marginBottom: 24 }}>
-                  <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Conversion Summary</h4>
+                  <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Conversion Summary</h4>
                   <div className="card" style={{ padding: 16, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                       <IconCreditCard size={18} style={{ color: 'var(--forest)' }} />
@@ -277,7 +279,7 @@ export default function AdminShopOrdersPage() {
                 </div>
 
                 <div>
-                  <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Timeline</h4>
+                  <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Timeline</h4>
                   <div style={{ position: 'relative', paddingLeft: 24 }}>
                     <div style={{ position: 'absolute', left: 7, top: 8, bottom: 8, width: 2, background: 'var(--border)' }}></div>
                     {[
@@ -335,7 +337,7 @@ function InvoiceBlock({ order }: { order: any }) {
   return (
     <div style={{ marginBottom: 24, padding: 16, border: '1px solid var(--border)', borderRadius: 12, background: '#fff' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: 0 }}>Tax Invoice / GST</h4>
+        <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', margin: 0 }}>Tax Invoice / GST</h4>
         <span className={`badge ${applyGst ? 'badge-forest' : 'badge-gold'}`}>
           {applyGst ? '✓ GST Claimed' : 'GST Not Claimed'}
         </span>
@@ -344,20 +346,20 @@ function InvoiceBlock({ order }: { order: any }) {
       {applyGst && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12, padding: 12, background: 'var(--bg)', borderRadius: 8, fontSize: '0.82rem' }}>
           <div>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Business</div>
-            <div style={{ fontWeight: 700 }}>{order.billing_business_name || '—'}</div>
+            <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)' }}>Business</div>
+            <div style={{ fontWeight: 600 }}>{order.billing_business_name || '—'}</div>
           </div>
           <div>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>GSTIN</div>
-            <div style={{ fontWeight: 700, fontFamily: 'monospace' }}>{order.billing_gstin || '—'}</div>
+            <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)' }}>GSTIN</div>
+            <div style={{ fontWeight: 600, fontFamily: 'monospace' }}>{order.billing_gstin || '—'}</div>
           </div>
           <div>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Shipping State</div>
-            <div style={{ fontWeight: 700 }}>{order.shipping_state || '—'}</div>
+            <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)' }}>Shipping State</div>
+            <div style={{ fontWeight: 600 }}>{order.shipping_state || '—'}</div>
           </div>
           <div>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Tax Type</div>
-            <div style={{ fontWeight: 700 }}>{isUP ? 'SGST + CGST (intra-state)' : 'IGST (inter-state)'}</div>
+            <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)' }}>Tax Type</div>
+            <div style={{ fontWeight: 600 }}>{isUP ? 'SGST + CGST (intra-state)' : 'IGST (inter-state)'}</div>
           </div>
         </div>
       )}
@@ -378,8 +380,8 @@ function InvoiceBlock({ order }: { order: any }) {
             <tr><td style={{ padding: '4px 0', color: 'var(--forest)' }}>IGST{effectiveRate ? ` @ ${effectiveRate}%` : ''}</td><td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--forest)' }}>₹{gstAmt.toFixed(2)}</td></tr>
           )}
           <tr style={{ borderTop: '1px solid var(--border)' }}>
-            <td style={{ padding: '8px 0', fontWeight: 800 }}>Grand Total</td>
-            <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--forest)', fontSize: '1rem' }}>₹{total.toFixed(2)}</td>
+            <td style={{ padding: '8px 0', fontWeight: 600 }}>Grand Total</td>
+            <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--forest)', fontSize: '1rem' }}>₹{total.toFixed(2)}</td>
           </tr>
         </tbody>
       </table>

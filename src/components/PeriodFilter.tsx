@@ -70,7 +70,7 @@ export default function PeriodFilter({ onChange }: { onChange: (p: Period) => vo
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
       <select value={mode} onChange={e => apply(e.target.value)} style={inputStyle}>
-        <option value="all">📅 All time</option>
+        <option value="all">All time</option>
         <option value="this_month">This month</option>
         <option value="last_month">Last month</option>
         <option value="this_year">This year</option>

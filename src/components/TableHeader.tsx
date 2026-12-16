@@ -94,7 +94,7 @@ export function Th({ col, ctl }: { col: Col; ctl: TableControls }) {
   useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
 
   return (
-    <th ref={boxRef} style={{ position: 'relative', whiteSpace: 'nowrap', userSelect: 'none' }}>
+    <th ref={boxRef} data-th style={{ position: 'relative', whiteSpace: 'nowrap', userSelect: 'none' }}>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
         <span
           onClick={sortable ? () => ctl.toggleSort(col.key) : undefined}

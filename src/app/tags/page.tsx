@@ -43,7 +43,7 @@ export default function TagsPage() {
                 tags.length===0?<tr><td colSpan={5} style={{textAlign:'center',color:'var(--text-muted)',padding:'32px'}}>No tags yet</td></tr>:
                 tags.map((t:any)=>(
                   <tr key={t.id}>
-                    <td><div style={{fontWeight:700,fontSize:'0.875rem'}}>{t.name}</div></td>
+                    <td><div style={{fontWeight: 600,fontSize:'0.875rem'}}>{t.name}</div></td>
                     <td style={{fontSize:'0.82rem',color:'var(--text-muted)'}}>{t.description||'—'}</td>
                     <td><div style={{display:'flex',alignItems:'center',gap:'0.5rem'}}><div style={{width:16,height:16,borderRadius:'50%',background:t.color}}></div>{t.color}</div></td>
                     <td><span className={`badge ${t.is_active?'badge-green':'badge-gray'}`}>{t.is_active?'Active':'Inactive'}</span></td>

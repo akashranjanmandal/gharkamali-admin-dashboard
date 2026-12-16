@@ -114,10 +114,10 @@ export default function GeofencingPage() {
       <OneTimePricingPanel />
 
       {/* Info banner */}
-      <div style={{ background: 'linear-gradient(135deg, #f0fdf4, #dcfce7)', border: '1.5px solid #86efac', borderRadius: 14, padding: '14px 18px', marginBottom: 24, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        <span style={{ fontSize: '1.3rem' }}>🗺️</span>
+      <div style={{ background: 'var(--bg-subtle)', border: '1.5px solid #86efac', borderRadius: 14, padding: '14px 18px', marginBottom: 24, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+        
         <div>
-          <div style={{ fontWeight: 700, color: '#14532d', fontSize: '0.9rem', marginBottom: 3 }}>Polygon Geofencing</div>
+          <div style={{ fontWeight: 600, color: '#14532d', fontSize: '0.9rem', marginBottom: 3 }}>Polygon Geofencing</div>
           <div style={{ color: '#166534', fontSize: '0.82rem', lineHeight: 1.6 }}>
             Click on the map to place vertices — you can add <strong>as many points as needed</strong> for highly accurate coverage boundaries (minimum 3). Drag any vertex to refine the shape. Each zone includes pricing that the booking system uses to calculate costs.
           </div>
@@ -127,13 +127,12 @@ export default function GeofencingPage() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[
-          { label: 'Total Zones', value: geofences.length, icon: '🗺️' },
-          { label: 'Active', value: geofences.filter(g => g.is_active).length, icon: '✅' },
-          { label: 'Inactive', value: geofences.filter(g => !g.is_active).length, icon: '⏸️' },
+          { label: 'Total Zones', value: geofences.length },
+          { label: 'Active', value: geofences.filter(g => g.is_active).length },
+          { label: 'Inactive', value: geofences.filter(g => !g.is_active).length },
         ].map(s => (
           <div key={s.label} style={{ background: '#fff', borderRadius: 14, padding: '16px 18px', border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '1.4rem', marginBottom: 6 }}>{s.icon}</div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--forest)' }}>{s.value}</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--forest)' }}>{s.value}</div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600, marginTop: 2 }}>{s.label}</div>
           </div>
         ))}
@@ -146,8 +145,8 @@ export default function GeofencingPage() {
           : geofences.length === 0
             ? (
                 <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '48px 24px', color: 'var(--text-muted)' }}>
-                  <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>🗺️</div>
-                  <div style={{ fontWeight: 700, marginBottom: 6 }}>No service zones yet</div>
+                  
+                  <div style={{ fontWeight: 600, marginBottom: 6 }}>No service zones yet</div>
                   <div style={{ fontSize: '0.85rem' }}>Click "+ New Zone" to draw your first serviceable area on the map.</div>
                 </div>
               )
@@ -159,7 +158,7 @@ export default function GeofencingPage() {
                     <div style={{ padding: '18px 20px 14px', borderBottom: '1px solid var(--border)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                         <div>
-                          <h3 style={{ fontWeight: 700, fontSize: '1rem', margin: 0 }}>{g.name}</h3>
+                          <h3 style={{ fontWeight: 600, fontSize: '1rem', margin: 0 }}>{g.name}</h3>
                           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>{g.city}{g.state ? `, ${g.state}` : ''}</div>
                         </div>
                         <span className={`badge ${g.is_active ? 'badge-green' : 'badge-red'}`}>{g.is_active ? 'Active' : 'Off'}</span>
@@ -176,18 +175,18 @@ export default function GeofencingPage() {
                           { l: 'Time Addon', v: (g.time_addon_price && Number(g.time_addon_price) > 0) ? `+${g.time_addon_minutes || 30}m / ₹${g.time_addon_price}` : 'Disabled' },
                         ].map(s => (
                           <div key={s.l} style={{ background: 'var(--bg)', borderRadius: 8, padding: '6px 4px', textAlign: 'center' }}>
-                            <div style={{ fontSize: '0.55rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{s.l}</div>
-                            <div style={{ fontWeight: 700, fontSize: '0.78rem' }}>{s.v}</div>
+                            <div style={{ fontSize: '0.55rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2 }}>{s.l}</div>
+                            <div style={{ fontWeight: 600, fontSize: '0.78rem' }}>{s.v}</div>
                           </div>
                         ))}
                       </div>
 
                       <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
                         <div style={{ background: 'var(--bg)', borderRadius: 8, padding: '4px 10px', fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-2)' }}>
-                          📍 {pts.length} vertices
+                          {pts.length} vertices
                         </div>
                         <div style={{ background: pts.length >= 3 ? 'rgba(22,163,74,0.08)' : 'rgba(234,179,8,0.1)', borderRadius: 8, padding: '4px 10px', fontSize: '0.72rem', fontWeight: 600, color: pts.length >= 3 ? '#14532d' : '#92400e' }}>
-                          {pts.length >= 3 ? '✓ Valid polygon' : '⚠ Needs 3+ vertices'}
+                          {pts.length >= 3 ? '✓ Valid polygon' : 'Needs 3+ vertices'}
                         </div>
                       </div>
                     </div>
@@ -203,7 +202,7 @@ export default function GeofencingPage() {
                     <div style={{ padding: '12px 16px', display: 'flex', gap: 8 }}>
                       {pts.length >= 3 && (
                         <button onClick={() => setPreviewId(previewId === g.id ? null : g.id)} className="btn btn-sm btn-ghost" style={{ flex: 1 }}>
-                          {previewId === g.id ? 'Hide Map' : '🗺 Preview'}
+                          {previewId === g.id ? 'Hide Map' : 'Preview'}
                         </button>
                       )}
                       {pp.edit && <button onClick={() => openEdit(g)} className="btn btn-sm btn-outline" style={{ flex: 1 }}>Edit</button>}
@@ -219,8 +218,8 @@ export default function GeofencingPage() {
         <div className="modal-overlay" onClick={closeModal}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 680, width: '95vw' }}>
             <div className="modal-header">
-              <h3>{modal.new ? '🗺️ New Service Zone' : `Edit Zone: ${modal.name}`}</h3>
-              <button className="modal-close" onClick={closeModal}>✕</button>
+              <h3>{modal.new ? 'New Service Zone' : `Edit Zone: ${modal.name}`}</h3>
+              <button className="modal-close" aria-label="Close" onClick={closeModal}>✕</button>
             </div>
             <div className="modal-body">
 
@@ -303,7 +302,7 @@ export default function GeofencingPage() {
 
               {form.polygon_coords.length > 0 && form.polygon_coords.length < 3 && (
                 <div style={{ fontSize: '0.78rem', color: '#b45309', background: 'rgba(251,191,36,0.08)', padding: '6px 12px', borderRadius: 8, marginTop: 6 }}>
-                  ⚠️ {form.polygon_coords.length}/3 points — add {3 - form.polygon_coords.length} more to form a valid polygon
+                  {form.polygon_coords.length}/3 points — add {3 - form.polygon_coords.length} more to form a valid polygon
                 </div>
               )}
               {form.polygon_coords.length >= 3 && (

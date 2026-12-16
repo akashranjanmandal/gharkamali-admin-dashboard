@@ -63,11 +63,11 @@ export default function AdminAddonsPage() {
         {isLoading ? Array(4).fill(null).map((_, i) => <div key={i} className="skeleton" style={{ height: 160, borderRadius: 20 }} />) : items.map((item: any) => (
           <div key={item.id} style={{ background: '#fff', borderRadius: 20, padding: '20px', border: '1px solid var(--border)', opacity: item.is_active === false ? 0.55 : 1 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 6 }}>
-              <h3 style={{ fontWeight: 700, fontSize: '0.95rem' }}>{item.name}</h3>
-              {item.is_active === false && <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#991b1b', background: '#fee2e2', borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap' }}>Removed</span>}
+              <h3 style={{ fontWeight: 600, fontSize: '0.95rem' }}>{item.name}</h3>
+              {item.is_active === false && <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#991b1b', background: '#fee2e2', borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap' }}>Removed</span>}
             </div>
             {item.description && <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 10 }}>{item.description}</p>}
-            <div style={{ fontSize: '1.6rem', fontWeight: 900, color: 'var(--forest)', marginBottom: 4 }}>+₹{Number(item.price || 0).toLocaleString('en-IN')}{item.unit ? <span style={{ fontSize: '0.8rem', fontWeight: 600 }}> / {item.unit}</span> : null}</div>
+            <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--forest)', marginBottom: 4 }}>+₹{Number(item.price || 0).toLocaleString('en-IN')}{item.unit ? <span style={{ fontSize: '0.8rem', fontWeight: 600 }}> / {item.unit}</span> : null}</div>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {item.standalone_price != null && <span>Alone: ₹{Number(item.standalone_price).toLocaleString('en-IN')}</span>}
               {item.max_quantity && <span>Max {item.max_quantity}</span>}
@@ -89,7 +89,7 @@ export default function AdminAddonsPage() {
       {modal && (
         <div className="modal-overlay" onClick={() => setModal(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620 }}>
-            <h2 style={{ fontWeight: 800, fontSize: '1.2rem', marginBottom: 20 }}>{modal.new ? 'New Add-On' : 'Edit Add-On'}</h2>
+            <h2 style={{ fontWeight: 600, fontSize: '1.2rem', marginBottom: 20 }}>{modal.new ? 'New Add-On' : 'Edit Add-On'}</h2>
             <div className="form-group"><L>Name *</L><input className="input" value={form.name} onChange={(e) => f('name', e.target.value)} /></div>
             <div className="form-group"><L>Description</L><textarea className="input" value={form.description} onChange={(e) => f('description', e.target.value)} rows={2} style={{ resize: 'vertical' }} /></div>
             <div className="form-row">

@@ -204,7 +204,7 @@ export default function CustomerRequestsPage() {
                   <td>
                     {r.booking
                       ? <>
-                          <div style={{ fontFamily: 'monospace', fontWeight: 700 }}>{r.booking.booking_number}</div>
+                          <div style={{ fontFamily: 'monospace', fontWeight: 600 }}>{r.booking.booking_number}</div>
                           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{dt(r.booking.scheduled_date)}</div>
                         </>
                       : <span style={{ color: 'var(--text-faint)' }}>—</span>}
@@ -213,7 +213,7 @@ export default function CustomerRequestsPage() {
                   <td style={{ maxWidth: 240, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--text-muted)' }} title={r.details}>
                     {r.details || '—'}
                   </td>
-                  <td style={{ fontWeight: 700 }}>{r.quote_amount_paise ? inr(r.quote_amount_paise) : <span style={{ color: 'var(--text-faint)' }}>—</span>}</td>
+                  <td style={{ fontWeight: 600 }}>{r.quote_amount_paise ? inr(r.quote_amount_paise) : <span style={{ color: 'var(--text-faint)' }}>—</span>}</td>
                   <td>
                     <span className={`badge ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{titleCase(r.status)}</span>
                     {(r.lead_id || r.task_id) && (
@@ -281,7 +281,7 @@ export default function CustomerRequestsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <div className="modal-header">
               <h3>Quote — {titleCase(quoteModal.category)} for {quoteModal.customer?.name || `#${quoteModal.customer_id}`}</h3>
-              <button className="modal-close" onClick={() => setQuoteModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setQuoteModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 14 }}>
@@ -308,7 +308,7 @@ export default function CustomerRequestsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <div className="modal-header">
               <h3>Convert request #{convertModal.r.id} to {convertModal.to === 'lead' ? 'a sales lead' : 'an ops task'}</h3>
-              <button className="modal-close" onClick={() => setConvertModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setConvertModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 14 }}>

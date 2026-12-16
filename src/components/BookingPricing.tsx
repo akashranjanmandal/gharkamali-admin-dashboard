@@ -23,7 +23,7 @@ const fmtDT = (v?: string | null) => {
   return isNaN(d.getTime()) ? String(v) : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
 const H = ({ children }: { children: React.ReactNode }) => (
-  <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: '24px 0 10px', letterSpacing: 1 }}>{children}</h4>
+  <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', margin: '24px 0 10px' }}>{children}</h4>
 );
 const humanize = (s?: string | null) => (s ? s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '—');
 
@@ -69,7 +69,7 @@ export function BookingPricing({ booking: b }: { booking: any }) {
                   <td>{Number(l.discount) > 0 ? `−${rs(l.discount)}` : '—'}</td>
                   <td>{rs(l.taxable)}</td>
                   <td>{Number(l.gst_rate)}% · {rs(l.gst)}</td>
-                  <td style={{ fontWeight: 700 }}>{rs(l.total)}</td>
+                  <td style={{ fontWeight: 600 }}>{rs(l.total)}</td>
                 </tr>
               ))}
             </tbody>
@@ -79,9 +79,9 @@ export function BookingPricing({ booking: b }: { booking: any }) {
             {Number(snap.discount) > 0 && <><span style={{ color: 'var(--text-muted)' }}>Coupon discount (before GST)</span><span style={{ textAlign: 'right' }}>−{rs(snap.discount)}</span></>}
             <span style={{ color: 'var(--text-muted)' }}>Taxable value</span><span style={{ textAlign: 'right' }}>{rs(snap.taxable_total)}</span>
             <span style={{ color: 'var(--text-muted)' }}>GST</span><span style={{ textAlign: 'right' }}>{rs(snap.gst_amount)}</span>
-            <span style={{ fontWeight: 800 }}>Total</span><span style={{ textAlign: 'right', fontWeight: 800, color: 'var(--forest)' }}>{rs(snap.total)}</span>
+            <span style={{ fontWeight: 600 }}>Total</span><span style={{ textAlign: 'right', fontWeight: 600, color: 'var(--forest)' }}>{rs(snap.total)}</span>
             {Math.abs(Number(snap.total) - Number(b.total_amount)) > 0.5 && (
-              <><span style={{ color: '#b45309' }}>Booking total now (incl. paid extras / revisions)</span><span style={{ textAlign: 'right', color: '#b45309', fontWeight: 700 }}>{rs(b.total_amount)}</span></>
+              <><span style={{ color: '#b45309' }}>Booking total now (incl. paid extras / revisions)</span><span style={{ textAlign: 'right', color: '#b45309', fontWeight: 600 }}>{rs(b.total_amount)}</span></>
             )}
           </div>
         </div>
@@ -110,7 +110,7 @@ export function BookingPricing({ booking: b }: { booking: any }) {
                     <td style={{ fontWeight: 600 }}>{a.addon?.name || a.name || 'Add-on'}{a.addon?.service_key ? <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}> · {a.addon.service_key}</span> : null}</td>
                     <td>{a.quantity ?? 1} {a.addon?.unit || ''}</td>
                     <td>{rs(a.unit_price ?? a.price)}</td>
-                    <td style={{ fontWeight: 700 }}>{rs(a.line_total ?? Number(a.price) * (Number(a.quantity) || 1))}</td>
+                    <td style={{ fontWeight: 600 }}>{rs(a.line_total ?? Number(a.price) * (Number(a.quantity) || 1))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -133,7 +133,7 @@ export function BookingPricing({ booking: b }: { booking: any }) {
                     <td>{p.quantity}</td>
                     <td>{rs(p.unit_price)}</td>
                     <td>{p.gst_rate != null ? `${Number(p.gst_rate)}%` : '—'}</td>
-                    <td style={{ fontWeight: 700 }}>{rs(p.line_total)}</td>
+                    <td style={{ fontWeight: 600 }}>{rs(p.line_total)}</td>
                     <td><span className={`badge badge-sm ${p.stock_state === 'committed' ? 'badge-green' : p.stock_state === 'short' ? 'badge-red' : 'badge-gray'}`}>{p.stock_state || '—'}</span></td>
                   </tr>
                 ))}
@@ -219,7 +219,7 @@ export function BookingSurcharges({ bookingId, canEdit }: { bookingId: number; c
                 <tr key={s.key || s.id || s.name}>
                   <td style={{ fontWeight: 600 }}>{s.name}{s.reason && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>{s.reason}</div>}</td>
                   <td>{s.type === 'percentage' ? `${Number(s.value)}% of service` : 'Fixed'}</td>
-                  <td style={{ fontWeight: 700 }}>{rs(s.amount)}</td>
+                  <td style={{ fontWeight: 600 }}>{rs(s.amount)}</td>
                   <td style={{ fontSize: '0.72rem' }}>{String(s.key || '').startsWith('booking:') ? 'This booking' : 'Zone rule'}{s.overridden ? ' (changed)' : ''}</td>
                   {editable && (
                     <td style={{ whiteSpace: 'nowrap' }}>
@@ -242,7 +242,7 @@ export function BookingSurcharges({ bookingId, canEdit }: { bookingId: number; c
       )}
       {editable && form && (
         <div style={{ marginTop: 10, padding: 12, border: '1.5px solid var(--border)', borderRadius: 12 }}>
-          <div style={{ fontWeight: 700, fontSize: '0.82rem', marginBottom: 8 }}>{form.key ? 'Change surcharge' : 'Add a surcharge to this booking'}</div>
+          <div style={{ fontWeight: 600, fontSize: '0.82rem', marginBottom: 8 }}>{form.key ? 'Change surcharge' : 'Add a surcharge to this booking'}</div>
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 1fr 1fr', gap: 8 }}>
             <input className="input" placeholder="Name (e.g. Difficult access)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <input className="input" placeholder="Reason shown to the customer" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
@@ -288,7 +288,7 @@ export function VisitExtras({ extras }: { extras?: any[] }) {
                 </td>
                 <td>{Number(x.extra_plants) || 0}</td>
                 <td>{Number(x.minutes) || 0}</td>
-                <td style={{ fontWeight: 700 }}>{rs(x.total_amount)}{Number(x.gst_amount) > 0 && <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 400 }}>incl. GST {rs(x.gst_amount)}</div>}</td>
+                <td style={{ fontWeight: 600 }}>{rs(x.total_amount)}{Number(x.gst_amount) > 0 && <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 400 }}>incl. GST {rs(x.gst_amount)}</div>}</td>
                 <td><span className={`badge badge-sm ${EXTRA_BADGE[x.status] || 'badge-gray'}`}>{String(x.status || '').replace(/_/g, ' ')}</span></td>
                 <td style={{ whiteSpace: 'nowrap' }}>{fmtDT(x.paid_at)}</td>
                 <td style={{ fontSize: '0.75rem', maxWidth: 220 }}>{x.note || '—'}</td>

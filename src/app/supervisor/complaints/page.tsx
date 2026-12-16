@@ -59,7 +59,7 @@ export default function MyComplaintsPage() {
       {editing && (
         <div className="modal-overlay" onClick={() => setEditing(null)}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 460 }}>
-            <div className="modal-header"><h3>Update Complaint #{editing.id}</h3><button className="modal-close" onClick={() => setEditing(null)}>✕</button></div>
+            <div className="modal-header"><h3>Update Complaint #{editing.id}</h3><button className="modal-close" aria-label="Close" onClick={() => setEditing(null)}>✕</button></div>
             <div className="modal-body">
               <div className="form-group"><label>Status</label>
                 <select className="input" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>

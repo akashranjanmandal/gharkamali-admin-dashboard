@@ -423,7 +423,7 @@ export default function GardenerPolicyPage() {
                                 <button
                                   key={d}
                                   className={`btn btn-sm ${sel ? 'btn-primary' : 'btn-ghost'}`}
-                                  style={{ padding: '2px 8px', fontSize: '0.7rem', textTransform: 'uppercase' }}
+                                  style={{ padding: '2px 8px', fontSize: '0.7rem' }}
                                   onClick={() => {
                                     const cur = Array.isArray(r.available_days) ? r.available_days : [];
                                     setRow(g.id, 'available_days', sel ? cur.filter((x: string) => x !== d) : [...cur, d]);
@@ -466,7 +466,7 @@ export default function GardenerPolicyPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 500 }}>
             <div className="modal-header">
               <h3>Cannot activate {gate.gardener?.name} yet</h3>
-              <button className="modal-close" onClick={() => setGate(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setGate(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.84rem', marginBottom: 10 }}>The onboarding checklist is incomplete:</p>
@@ -498,7 +498,7 @@ export default function GardenerPolicyPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
             <div className="modal-header">
               <h3>Registration fee — {feeModal.name}</h3>
-              <button className="modal-close" onClick={() => setFeeModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setFeeModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-row">

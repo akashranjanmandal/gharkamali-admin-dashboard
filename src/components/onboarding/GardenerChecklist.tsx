@@ -122,14 +122,14 @@ export default function GardenerChecklist({ gardenerId }: { gardenerId: number }
         </div>
       }>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12, fontSize: '0.84rem' }}>
-          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>STATUS</div><Badge s={c.engagement_status} label={c.engagement_status || 'Legacy (none)'} /></div>
-          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>MODEL</div>{titleCase(c.engagement_model?.toLowerCase()) || '—'}</div>
-          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>T&C</div>{c.tnc_current ? <span className="badge badge-green">Current ({c.tnc_version_required})</span> : <span className="badge badge-orange">Needs {c.tnc_version_required}</span>}</div>
-          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>T&C GRACE UNTIL</div>{dt(c.tnc_grace_until)}</div>
-          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>JOB OFFERS</div>{c.dispatch_eligible ? <span className="badge badge-green">Eligible</span> : <span className="badge badge-gray">Not eligible</span>}</div>
-          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>ACTIVATED</div>{dtT(c.activated_at)}</div>
-          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>UPI</div>{c.upi_id || '—'}</div>
-          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>LANGUAGE</div>{c.preferred_language || '—'}</div>
+          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>STATUS</div><Badge s={c.engagement_status} label={c.engagement_status || 'Legacy (none)'} /></div>
+          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>MODEL</div>{titleCase(c.engagement_model?.toLowerCase()) || '—'}</div>
+          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>T&C</div>{c.tnc_current ? <span className="badge badge-green">Current ({c.tnc_version_required})</span> : <span className="badge badge-orange">Needs {c.tnc_version_required}</span>}</div>
+          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>T&C GRACE UNTIL</div>{dt(c.tnc_grace_until)}</div>
+          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>JOB OFFERS</div>{c.dispatch_eligible ? <span className="badge badge-green">Eligible</span> : <span className="badge badge-gray">Not eligible</span>}</div>
+          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>ACTIVATED</div>{dtT(c.activated_at)}</div>
+          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>UPI</div>{c.upi_id || '—'}</div>
+          <div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>LANGUAGE</div>{c.preferred_language || '—'}</div>
         </div>
         {openExit && (
           <p style={{ fontSize: '0.8rem', marginTop: 10, color: '#b45309' }}>

@@ -96,7 +96,7 @@ export default function AccountPage() {
                 <li>Open your authenticator app and choose <em>Add account → Enter a setup key</em>.</li>
                 <li>Account name: GharKaMali Admin. Key (time-based):</li>
               </ol>
-              <div style={{ fontFamily: 'monospace', fontSize: '1rem', fontWeight: 700, letterSpacing: 2, background: 'var(--bg)', padding: '10px 12px', borderRadius: 10, wordBreak: 'break-all', marginBottom: 6 }}>
+              <div style={{ fontFamily: 'monospace', fontSize: '1rem', fontWeight: 600, letterSpacing: 2, background: 'var(--bg)', padding: '10px 12px', borderRadius: 10, wordBreak: 'break-all', marginBottom: 6 }}>
                 {enroll.secret.replace(/(.{4})/g, '$1 ').trim()}
               </div>
               <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>

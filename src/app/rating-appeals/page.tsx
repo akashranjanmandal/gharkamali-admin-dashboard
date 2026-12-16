@@ -167,7 +167,7 @@ export default function RatingAppealsPage() {
     </button>
   );
 
-  const sectionTitle = (s: string) => <h4 style={{ fontSize: '0.8rem', marginBottom: 8, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{s}</h4>;
+  const sectionTitle = (s: string) => <h4 style={{ fontSize: '0.8rem', marginBottom: 8, color: 'var(--text-muted)' }}>{s}</h4>;
   const kv = (k: string, v: React.ReactNode) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: '0.82rem', padding: '3px 0' }}>
       <span style={{ color: 'var(--text-muted)' }}>{k}</span><span style={{ fontWeight: 600, textAlign: 'right' }}>{v}</span>
@@ -314,9 +314,9 @@ export default function RatingAppealsPage() {
                         <div style={{ fontWeight: 600 }}>{w.gardener?.name || `Gardener #${w.gardener_id}`}</div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{w.gardener?.phone}</div>
                       </td>
-                      <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{w.period}</td>
+                      <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{w.period}</td>
                       <td>
-                        <span style={{ fontWeight: 700 }}>{avg(w.rating_avg)}</span>
+                        <span style={{ fontWeight: 600 }}>{avg(w.rating_avg)}</span>
                         <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginLeft: 4 }}>({w.rating_count ?? 0} ratings)</span>
                       </td>
                       <td><span className={`badge ${band.cls}`}>{band.label}</span></td>
@@ -348,7 +348,7 @@ export default function RatingAppealsPage() {
                 )}
                 {detail?.overdue && <span className="badge badge-red" style={{ marginLeft: 6, verticalAlign: 'middle' }}>Overdue</span>}
               </h3>
-              <button className="modal-close" onClick={closeAppeal}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={closeAppeal}>✕</button>
             </div>
             <div className="modal-body">
               {!detail ? (
@@ -379,7 +379,7 @@ export default function RatingAppealsPage() {
                         <div className="card" style={{ padding: '12px 14px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
                             <span style={{ fontSize: '1.25rem', color: '#d4a017', letterSpacing: 2 }} title={`${ratingOf(detail) ?? '?'} of 5`}>{stars(ratingOf(detail))}</span>
-                            <span style={{ fontWeight: 700 }}>{ratingOf(detail) ?? '?'}/5</span>
+                            <span style={{ fontWeight: 600 }}>{ratingOf(detail) ?? '?'}/5</span>
                             {detail.booking?.rating_excluded && <span className="badge badge-forest">Excluded from average</span>}
                           </div>
                           {detail.booking ? (
@@ -502,7 +502,7 @@ export default function RatingAppealsPage() {
                             return (
                               <div key={w.id ?? i} style={{ fontSize: '0.78rem', borderLeft: `3px solid ${w.band === 'low' ? '#dc2626' : '#d4a017'}`, paddingLeft: 8 }} title={w.message || ''}>
                                 <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                                  <span style={{ fontFamily: 'monospace', fontWeight: 700 }}>{w.period}</span>
+                                  <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{w.period}</span>
                                   <span className={`badge ${band.cls}`}>{band.label}</span>
                                   {active && <span className="badge badge-outline">Active</span>}
                                 </div>

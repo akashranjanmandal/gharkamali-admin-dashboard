@@ -67,7 +67,7 @@ export default function ContactsPage() {
                 rows.length===0?<tr><td colSpan={5} style={{textAlign:'center',color:'var(--text-muted)',padding:'32px'}}>No messages yet</td></tr>:
                 rows.map((c:any)=>(
                   <tr key={c.id}>
-                    <td><div style={{fontWeight:700,fontSize:'0.875rem'}}>{c.name}</div></td>
+                    <td><div style={{fontWeight: 600,fontSize:'0.875rem'}}>{c.name}</div></td>
                     <td>{c.phone}</td>
                     <td>{c.email||'—'}</td>
                     <td style={{maxWidth:300,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{c.message}</td>

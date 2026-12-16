@@ -175,7 +175,7 @@ function LeadsTab() {
                         </>
                       ) : <span style={{ color: 'var(--text-faint)' }}>—</span>}
                     </td>
-                    <td>{r.booking ? <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--forest)', fontSize: '0.8rem' }}>{r.booking.booking_number}</span> : '—'}</td>
+                    <td>{r.booking ? <span style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--forest)', fontSize: '0.8rem' }}>{r.booking.booking_number}</span> : '—'}</td>
                     <td style={{ maxWidth: 240, whiteSpace: 'normal', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{r.note || '—'}</td>
                     <td style={{ whiteSpace: 'nowrap', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{fmtDate(r.created_at)}</td>
                     <td><span className={`badge ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{r.status}</span></td>
@@ -296,7 +296,7 @@ function EscalationsTab() {
                       <div style={{ fontWeight: 600 }}>{r.gardener?.name || '—'}</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{r.gardener?.phone}</div>
                     </td>
-                    <td>{r.booking ? <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--forest)', fontSize: '0.8rem' }}>{r.booking.booking_number}</span> : '—'}</td>
+                    <td>{r.booking ? <span style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--forest)', fontSize: '0.8rem' }}>{r.booking.booking_number}</span> : '—'}</td>
                     <td style={{ maxWidth: 240, whiteSpace: 'normal', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{r.note || '—'}</td>
                     <td>
                       {r.photo_url ? (
@@ -409,7 +409,7 @@ function AttendanceTab() {
                     </td>
                     <td>{r.checkin_at ? <span style={{ fontWeight: 600, color: 'var(--forest)' }}>{fmtTime(r.checkin_at)}</span> : <span className="badge badge-red">Absent</span>}</td>
                     <td>{r.checkout_at ? fmtTime(r.checkout_at) : (r.checkin_at ? <span style={{ color: 'var(--text-faint)' }}>On duty</span> : '—')}</td>
-                    <td style={{ fontWeight: 700 }}>{r.hours != null ? `${Number(r.hours).toFixed(1)} h` : '—'}</td>
+                    <td style={{ fontWeight: 600 }}>{r.hours != null ? `${Number(r.hours).toFixed(1)} h` : '—'}</td>
                     <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{r.checkin_distance != null ? `${Math.round(Number(r.checkin_distance))} m` : '—'}</td>
                   </tr>
                 ))}
@@ -599,7 +599,7 @@ function ChecklistCard({ template, onSaved }: { template: ChecklistTemplate; onS
   return (
     <div className="card" style={{ padding: 20, flex: 1, minWidth: 320 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)' }}>
+        <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text)' }}>
           {SERVICE_LABELS[template.service_type] || humanize(template.service_type)} Visit Checklist
         </h3>
         <span className="badge badge-outline">{items.length} item{items.length === 1 ? '' : 's'}</span>

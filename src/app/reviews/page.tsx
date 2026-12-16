@@ -144,9 +144,9 @@ export default function ReviewsPage() {
               style={{ paddingLeft: 38, minWidth: 160 }}
             >
               <option value="">All Statuses</option>
-              <option value="pending">🟡 Pending</option>
-              <option value="approved">🟢 Approved</option>
-              <option value="rejected">🔴 Rejected</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
             </select>
           </div>
           <ExportButton filename="Reviews" fetchAll={fetchAllReviews} mapRow={mapExportRow} module="marketing" />
@@ -180,7 +180,7 @@ export default function ReviewsPage() {
                 rows.map((r: Review) => (
                   <tr key={r.id}>
                     <td>
-                      <div style={{ fontWeight: 700 }}>{r.customer?.name || 'Guest User'}</div>
+                      <div style={{ fontWeight: 600 }}>{r.customer?.name || 'Guest User'}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
                         <IconCalendar size={12} />
                         {new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}

@@ -137,7 +137,7 @@ export default function RenewalsPage() {
       {coverAlerts.length > 0 && (
         <div className="card" style={{ padding: '14px 18px', marginBottom: 16, borderLeft: '4px solid #dc2626', background: 'rgba(220,38,38,0.05)', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 260 }}>
-            <div style={{ fontWeight: 800, color: '#7f1d1d' }}>
+            <div style={{ fontWeight: 600, color: '#7f1d1d' }}>
               {coverAlerts.length} renewal{coverAlerts.length === 1 ? '' : 's'} with visits kept but no gardener capacity
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
@@ -193,25 +193,25 @@ export default function RenewalsPage() {
                       <div style={{ fontWeight: 600 }}>{r.customer?.name || `Customer #${r.customer_id ?? '—'}`}</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{r.customer?.phone}</div>
                     </td>
-                    <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>#{r.subscription_id}</td>
+                    <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>#{r.subscription_id}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       {fmtD(r.period_start)} – {fmtDY(r.period_end)}
                       {flag && (
                         <div style={{ marginTop: 4 }}>
                           <span className="badge badge-red" title={`No gardener capacity on ${gaps.join(', ')}`}>
-                            ⚠ Needs cover: {gaps.map(fmtD).join(', ')}
+                            Needs cover: {gaps.map(fmtD).join(', ')}
                           </span>
                         </div>
                       )}
                     </td>
-                    <td style={{ fontWeight: 700 }}>{inr(r.amount)}</td>
+                    <td style={{ fontWeight: 600 }}>{inr(r.amount)}</td>
                     <td>
                       <span className={`badge ${badge.cls}`}>{badge.label}</span>
                       {r.status === 'paid' && r.paid_at && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 4 }}>{fmtDT(r.paid_at)}</div>}
                     </td>
                     <td style={{ textTransform: 'capitalize' }}>{r.method || '—'}</td>
                     <td>
-                      <div style={{ fontWeight: 700 }}>{r.attempts ?? 0}</div>
+                      <div style={{ fontWeight: 600 }}>{r.attempts ?? 0}</div>
                       {r.last_attempt_at && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{fmtDT(r.last_attempt_at)}</div>}
                     </td>
                     <td style={{ maxWidth: 260, fontSize: '0.78rem', color: r.last_error ? '#7f1d1d' : 'var(--text-muted)' }} title={r.last_error || ''}>
@@ -220,7 +220,7 @@ export default function RenewalsPage() {
                     <td style={{ whiteSpace: 'nowrap' }}>
                       {r.status === 'paid' && r.invoice_path ? (
                         <>
-                          {r.invoice_number && <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.78rem', marginBottom: 4 }}>{r.invoice_number}</div>}
+                          {r.invoice_number && <div style={{ fontFamily: 'monospace', fontWeight: 600, fontSize: '0.78rem', marginBottom: 4 }}>{r.invoice_number}</div>}
                           <button
                             className="btn btn-xs btn-outline"
                             disabled={downloading === r.id}
@@ -236,7 +236,7 @@ export default function RenewalsPage() {
                   {isOpen && (
                     <tr>
                       <td colSpan={9} style={{ background: 'var(--bg)', padding: '12px 24px', fontSize: '0.8rem' }}>
-                        <div style={{ fontWeight: 700, marginBottom: 8 }}>Visit dates ({dates.length})</div>
+                        <div style={{ fontWeight: 600, marginBottom: 8 }}>Visit dates ({dates.length})</div>
                         {dates.length === 0 ? (
                           <div style={{ color: 'var(--text-muted)' }}>No dates on this renewal.</div>
                         ) : (

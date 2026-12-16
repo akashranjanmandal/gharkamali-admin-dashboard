@@ -126,7 +126,7 @@ export default function OpsTasksPage() {
       {createOpen && pp.create && (
         <div className="modal-overlay" onClick={() => setCreateOpen(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 500 }}>
-            <div className="modal-header"><h3>New ops task</h3><button className="modal-close" onClick={() => setCreateOpen(false)}>✕</button></div>
+            <div className="modal-header"><h3>New ops task</h3><button className="modal-close" aria-label="Close" onClick={() => setCreateOpen(false)}>✕</button></div>
             <div className="modal-body">
               <div className="form-row">
                 <div className="form-group">
@@ -149,7 +149,7 @@ export default function OpsTasksPage() {
       {edit && pp.edit && (
         <div className="modal-overlay" onClick={() => setEdit(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
-            <div className="modal-header"><h3>Update task #{edit.id}</h3><button className="modal-close" onClick={() => setEdit(null)}>✕</button></div>
+            <div className="modal-header"><h3>Update task #{edit.id}</h3><button className="modal-close" aria-label="Close" onClick={() => setEdit(null)}>✕</button></div>
             <div className="modal-body">
               <p style={{ fontSize: '0.84rem', marginBottom: 12, fontWeight: 600 }}>{edit.title}</p>
               <div className="form-row">

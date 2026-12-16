@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
 import { useParams, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -89,13 +90,13 @@ export default function GardenerDetailPage() {
     } catch { toast.error('Failed to update bank details'); }
   };
 
-  if (loading) return <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>Loading gardener...</div>;
-  if (!gardener) return <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>Gardener not found</div>;
+  if (loading) return <AdminLayout><div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>Loading gardener...</div></AdminLayout>;
+  if (!gardener) return <AdminLayout><div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>Gardener not found</div></AdminLayout>;
 
   const profile = gardener.gardenerProfile || {};
 
   return (
-    <div>
+    <AdminLayout>
       <button onClick={() => router.back()} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.85rem', marginBottom: '1rem', padding: 0 }}>
         ← Back to Gardeners
       </button>
@@ -104,20 +105,20 @@ export default function GardenerDetailPage() {
       <div style={{ background: 'var(--card-bg)', borderRadius: '0.75rem', border: '1px solid var(--border)', padding: '1.5rem', marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'linear-gradient(135deg, #22c55e, #059669)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', color: '#fff', fontWeight: 700 }}>
+            <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'var(--forest)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', color: '#fff', fontWeight: 600 }}>
               {gardener.name?.[0]?.toUpperCase() || 'G'}
             </div>
             <div>
-              <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text)' }}>{gardener.name}</h1>
+              <h1 style={{ fontSize: '1.3rem', fontWeight: 600, color: 'var(--text)' }}>{gardener.name}</h1>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{gardener.phone} • {gardener.city || 'No city'}</p>
             </div>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
             <span style={{ padding: '4px 12px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 600, background: profile.is_available ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', color: profile.is_available ? '#22c55e' : '#ef4444' }}>
-              {profile.is_available ? '🟢 Available' : '🔴 Unavailable'}
+              {profile.is_available ? 'Available' : 'Unavailable'}
             </span>
             <span style={{ padding: '4px 12px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 600, background: gardener.is_approved ? 'rgba(34,197,94,0.15)' : 'rgba(234,179,8,0.15)', color: gardener.is_approved ? '#22c55e' : '#eab308' }}>
-              {gardener.is_approved ? '✓ Approved' : '⏳ Pending'}
+              {gardener.is_approved ? '✓ Approved' : 'Pending'}
             </span>
           </div>
         </div>
@@ -125,15 +126,15 @@ export default function GardenerDetailPage() {
         {/* KPIs */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '1rem', marginTop: '1.25rem' }}>
           {[
-            { label: 'Rating', value: profile.rating ? `${Number(profile.rating).toFixed(1)} ★` : 'N/A', color: '#f59e0b' },
-            { label: 'Total Jobs', value: profile.total_jobs || 0, color: '#3b82f6' },
-            { label: 'Completed', value: profile.completed_jobs || 0, color: '#22c55e' },
-            { label: 'Cancelled', value: profile.cancelled_jobs || 0, color: '#ef4444' },
-            { label: 'Earnings', value: `₹${Number(profile.total_earnings || 0).toLocaleString()}`, color: '#22c55e' },
-            { label: 'Experience', value: profile.experience_years ? `${profile.experience_years} yrs` : 'N/A', color: '#8b5cf6' },
-          ].map(({ label, value, color }) => (
+            { label: 'Rating', value: profile.rating ? `${Number(profile.rating).toFixed(1)} ★` : 'N/A' },
+            { label: 'Total Jobs', value: profile.total_jobs || 0 },
+            { label: 'Completed', value: profile.completed_jobs || 0 },
+            { label: 'Cancelled', value: profile.cancelled_jobs || 0 },
+            { label: 'Earnings', value: `₹${Number(profile.total_earnings || 0).toLocaleString()}` },
+            { label: 'Experience', value: profile.experience_years ? `${profile.experience_years} yrs` : 'N/A' },
+          ].map(({ label, value }) => (
             <div key={label} style={{ textAlign: 'center', padding: '0.75rem', borderRadius: '0.5rem', background: 'var(--bg)' }}>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, color }}>{value}</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 600 }}>{value}</div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>{label}</div>
             </div>
           ))}
@@ -143,8 +144,8 @@ export default function GardenerDetailPage() {
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
         {(['overview', 'zones', 'bank', 'documents'] as const).map(t => (
-          <button key={t} onClick={() => setTab(t)} style={{ padding: '0.5rem 1rem', borderRadius: '0.5rem', border: tab === t ? 'none' : '1px solid var(--border)', background: tab === t ? '#3b82f6' : 'var(--card-bg)', color: tab === t ? '#fff' : 'var(--text)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, textTransform: 'capitalize' }}>
-            {t === 'bank' ? 'Bank Details' : t === 'documents' ? '📄 KYC Documents' : t}
+          <button key={t} onClick={() => setTab(t)} style={{ padding: '0.5rem 1rem', borderRadius: '0.5rem', border: tab === t ? 'none' : '1px solid var(--border)', background: tab === t ? 'var(--forest)' : 'var(--card-bg)', color: tab === t ? '#fff' : 'var(--text)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, textTransform: 'capitalize' }}>
+            {t === 'bank' ? 'Bank Details' : t === 'documents' ? 'KYC Documents' : t}
           </button>
         ))}
       </div>
@@ -157,7 +158,7 @@ export default function GardenerDetailPage() {
             <div><span style={{ color: 'var(--text-secondary)' }}>Specialization:</span> <span style={{ color: 'var(--text)', fontWeight: 500 }}>{profile.specialization || 'General'}</span></div>
             <div><span style={{ color: 'var(--text-secondary)' }}>Aadhar:</span> <span style={{ color: 'var(--text)', fontWeight: 500 }}>{profile.aadhar_number || '—'}</span></div>
             <div><span style={{ color: 'var(--text-secondary)' }}>Address:</span> <span style={{ color: 'var(--text)', fontWeight: 500 }}>{profile.address || gardener.address || '—'}</span></div>
-            <div><span style={{ color: 'var(--text-secondary)' }}>Joined:</span> <span style={{ color: 'var(--text)', fontWeight: 500 }}>{new Date(gardener.created_at).toLocaleDateString()}</span></div>
+            <div><span style={{ color: 'var(--text-secondary)' }}>Joined:</span> <span style={{ color: 'var(--text)', fontWeight: 500 }}>{new Date(gardener.created_at ?? gardener.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span></div>
             <div><span style={{ color: 'var(--text-secondary)' }}>Supervisor:</span> <span style={{ color: 'var(--text)', fontWeight: 500 }}>{profile.supervisor?.name || 'Unassigned'}</span></div>
             <div><span style={{ color: 'var(--text-secondary)' }}>Bio:</span> <span style={{ color: 'var(--text)', fontWeight: 500 }}>{profile.bio || '—'}</span></div>
           </div>
@@ -278,7 +279,7 @@ export default function GardenerDetailPage() {
                           style={{ width: '90px', height: '70px', objectFit: 'cover', borderRadius: '0.4rem', border: '1px solid var(--border)', cursor: 'zoom-in' }}
                         />
                       ) : (
-                        <div style={{ width: '90px', height: '70px', borderRadius: '0.4rem', border: '2px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)', fontSize: '1.5rem' }}>📄</div>
+                        <div style={{ width: '90px', height: '70px', borderRadius: '0.4rem', border: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '0.75rem' }}>No file</div>
                       )}
                     </div>
 
@@ -287,7 +288,7 @@ export default function GardenerDetailPage() {
                       <div style={{ fontWeight: 600, color: 'var(--text)', fontSize: '0.9rem', marginBottom: '0.25rem' }}>{docLabels[type]}</div>
                       {doc ? (
                         <>
-                          <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 700, background: sc.bg, color: sc.text, marginBottom: '0.5rem', textTransform: 'capitalize' }}>
+                          <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 600, background: sc.bg, color: sc.text, marginBottom: '0.5rem', textTransform: 'capitalize' }}>
                             {doc.status || 'pending'}
                           </span>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
@@ -358,6 +359,6 @@ export default function GardenerDetailPage() {
           <img src={previewUrl} alt="Document preview" style={{ maxWidth: '90vw', maxHeight: '90vh', borderRadius: '0.5rem', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }} />
         </div>
       )}
-    </div>
+    </AdminLayout>
   );
 }

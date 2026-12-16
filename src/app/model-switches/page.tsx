@@ -210,7 +210,7 @@ export default function ModelSwitchesPage() {
     ? <span className={`badge ${MODEL_CLS[m] || 'badge-gray'}`}>{modelLabel(m)}</span>
     : <span style={{ color: 'var(--text-faint)' }}>—</span>);
 
-  const sectionTitle = (s: string) => <h4 style={{ fontSize: '0.8rem', marginBottom: 8, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{s}</h4>;
+  const sectionTitle = (s: string) => <h4 style={{ fontSize: '0.8rem', marginBottom: 8, color: 'var(--text-muted)' }}>{s}</h4>;
   const kv = (k: string, v: React.ReactNode) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: '0.82rem', padding: '3px 0' }}>
       <span style={{ color: 'var(--text-muted)' }}>{k}</span><span style={{ fontWeight: 600, textAlign: 'right' }}>{v}</span>
@@ -348,7 +348,7 @@ export default function ModelSwitchesPage() {
                   <span className={`badge ${badgeOf(detail).cls}`} style={{ marginLeft: 10, verticalAlign: 'middle' }}>{badgeOf(detail).label}</span>
                 )}
               </h3>
-              <button className="modal-close" onClick={closeRow}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={closeRow}>✕</button>
             </div>
             <div className="modal-body">
               {!detail ? (

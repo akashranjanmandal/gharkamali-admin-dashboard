@@ -92,7 +92,7 @@ export default function ZonePincodesPage() {
                 !shown.length ? <tr><td colSpan={5} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 40 }}>No pincodes mapped</td></tr> :
                 shown.map((r: any) => (
                   <tr key={r.id}>
-                    <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{r.pincode}</td>
+                    <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{r.pincode}</td>
                     <td>{r.locality || <span style={{ color: 'var(--text-muted)' }}>whole pincode</span>}</td>
                     <td>{r.zone?.name || `#${r.geofence_id}`}{r.zone?.city ? <span style={{ color: 'var(--text-muted)' }}> · {r.zone.city}</span> : null}</td>
                     <td>
@@ -116,7 +116,7 @@ export default function ZonePincodesPage() {
       {mode && (
         <div className="modal-overlay" onClick={() => setMode(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
-            <div className="modal-header"><h3>{mode === 'bulk' ? 'Bulk add pincodes' : 'Add a pincode'}</h3><button className="modal-close" onClick={() => setMode(null)}>✕</button></div>
+            <div className="modal-header"><h3>{mode === 'bulk' ? 'Bulk add pincodes' : 'Add a pincode'}</h3><button className="modal-close" aria-label="Close" onClick={() => setMode(null)}>✕</button></div>
             <div className="modal-body">
               <div className="form-group">
                 <label>Zone *</label>
@@ -152,7 +152,7 @@ export default function ZonePincodesPage() {
       {editRow && (
         <div className="modal-overlay" onClick={() => setEditRow(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
-            <div className="modal-header"><h3>Edit {editRow.pincode}</h3><button className="modal-close" onClick={() => setEditRow(null)}>✕</button></div>
+            <div className="modal-header"><h3>Edit {editRow.pincode}</h3><button className="modal-close" aria-label="Close" onClick={() => setEditRow(null)}>✕</button></div>
             <div className="modal-body">
               <div className="form-group">
                 <label>Zone</label>

@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import AdminLayout from '@/components/AdminLayout';
+import { useUrlSearch } from '@/lib/useUrlSearch';
 import { AdminAPI } from '@/lib/api';
 import { fetchAllPages } from '@/lib/utils';
 import ExportButton from '@/components/ExportButton';
@@ -57,6 +58,7 @@ export default function AdminComplaintsPage() {
   const [deptFilter, setDeptFilter] = useState('');
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
+  useUrlSearch(q => { setSearch(q); setSearchInput(q); });
   const [period, setPeriod] = useState<Period>(null);
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -161,7 +163,7 @@ export default function AdminComplaintsPage() {
           {[{ v: '', l: 'All Priority' }, { v: 'high', l: 'high' }, { v: 'medium', l: 'medium' }, { v: 'low', l: 'low' }].map(p => (
             <button key={p.v} onClick={() => { setPriority(p.v); setPage(1); }}
               style={{ padding: '6px 12px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600,
-                background: priority === p.v ? '#6366f1' : 'var(--bg)', color: priority === p.v ? '#fff' : 'var(--text-muted)' }}>
+                background: priority === p.v ? 'var(--forest)' : 'var(--bg)', color: priority === p.v ? '#fff' : 'var(--text-muted)' }}>
               {p.l}
             </button>
           ))}
@@ -187,9 +189,9 @@ export default function AdminComplaintsPage() {
                 <tr><td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '40px 20px' }}>No tickets found</td></tr>
               ) : rows.map((c: any) => (
                 <tr key={c.id} onClick={() => setSelectedId(c.id)} style={{ cursor: 'pointer' }}>
-                  <td style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: 'var(--forest)', fontWeight: 700 }}>{c.ticket_number || `#${c.id}`}</td>
+                  <td style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: 'var(--forest)', fontWeight: 600 }}>{c.ticket_number || `#${c.id}`}</td>
                   <td>
-                    <div style={{ fontWeight: 700, color: 'var(--text)', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontWeight: 600, color: 'var(--text)', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {c.subject || TYPE_LABELS[c.type] || c.type}
                     </div>
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{TYPE_LABELS[c.type] || c.type}</div>
@@ -329,11 +331,11 @@ function TicketDrawer({ id, onClose, onChanged, departments, assignees }: any) {
             <div style={{ padding: 20, borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
-                  <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: 'var(--forest)', fontWeight: 700 }}>{t.ticket_number}</span>
+                  <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: 'var(--forest)', fontWeight: 600 }}>{t.ticket_number}</span>
                   <span className={`badge ${STATUS_COLOR[t.status] || 'badge-gray'}`}>{(t.status || '').replace(/_/g, ' ')}</span>
                   <span className={`badge ${PRIORITY_COLOR[t.priority] || 'badge-gray'}`}>{t.priority}</span>
                 </div>
-                <h2 style={{ fontSize: '1.3rem', fontWeight: 800, margin: 0, color: 'var(--text)' }}>
+                <h2 style={{ fontSize: '1.3rem', fontWeight: 600, margin: 0, color: 'var(--text)' }}>
                   {t.subject || TYPE_LABELS[t.type] || t.type}
                 </h2>
                 <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 4 }}>
@@ -348,7 +350,7 @@ function TicketDrawer({ id, onClose, onChanged, departments, assignees }: any) {
 
             {/* Original */}
             <div style={{ padding: 20, borderBottom: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>
                 Original Issue · {TYPE_LABELS[t.type] || t.type}
               </div>
               <div style={{ fontSize: '0.9rem', color: 'var(--text-2)', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{t.description}</div>
@@ -361,7 +363,7 @@ function TicketDrawer({ id, onClose, onChanged, departments, assignees }: any) {
 
             {/* Timeline */}
             <div style={{ flex: 1, padding: 20, background: 'var(--bg)' }}>
-              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Activity</div>
+              <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Activity</div>
               {events.length === 0 && <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>No replies yet</p>}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {events.map((ev: any, i: number) => ev.kind === 'comment'
@@ -464,7 +466,7 @@ function MetaEditor({ t, departments, assignees, onSave, saving, canEdit }: any)
 function Field({ label, children }: any) {
   return (
     <div>
-      <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>{label}</label>
+      <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{label}</label>
       {children}
     </div>
   );
@@ -478,7 +480,7 @@ function CommentBubble({ c }: any) {
         width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
         background: isStaff ? 'rgba(3,65,26,0.10)' : 'rgba(37,99,235,0.10)',
         color: isStaff ? 'var(--forest)' : '#2563eb',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.8rem',
       }}>{(c.user?.name || '?').charAt(0).toUpperCase()}</div>
       <div style={{
         flex: 1, maxWidth: '78%',
@@ -489,7 +491,7 @@ function CommentBubble({ c }: any) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, fontSize: '0.72rem' }}>
           <strong style={{ color: 'var(--text)' }}>{c.user?.name || 'Unknown'}</strong>
           <span style={{ color: 'var(--text-muted)' }}>· {c.user_role}</span>
-          {c.is_internal && <span style={{ background: 'rgba(234,179,8,0.25)', color: '#854d0e', padding: '1px 6px', borderRadius: 4, fontWeight: 700, fontSize: '0.65rem' }}>INTERNAL</span>}
+          {c.is_internal && <span style={{ background: 'rgba(234,179,8,0.25)', color: '#854d0e', padding: '1px 6px', borderRadius: 4, fontWeight: 600, fontSize: '0.65rem' }}>INTERNAL</span>}
           <span style={{ marginLeft: 'auto', color: 'var(--text-muted)' }}>{fmt(c.created_at)}</span>
         </div>
         <p style={{ fontSize: '0.85rem', color: 'var(--text-2)', whiteSpace: 'pre-wrap', margin: 0, lineHeight: 1.5 }}>{c.comment}</p>
@@ -560,7 +562,7 @@ function DepartmentsModal({ departments, onClose, onChanged }: any) {
       <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
         <div className="modal-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}><IconBuilding size={18} /> Departments</h3>
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <button className="modal-close" aria-label="Close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
@@ -568,7 +570,7 @@ function DepartmentsModal({ departments, onClose, onChanged }: any) {
             {departments.map((d: any) => (
               <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 10, border: '1px solid var(--border)', borderRadius: 8 }}>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, color: 'var(--text)' }}>{d.name}</div>
+                  <div style={{ fontWeight: 600, color: 'var(--text)' }}>{d.name}</div>
                   {d.description && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{d.description}</div>}
                 </div>
                 {!d.is_active && <span className="badge badge-gray">Inactive</span>}
@@ -578,7 +580,7 @@ function DepartmentsModal({ departments, onClose, onChanged }: any) {
             ))}
           </div>
           {(editing ? pp.edit : pp.create) && <div style={{ borderTop: '1px solid var(--border)', paddingTop: 16 }}>
-            <div style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: 8 }}>{editing ? 'Edit Department' : 'Add Department'}</div>
+            <div style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 8 }}>{editing ? 'Edit Department' : 'Add Department'}</div>
             <div className="form-group"><input className="input" placeholder="Name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
             <div className="form-group"><input className="input" placeholder="Description (optional)" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></div>
             <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

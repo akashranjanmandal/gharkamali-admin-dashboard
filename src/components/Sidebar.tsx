@@ -1,11 +1,10 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { useAdmin } from '@/store/admin';
 import { usePerms, moduleForPath, SUPER_ADMIN_PAGES, SELF_PAGES } from '@/lib/perms';
 
-// Premium SVG Icons - no emojis
 const icons: Record<string, JSX.Element> = {
   dashboard: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
   analytics: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
@@ -36,91 +35,132 @@ const icons: Record<string, JSX.Element> = {
   tools: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>,
 };
 
-const NAV = [
+export const NAV = [
   { section: 'Overview', items: [
     { href: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
     { href: '/analytics', icon: 'analytics', label: 'Analytics' },
+    { href: '/approvals', icon: 'fieldops', label: 'Approvals' },
+  ]},
+  { section: 'Sales', items: [
     { href: '/leads', icon: 'customers', label: 'Leads' },
     { href: '/sales-performance', icon: 'analytics', label: 'Sales Performance' },
+    { href: '/customers', icon: 'customers', label: 'Customers' },
+    { href: '/coupons', icon: 'coupon', label: 'Coupons' },
   ]},
-  { section: 'Operations', items: [
+  { section: 'Bookings & Visits', items: [
     { href: '/bookings', icon: 'bookings', label: 'Bookings' },
     { href: '/dispatch', icon: 'sla', label: 'Dispatch' },
     { href: '/visits', icon: 'camera', label: 'Visit Monitor' },
     { href: '/customer-requests', icon: 'shop', label: 'Customer Requests' },
     { href: '/blocked-dates', icon: 'bookings', label: 'Blocked Dates' },
-    { href: '/field-ops', icon: 'fieldops', label: 'Field Ops' },
-    { href: '/assets', icon: 'tools', label: 'Tools & Assets' },
     { href: '/ops-tasks', icon: 'fieldops', label: 'Ops Tasks' },
-    { href: '/gardener-safety', icon: 'supervisors', label: 'Gardener SOS & Grievances' },
-    { href: '/create-invoice', icon: 'payments', label: 'Create Invoice' },
-    { href: '/manual-invoices', icon: 'payments', label: 'Invoice History' },
-    { href: '/tips', icon: 'payments', label: 'Tip Management' },
-    { href: '/wallet', icon: 'wallet', label: 'Wallet & Cashback' },
+    { href: '/field-ops', icon: 'fieldops', label: 'Field Ops' },
+    { href: '/plant-history', icon: 'id', label: 'Plant IDs' },
+  ]},
+  { section: 'Subscriptions', items: [
     { href: '/subscriptions', icon: 'subscriptions', label: 'Subscriptions' },
     { href: '/renewals', icon: 'subscriptions', label: 'Plan Renewals' },
     { href: '/monthly-plans', icon: 'subscriptions', label: 'Monthly Plans' },
-    { href: '/reviews', icon: 'star', label: 'Reviews' },
-    { href: '/blogs', icon: 'blogs', label: 'Blogs' },
-    { href: '/city-pages', icon: 'zones', label: 'City SEO' },
-    { href: '/plant-history', icon: 'id', label: 'Plant IDs' },
-    { href: '/payments', icon: 'payments', label: 'Transactions' },
+  ]},
+  { section: 'Support', items: [
     { href: '/complaints', icon: 'id', label: 'Complaints' },
     { href: '/sla', icon: 'sla', label: 'SLA Monitor' },
+    { href: '/reviews', icon: 'star', label: 'Reviews' },
   ]},
-  { section: 'People', items: [
-    { href: '/customers', icon: 'customers', label: 'Customers' },
+  { section: 'Gardeners & Team', items: [
     { href: '/gardeners', icon: 'gardeners', label: 'Gardeners' },
     { href: '/gardener-onboarding', icon: 'id', label: 'Gardener Onboarding' },
-    { href: '/gardener-policy', icon: 'plans', label: 'Gardener Policy' },
-    { href: '/payouts', icon: 'wallet', label: 'Gardener Payouts' },
+    { href: '/gardener-safety', icon: 'supervisors', label: 'Gardener SOS & Grievances' },
     { href: '/rating-appeals', icon: 'star', label: 'Rating Appeals' },
     { href: '/model-switches', icon: 'gardeners', label: 'Model Switches' },
+    { href: '/assets', icon: 'tools', label: 'Tools & Assets' },
     { href: '/supervisors', icon: 'supervisors', label: 'Supervisors' },
     { href: '/staff-attendance', icon: 'sla', label: 'Staff Attendance' },
     { href: '/offer-letters', icon: 'id', label: 'Offer Letters' },
   ]},
-  { section: 'Catalog', items: [
-    { href: '/plans', icon: 'plans', label: 'Plans' },
-    { href: '/monthly-matrix', icon: 'plans', label: 'Monthly Pricing' },
-    { href: '/geofencing', icon: 'geofencing', label: 'Geofencing' },
-    { href: '/surcharges', icon: 'payments', label: 'Surcharges' },
-    { href: '/addons', icon: 'addons', label: 'Add-Ons' },
-    { href: '/zone-pincodes', icon: 'zones', label: 'Zone Pincodes' },
-    { href: '/hsn-master', icon: 'plans', label: 'HSN / SAC Master' },
-    { href: '/blogs', icon: 'blogs', label: 'Blogs' },
-    { href: '/faqs', icon: 'bookings', label: 'FAQs' },
-    { href: '/taglines', icon: 'shop', label: 'Taglines' },
-    { href: '/banners', icon: 'shop', label: 'App Banners' },
-  ]},
-
-  { section: 'Finance', items: [
+  { section: 'Gardener Pay', items: [
+    { href: '/payouts', icon: 'wallet', label: 'Gardener Payouts' },
+    { href: '/gardener-policy', icon: 'plans', label: 'Gardener Policy' },
+    { href: '/tips', icon: 'payments', label: 'Tip Management' },
     { href: '/rewards', icon: 'rewards', label: 'Rewards' },
     { href: '/withdrawals', icon: 'wallet', label: 'Legacy Withdrawals' },
-    { href: '/expenses', icon: 'payments', label: 'Expenses & Bills' },
-    { href: '/approvals', icon: 'fieldops', label: 'Approvals' },
   ]},
-  { section: 'Marketplace', items: [
+  { section: 'Shop', items: [
+    { href: '/shop-orders', icon: 'payments', label: 'Shop Orders' },
     { href: '/shop-products', icon: 'shop', label: 'Products' },
     { href: '/shop-categories', icon: 'zones', label: 'Categories' },
-    { href: '/shop-orders', icon: 'payments', label: 'Shop Orders' },
-    { href: '/coupons', icon: 'coupon', label: 'Coupons' },
+  ]},
+  { section: 'Finance', items: [
+    { href: '/payments', icon: 'payments', label: 'Transactions' },
+    { href: '/create-invoice', icon: 'payments', label: 'Create Invoice' },
+    { href: '/manual-invoices', icon: 'payments', label: 'Invoice History' },
+    { href: '/wallet', icon: 'wallet', label: 'Wallet & Cashback' },
+    { href: '/expenses', icon: 'payments', label: 'Expenses & Bills' },
+  ]},
+  { section: 'Pricing & Zones', items: [
+    { href: '/plans', icon: 'plans', label: 'Plans' },
+    { href: '/monthly-matrix', icon: 'plans', label: 'Monthly Pricing' },
+    { href: '/addons', icon: 'addons', label: 'Add-Ons' },
+    { href: '/surcharges', icon: 'payments', label: 'Surcharges' },
+    { href: '/geofencing', icon: 'geofencing', label: 'Geofencing' },
+    { href: '/zone-pincodes', icon: 'zones', label: 'Zone Pincodes' },
+    { href: '/hsn-master', icon: 'plans', label: 'HSN / SAC Master' },
+  ]},
+  { section: 'Marketing', items: [
+    { href: '/banners', icon: 'shop', label: 'Banners' },
+    { href: '/notifications', icon: 'bell', label: 'Broadcasts' },
+    { href: '/taglines', icon: 'shop', label: 'Taglines' },
+    { href: '/blogs', icon: 'blogs', label: 'Blogs' },
+    { href: '/city-pages', icon: 'zones', label: 'City SEO' },
+    { href: '/faqs', icon: 'bookings', label: 'FAQs' },
   ]},
   { section: 'System', items: [
-    { href: '/notifications', icon: 'bell', label: 'Broadcasts' },
     { href: '/team', icon: 'supervisors', label: 'Team & Roles' },
     { href: '/audit', icon: 'sla', label: 'Audit Logs' },
     { href: '/settings', icon: 'settings', label: 'Settings' },
   ]},
 ];
 
+// The menu as this role sees it. The backend enforces the same map on every
+// API call; this is just UI.
+export function useNav() {
+  const { canView, canExport, role } = usePerms();
+  return NAV.map(group => ({
+    ...group,
+    // Role-gated pages: Team & Roles and the pricing master pages are
+    // Super Admin only (SUPER_ADMIN_PAGES); Approvals is self-service
+    // (it lists what you may decide or raised yourself);
+    // Sales Performance is Super Admin + Business Manager + any role
+    // granted export on leads, e.g. HR (sales people have the leads
+    // module but must not see each other's numbers).
+    items: group.items.filter(item => {
+      if (SUPER_ADMIN_PAGES.includes(item.href)) return role === 'admin';
+      if (SELF_PAGES.includes(item.href)) return true;
+      if (item.href === '/sales-performance') return role === 'admin' || role === 'business' || (role !== 'sales' && canExport('leads'));
+      return canView(moduleForPath(item.href));
+    }),
+  })).filter(group => group.items.length > 0);
+}
+
 const SCROLL_KEY = 'gkm_sidebar_scroll';
+const GROUPS_KEY = 'gkm_sidebar_groups';   // sections the user opened / closed by hand
+
+const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
   const { user, logout } = useAdmin();
-  const { canView, canExport, role } = usePerms();
+  const groups = useNav();
   const navRef = useRef<HTMLElement>(null);
+  // Overview and the section you are in start open; a click on a section header wins.
+  const [toggled, setToggled] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(sessionStorage.getItem(GROUPS_KEY) || '{}'); } catch { return {}; }
+  });
+  const toggle = (section: string, open: boolean) => setToggled(t => {
+    const next = { ...t, [section]: open };
+    sessionStorage.setItem(GROUPS_KEY, JSON.stringify(next));
+    return next;
+  });
 
   // Restore scroll on mount (AdminLayout is per-page so it remounts on nav).
   // Using sessionStorage survives remount; useRef does not.
@@ -129,6 +169,7 @@ export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: (
     if (!nav) return;
     const saved = sessionStorage.getItem(SCROLL_KEY);
     if (saved) nav.scrollTop = parseInt(saved, 10) || 0;
+    nav.querySelector('.sidebar-link.active')?.scrollIntoView({ block: 'nearest' });
     const save = () => sessionStorage.setItem(SCROLL_KEY, String(nav.scrollTop));
     nav.addEventListener('scroll', save, { passive: true });
     return () => nav.removeEventListener('scroll', save);
@@ -146,7 +187,7 @@ export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: (
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="sidebar-logo-text">GKM Admin</div>
-          <div style={{ fontSize: '0.62rem', color: 'var(--text-faint)', fontWeight: 500, letterSpacing: '0.04em' }}>GharKaMali</div>
+          <div style={{ fontSize: '0.62rem', color: 'var(--text-faint)', fontWeight: 500 }}>GharKaMali</div>
         </div>
         {onClose && (
           <button onClick={onClose} className="sidebar-close-btn" aria-label="Close menu" style={{ marginLeft: 'auto' }}>
@@ -157,60 +198,41 @@ export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: (
 
       {/* Nav — only the sections this role's permissions allow (RBAC). The
           backend enforces the same map on every API call; this is just UI. */}
-      <nav ref={navRef} className="sidebar-nav">
-        {NAV.map(group => ({
-          ...group,
-          // Role-gated pages: Team & Roles and the pricing master pages are
-          // Super Admin only (SUPER_ADMIN_PAGES); Approvals is self-service
-          // (it lists what you may decide or raised yourself);
-          // Sales Performance is Super Admin + Business Manager + any role
-          // granted export on leads, e.g. HR (sales people have the leads
-          // module but must not see each other's numbers).
-          items: group.items.filter(item => {
-            if (SUPER_ADMIN_PAGES.includes(item.href)) return role === 'admin';
-            if (SELF_PAGES.includes(item.href)) return true;
-            if (item.href === '/sales-performance') return role === 'admin' || role === 'business' || (role !== 'sales' && canExport('leads'));
-            return canView(moduleForPath(item.href));
-          }),
-        })).filter(group => group.items.length > 0).map(group => (
+      <nav ref={navRef} className="sidebar-nav" aria-label="Main">
+        {groups.map(group => {
+          const open = toggled[group.section] ?? (group.section === 'Overview' || group.items.some(i => isActive(pathname, i.href)));
+          return (
           <div key={group.section}>
-            <div className="sidebar-section">{group.section}</div>
-            {group.items.map(item => {
-              const active = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+            <button type="button" className="sidebar-section" aria-expanded={open} onClick={() => toggle(group.section, !open)}>
+              {group.section}
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            {open && group.items.map(item => {
+              const active = isActive(pathname, item.href);
               return (
-                <Link key={item.href} href={item.href} className={`sidebar-link ${active ? 'active' : ''}`} onClick={onClose}>
+                <Link key={item.href} href={item.href} className={`sidebar-link ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined} onClick={onClose}>
                   <span className="sidebar-icon">{icons[item.icon]}</span>
                   <span>{item.label}</span>
-                  {active && <span style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: 'var(--gold)', flexShrink: 0 }} />}
                 </Link>
               );
             })}
           </div>
-        ))}
+          );
+        })}
       </nav>
 
       {/* User */}
-      <div style={{ padding: '14px 16px', borderTop: '1px solid var(--border)', marginTop: 'auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'linear-gradient(135deg, var(--forest), var(--forest-hover))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: '0.9rem', flexShrink: 0, border: '2px solid var(--border)' }}>{user?.name?.[0]?.toUpperCase() ?? 'A'}</div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.82rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text)' }}>{user?.name ?? 'Admin'}</div>
-            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>{user?.role ?? 'admin'}</div>
-          </div>
-        </div>
-        <Link href="/account" onClick={onClose} className={`sidebar-link ${pathname === '/account' ? 'active' : ''}`} style={{ marginBottom: 8 }}>
-          <span className="sidebar-icon">{icons.settings}</span>
-          <span>My account &amp; security</span>
+      <div className="sidebar-user">
+        <Link href="/account" onClick={onClose} title="My account and security" aria-current={pathname === '/account' ? 'page' : undefined}>
+          <span className="sidebar-avatar">{(user?.name ?? 'A').charAt(0).toUpperCase()}</span>
+          <span style={{ minWidth: 0 }}>
+            <strong>{user?.name ?? 'Admin'}</strong>
+            <small>{user?.role ?? 'admin'}</small>
+          </span>
         </Link>
-        <button onClick={logout}
-          style={{ width: '100%', padding: '8px 12px', borderRadius: 10, background: 'rgba(220,38,38,0.06)', color: 'var(--error)', border: '1px solid rgba(220,38,38,0.12)', fontFamily: 'var(--font)', fontWeight: 600, fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, transition: 'all 0.2s' }}
-          onMouseEnter={e => { (e.currentTarget as any).style.background = 'rgba(220,38,38,0.12)'; }}
-          onMouseLeave={e => { (e.currentTarget as any).style.background = 'rgba(220,38,38,0.06)'; }}>
-          {icons.logout}
-          Sign Out
-        </button>
-        <div style={{ textAlign: 'center', marginTop: 12, fontSize: '0.62rem', color: 'var(--text-faint)' }}>Developed by <strong style={{ color: 'var(--text-muted)' }}>Gobt</strong></div>
+        <button type="button" onClick={logout} aria-label="Sign out" title="Sign out">{icons.logout}</button>
       </div>
+      <div className="sidebar-credit">Developed by Gobt</div>
     </aside>
   );
 }

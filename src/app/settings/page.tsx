@@ -64,7 +64,7 @@ export default function SettingsPage() {
         <div className="card" style={{ padding: '24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--forest)', marginBottom: '4px' }}>
+              <h2 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--forest)', marginBottom: '4px' }}>
                 Social Proof System
               </h2>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
@@ -187,7 +187,7 @@ export default function SettingsPage() {
                     { key: 'social_proof_max_items', label: 'History Items', placeholder: '10' },
                   ].map((field) => (
                     <div className="form-group" key={field.key} style={{ marginBottom: 0 }}>
-                      <label style={{ fontSize: '0.7rem', textTransform: 'uppercase' }}>{field.label}</label>
+                      <label style={{ fontSize: '0.7rem' }}>{field.label}</label>
                       <div style={{ display: 'flex', gap: '6px' }}>
                         <input
                           className="input"
@@ -221,7 +221,7 @@ export default function SettingsPage() {
               gap: '12px',
               alignItems: 'center'
             }}>
-              <div style={{ fontSize: '1.4rem' }}>💡</div>
+              
               <div style={{ fontSize: '0.82rem', color: 'var(--text-2)', lineHeight: 1.5 }}>
                 Notifications will show for <strong>{((parseInt(editValues['social_proof_duration'] || '5000')) / 1000).toFixed(1)}s</strong>, 
                 then wait <strong>{((parseInt(editValues['social_proof_interval'] || '8000')) / 1000).toFixed(1)}s</strong> 
@@ -233,7 +233,7 @@ export default function SettingsPage() {
       </div>
 
       <div style={{ marginTop: '40px', padding: '20px', textAlign: 'center' }}>
-        <p style={{ fontSize: '0.7rem', color: 'var(--text-faint)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+        <p style={{ fontSize: '0.7rem', color: 'var(--text-faint)', fontWeight: 600 }}>
           GKM Admin Dashboard &bull; Settings v2.0
         </p>
       </div>

@@ -43,7 +43,7 @@ export default function AdminPlansPage() {
   const f = (k: string, v: any) => setForm((p: any) => ({ ...p, [k]: v }));
   const features = Array.isArray(form.features) ? form.features : [];
 
-  const matrixLink = <Link href="/monthly-matrix" style={{ color: 'var(--forest)', fontWeight: 700, textDecoration: 'underline' }}>Monthly Pricing</Link>;
+  const matrixLink = <Link href="/monthly-matrix" style={{ color: 'var(--forest)', fontWeight: 600, textDecoration: 'underline' }}>Monthly Pricing</Link>;
 
   // footer: action row for editable plans, a note for read-only ones.
   const renderCard = (item: any, footer: React.ReactNode, ribbon?: string) => {
@@ -51,11 +51,11 @@ export default function AdminPlansPage() {
     return (
       <div key={item.id} style={{background:'#fff',borderRadius:24,border:`1px solid ${inactive?'#e5b4b4':'var(--border)'}`,overflow:'hidden',display:'flex',flexDirection:'column',opacity:inactive?0.62:1}}>
         <div style={{background:item.is_best_value?'#88a43c':'#f9f3e5',padding:'24px 20px',textAlign:'center',position:'relative'}}>
-          {!!item.is_best_value && <div style={{position:'absolute',top:0,left:'50%',transform:'translateX(-50%)',background:'#4a5d23',color:'#fff',fontSize:'0.6rem',fontWeight:700,padding:'2px 8px',borderBottomLeftRadius:4,borderBottomRightRadius:4}}>Best Value</div>}
-          {inactive && <div style={{position:'absolute',top:8,right:8,background:'#dc2626',color:'#fff',fontSize:'0.58rem',fontWeight:800,padding:'2px 8px',borderRadius:99,textTransform:'uppercase',letterSpacing:'0.05em'}}>{isSub(item) ? 'Retired' : 'Inactive'}</div>}
-          {ribbon && <div style={{position:'absolute',top:8,left:8,background:'var(--forest)',color:'#fff',fontSize:'0.58rem',fontWeight:800,padding:'2px 8px',borderRadius:99,textTransform:'uppercase',letterSpacing:'0.05em'}}>{ribbon}</div>}
-          <h3 style={{fontWeight:700,fontSize:'1.1rem',margin:'0 0 16px',color:item.is_best_value?'#fff':'var(--text)'}}>{item.name}</h3>
-          <div style={{fontSize:'2.2rem',fontWeight:900,color:item.is_best_value?'#fff':'var(--text)',lineHeight:1}}>
+          {!!item.is_best_value && <div style={{position:'absolute',top:0,left:'50%',transform:'translateX(-50%)',background:'#4a5d23',color:'#fff',fontSize:'0.6rem',fontWeight: 600,padding:'2px 8px',borderBottomLeftRadius:4,borderBottomRightRadius:4}}>Best Value</div>}
+          {inactive && <div style={{position:'absolute',top:8,right:8,background:'#dc2626',color:'#fff',fontSize:'0.58rem',fontWeight: 600,padding:'2px 8px',borderRadius:99}}>{isSub(item) ? 'Retired' : 'Inactive'}</div>}
+          {ribbon && <div style={{position:'absolute',top:8,left:8,background:'var(--forest)',color:'#fff',fontSize:'0.58rem',fontWeight: 600,padding:'2px 8px',borderRadius:99}}>{ribbon}</div>}
+          <h3 style={{fontWeight: 600,fontSize:'1.1rem',margin:'0 0 16px',color:item.is_best_value?'#fff':'var(--text)'}}>{item.name}</h3>
+          <div style={{fontSize:'2.2rem',fontWeight: 600,color:item.is_best_value?'#fff':'var(--text)',lineHeight:1}}>
             {item.plan_type === 'ondemand' || item.slug === MATRIX_SLUG ? 'From ₹' : '₹'}{Number(item.price || 0).toLocaleString('en-IN')}
           </div>
           <div style={{fontSize:'0.75rem',color:item.is_best_value?'rgba(255,255,255,0.8)':'var(--text-muted)',marginTop:4}}>
@@ -87,7 +87,7 @@ export default function AdminPlansPage() {
   );
   const sectionTitle = (t: string, sub?: React.ReactNode) => (
     <div style={{margin:'28px 0 12px'}}>
-      <h2 style={{fontSize:'1rem',fontWeight:800,margin:0}}>{t}</h2>
+      <h2 style={{fontSize:'1rem',fontWeight: 600,margin:0}}>{t}</h2>
       {sub && <p style={{fontSize:'0.8rem',color:'var(--text-muted)',margin:'4px 0 0'}}>{sub}</p>}
     </div>
   );
@@ -134,7 +134,7 @@ export default function AdminPlansPage() {
           {retired.length > 0 && (
             <>
               <div style={{margin:'28px 0 12px'}}>
-                <button onClick={()=>setShowRetired((v)=>!v)} className="btn btn-ghost btn-sm" style={{fontWeight:800}}>
+                <button onClick={()=>setShowRetired((v)=>!v)} className="btn btn-ghost btn-sm" style={{fontWeight: 600}}>
                   {showRetired ? '▾' : '▸'} Retired plans (kept for past subscribers) · {retired.length}
                 </button>
               </div>
@@ -149,7 +149,7 @@ export default function AdminPlansPage() {
           <div className="modal-box" onClick={e=>e.stopPropagation()}>
             <div className="modal-header">
               <h3>{modal.new?'New One-Time Plan':'Edit One-Time Plan'}</h3>
-              <button className="modal-close" onClick={()=>setModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={()=>setModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{fontSize:'0.75rem',color:'var(--text-muted)',marginBottom:14}}>

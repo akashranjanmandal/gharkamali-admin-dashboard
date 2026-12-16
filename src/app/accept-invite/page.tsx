@@ -27,7 +27,7 @@ function AcceptInvite() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', padding: 20 }}>
       <div className="card" style={{ maxWidth: 420, width: '100%', padding: 28 }}>
-        <h1 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--forest)', marginBottom: 4 }}>GharKaMali admin</h1>
+        <h1 style={{ fontSize: '1.3rem', fontWeight: 600, color: 'var(--forest)', marginBottom: 4 }}>GharKaMali admin</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: 20 }}>Set your password to activate your account.</p>
         {!token && <p style={{ color: 'var(--error)' }}>This link is missing its invite code. Open the full link the Super Admin sent you.</p>}
         {token && isLoading && <div className="skeleton" style={{ height: 120 }} />}

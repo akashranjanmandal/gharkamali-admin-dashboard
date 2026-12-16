@@ -124,8 +124,8 @@ export default function TipsPage() {
 
   const KPI = ({ label, value, sub, color }: any) => (
     <div className="card" style={{ padding: '14px 18px', flex: '1 1 170px' }}>
-      <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{label}</div>
-      <div style={{ fontSize: '1.2rem', fontWeight: 900, color: color || 'var(--forest)', marginTop: 4 }}>{value}</div>
+      <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)' }}>{label}</div>
+      <div style={{ fontSize: '1.2rem', fontWeight: 600, color: color || 'var(--forest)', marginTop: 4 }}>{value}</div>
       {sub && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>{sub}</div>}
     </div>
   );
@@ -231,13 +231,13 @@ export default function TipsPage() {
                   tips.map((t: any) => (
                     <tr key={t.id} style={{ cursor: 'pointer' }} onClick={() => setDetailId(t.id)}>
                       <td>
-                        <div style={{ fontWeight: 700, fontFamily: 'monospace', fontSize: '0.8rem' }}>#{t.id}</div>
+                        <div style={{ fontWeight: 600, fontFamily: 'monospace', fontSize: '0.8rem' }}>#{t.id}</div>
                         <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{fmtDT(t.verified_at ?? t.created_at ?? t.createdAt)}</div>
                       </td>
                       <td><div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{t.customer?.name}</div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{t.customer?.phone}</div></td>
                       <td style={{ fontWeight: 600, fontSize: '0.85rem' }}>{t.gardener?.name}</td>
                       <td style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{t.booking?.booking_number || '—'}</td>
-                      <td style={{ fontWeight: 800 }}>{inr(t.amount_paise)}</td>
+                      <td style={{ fontWeight: 600 }}>{inr(t.amount_paise)}</td>
                       <td>
                         <span className={`badge badge-sm ${TIP_STATUS_BADGE[t.status] || 'badge-gray'}`}>{t.status}</span>
                         {t.needs_review ? <span className="badge badge-sm badge-yellow" style={{ marginLeft: 4 }} title={t.review_reason || ''}>review</span> : null}
@@ -257,7 +257,7 @@ export default function TipsPage() {
       {tab === 'report' && canReport && (
         <>
           <div className="card" style={{ padding: 14, marginBottom: 14, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}>CSV exports (current filters, audited):</span>
+            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)' }}>CSV exports (current filters, audited):</span>
             {EXPORTS.map((x) => <button key={x.type} className="btn btn-sm btn-outline" onClick={() => download(x.type)}>⬇ {x.label}</button>)}
             <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>The settlement reference column stays blank until Razorpay settlement reconciliation is connected.</span>
           </div>
@@ -270,13 +270,13 @@ export default function TipsPage() {
                     !reportRows.length ? <tr><td colSpan={13} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 40 }}>No rows</td></tr> :
                     reportRows.map((r: any) => (
                       <tr key={r.tip_id} style={{ cursor: 'pointer' }} onClick={() => setDetailId(r.tip_id)}>
-                        <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>#{r.tip_id}</td>
+                        <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>#{r.tip_id}</td>
                         <td style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }}>{r.created_at_ist || '—'}<br /><span style={{ color: 'var(--text-muted)' }}>{r.verified_at_ist || '—'}</span></td>
                         <td style={{ fontSize: '0.8rem' }}>{r.customer?.name}<div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{r.customer?.phone}</div></td>
                         <td style={{ fontSize: '0.8rem' }}>{r.gardener?.name}</td>
                         <td style={{ fontFamily: 'monospace', fontSize: '0.72rem' }}>{r.visit?.booking_number || '—'}</td>
                         <td style={{ fontSize: '0.75rem' }}>{r.zone?.name || '—'}</td>
-                        <td style={{ fontWeight: 700 }}>{inr(r.amount_paise)}</td>
+                        <td style={{ fontWeight: 600 }}>{inr(r.amount_paise)}</td>
                         <td>{r.captured_amount_paise != null ? inr(r.captured_amount_paise) : '—'}</td>
                         <td>{inr(Number(r.gateway_fee_paise || 0) + Number(r.gateway_tax_paise || 0))}</td>
                         <td><span className={`badge badge-sm ${TIP_STATUS_BADGE[r.status] || 'badge-gray'}`}>{r.status}</span></td>
@@ -310,9 +310,9 @@ export default function TipsPage() {
                   {!payouts.length ? <tr><td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 40 }}>No legacy batches</td></tr> :
                     payouts.map((p: any) => (
                       <tr key={p.id}>
-                        <td><div style={{ fontWeight: 700, fontFamily: 'monospace' }}>#{p.id}</div><div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{fmtDT(p.created_at)}</div></td>
+                        <td><div style={{ fontWeight: 600, fontFamily: 'monospace' }}>#{p.id}</div><div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{fmtDT(p.created_at)}</div></td>
                         <td style={{ fontWeight: 600 }}>{p.gardener?.name}</td>
-                        <td style={{ fontWeight: 800 }}>{inr(p.amount_paise)}</td>
+                        <td style={{ fontWeight: 600 }}>{inr(p.amount_paise)}</td>
                         <td>{p.allocations?.length ?? 0}</td>
                         <td><span className={`badge badge-sm ${PAYOUT_BADGE[p.status] || 'badge-gray'}`}>{p.status}</span></td>
                         <td style={{ fontFamily: 'monospace', fontSize: '0.72rem' }}>{p.payout_reference || '—'}</td>
@@ -363,7 +363,7 @@ export default function TipsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <div className="modal-header">
               <h3>Mark batch #{payModal.id} paid — {inr(payModal.amount_paise)}</h3>
-              <button className="modal-close" onClick={() => setPayModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setPayModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-group" style={{ marginBottom: 12 }}>
@@ -391,7 +391,7 @@ export default function TipsPage() {
   );
 }
 
-const lbl: React.CSSProperties = { fontSize: '0.62rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 3 };
+const lbl: React.CSSProperties = { fontSize: '0.62rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 3 };
 
 function Pager({ page, pages, setPage }: { page: number; pages: number; setPage: (fn: (p: number) => number) => void }) {
   return (
@@ -430,20 +430,20 @@ function TipDetail({ id, canRefund, onClose, onChanged }: { id: number; canRefun
       <span style={{ color: 'var(--text-muted)' }}>{k}</span><span style={{ fontWeight: 600, textAlign: 'right', wordBreak: 'break-all' }}>{v ?? '—'}</span>
     </div>
   );
-  const h = (s: string) => <h4 style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: '16px 0 6px' }}>{s}</h4>;
+  const h = (s: string) => <h4 style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', margin: '16px 0 6px' }}>{s}</h4>;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 640 }}>
         <div className="modal-header">
           <h3>Tip #{id}</h3>
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <button className="modal-close" aria-label="Close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           {isLoading || !t ? <div className="skeleton" style={{ height: 300 }} /> : (
             <>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--forest)' }}>{inr(t.amount_paise)}</span>
+                <span style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--forest)' }}>{inr(t.amount_paise)}</span>
                 <span className={`badge ${TIP_STATUS_BADGE[t.status] || 'badge-gray'}`}>{t.status}</span>
                 <span className={`badge ${PAYOUT_BADGE[t.payout_status] || 'badge-gray'}`}>payout: {t.payout_status}</span>
               </div>
@@ -490,7 +490,7 @@ function TipDetail({ id, canRefund, onClose, onChanged }: { id: number; canRefun
 
               {canRefund && refunding && (
                 <div style={{ marginTop: 16, padding: 14, border: '1.5px solid rgba(220,38,38,0.3)', borderRadius: 12, background: 'rgba(220,38,38,0.04)' }}>
-                  <div style={{ fontWeight: 800, color: 'var(--error)', marginBottom: 8 }}>Refund {inr(t.payment?.captured_amount_paise ?? t.amount_paise)} to the customer</div>
+                  <div style={{ fontWeight: 600, color: 'var(--error)', marginBottom: 8 }}>Refund {inr(t.payment?.captured_amount_paise ?? t.amount_paise)} to the customer</div>
                   <div className="form-group">
                     <label>Reason (required, audited)</label>
                     <input className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. customer tipped twice by mistake" />

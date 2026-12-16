@@ -73,7 +73,7 @@ export default function TermsTab() {
             <tbody>
               {docs.map((d) => (
                 <tr key={d.id}>
-                  <td style={{ fontWeight: 700 }}>{d.version}{d.version === t.current_version && <span className="badge badge-green" style={{ marginLeft: 6 }}>Current</span>}</td>
+                  <td style={{ fontWeight: 600 }}>{d.version}{d.version === t.current_version && <span className="badge badge-green" style={{ marginLeft: 6 }}>Current</span>}</td>
                   <td>{d.language === 'hi' ? 'हिंदी' : 'English'}</td>
                   <td>{d.title}</td>
                   <td><Badge s={d.status} /></td>

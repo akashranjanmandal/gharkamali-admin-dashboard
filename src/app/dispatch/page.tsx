@@ -115,7 +115,7 @@ export default function DispatchMonitorPage() {
     <div className="card" style={{ padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 10 }}>
       <span style={{ width: 10, height: 10, borderRadius: 99, background: color, display: 'inline-block' }} />
       <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>{label}</span>
-      <span style={{ fontWeight: 800, fontSize: '1.1rem' }}>{n}</span>
+      <span style={{ fontWeight: 600, fontSize: '1.1rem' }}>{n}</span>
     </div>
   );
 
@@ -179,7 +179,7 @@ export default function DispatchMonitorPage() {
                 <Fragment key={b.id}>
                   <tr onClick={() => setExpanded(isOpen ? null : b.id)} style={{ cursor: 'pointer' }}>
                     <td>
-                      <div style={{ fontFamily: 'monospace', fontWeight: 700 }}>{b.booking_number}</div>
+                      <div style={{ fontFamily: 'monospace', fontWeight: 600 }}>{b.booking_number}</div>
                       {b.booking_type && <span className="badge badge-outline" style={{ fontSize: '0.62rem' }}>{humanize(b.booking_type)}</span>}
                       {alerts.length > 0 && (
                         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }} title={alerts.map(([k, at]) => `${humanize(k)} — ${fmtDT(at)}`).join('\n')}>
@@ -203,7 +203,7 @@ export default function DispatchMonitorPage() {
                       {b.gardener?.name && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>→ {b.gardener.name}</div>}
                     </td>
                     <td>{rw.round > 0 ? `R${rw.round} · W${rw.wave}` : '—'}</td>
-                    <td style={{ fontWeight: 700 }}>{openOffers(b)}</td>
+                    <td style={{ fontWeight: 600 }}>{openOffers(b)}</td>
                     <td style={{ fontSize: '0.78rem' }}>{fmtDT(b.dispatch_started_at)}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       {canRestart(b) && pp.edit && (
@@ -273,7 +273,7 @@ export default function DispatchMonitorPage() {
                                     <td style={{ padding: '6px 8px' }}>{fmtT(o.offered_at)}</td>
                                     <td style={{ padding: '6px 8px' }}>
                                       {o.status === 'offered'
-                                        ? <span style={{ color: '#1e3a8a', fontWeight: 700 }}>{countdown(o.expires_at)}</span>
+                                        ? <span style={{ color: '#1e3a8a', fontWeight: 600 }}>{countdown(o.expires_at)}</span>
                                         : fmtT(o.responded_at)}
                                     </td>
                                   </tr>
@@ -297,13 +297,13 @@ export default function DispatchMonitorPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <div className="modal-header">
               <h3>Assign {assignModal.booking_number} manually</h3>
-              <button className="modal-close" onClick={() => setAssignModal(null)}>×</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setAssignModal(null)}>×</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 16 }}>
                 Any open offers are pulled back from gardener apps the moment you assign.
               </p>
-              <label style={{ fontSize: '0.78rem', fontWeight: 700, display: 'block', marginBottom: 6 }}>Gardener</label>
+              <label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>Gardener</label>
               <select className="input" value={gardenerId} onChange={e => setGardenerId(e.target.value)} style={{ width: '100%', marginBottom: 14 }}>
                 <option value="">Select a gardener…</option>
                 {gardeners.map((g: any) => {
@@ -311,7 +311,7 @@ export default function DispatchMonitorPage() {
                   return <option key={u.id} value={u.id}>{u.name} {u.phone ? `(${u.phone})` : ''}</option>;
                 })}
               </select>
-              <label style={{ fontSize: '0.78rem', fontWeight: 700, display: 'block', marginBottom: 6 }}>Reason (optional)</label>
+              <label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>Reason (optional)</label>
               <input className="input" value={reason} onChange={e => setReason(e.target.value)} placeholder="e.g. No acceptance after escalation" style={{ width: '100%', marginBottom: 20 }} />
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button className="btn btn-outline" onClick={() => setAssignModal(null)}>Cancel</button>

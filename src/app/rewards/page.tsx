@@ -68,7 +68,7 @@ export default function RewardsPage() {
                   <tr key={r.id}>
                     <td style={{fontWeight:600,fontSize:'0.875rem'}}>{r.gardener?.name||`ID: ${r.gardener_id}`}</td>
                     <td><span className={`badge ${r.type==='reward'?'badge-green':'badge-red'}`}>{r.type}</span></td>
-                    <td style={{fontWeight:700,color:r.type==='reward'?'var(--success)':'var(--error)'}}>{r.type==='reward'?'+':'-'}₹{r.amount}</td>
+                    <td style={{fontWeight: 600,color:r.type==='reward'?'var(--success)':'var(--error)'}}>{r.type==='reward'?'+':'-'}₹{r.amount}</td>
                     <td style={{fontSize:'0.82rem',color:'var(--text-muted)',maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.reason}</td>
                     <td style={{fontFamily:'monospace',fontSize:'0.78rem'}}>{r.booking?.booking_number||'—'}</td>
                     <td style={{fontSize:'0.78rem',color:'var(--text-muted)'}}>{r.created_at&&new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</td>

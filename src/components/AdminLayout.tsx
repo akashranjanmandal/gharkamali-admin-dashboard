@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import Sidebar from './Sidebar';
+import Sidebar, { useNav } from './Sidebar';
 import { useAdmin } from '@/store/admin';
 import { AdminAPI } from '@/lib/api';
 import AdminNotificationListener from './AdminNotificationListener';
 import NotificationBell from './NotificationBell';
 import CheckInButton from './CheckInButton';
+import GlobalSearch from './GlobalSearch';
+import AutoSortTables from './AutoSortTables';
 import toast from 'react-hot-toast';
 import { usePerms, moduleForPath, landingFor, isSupervisorPage, basePath, SUPER_ADMIN_PAGES } from '@/lib/perms';
 import SupervisorLayout from './SupervisorLayout';
@@ -14,17 +16,14 @@ import SupervisorLayout from './SupervisorLayout';
 // Matches the server default shown to customers when no custom message is set.
 const DEFAULT_PAUSE_MESSAGE = "We're not serviceable right now — we'll be back very soon!";
 
+const AdminSearch = () => <GlobalSearch nav={useNav()} />;
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { isAuthenticated, isLoading, user } = useAdmin();
   const perms = usePerms();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<any>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
-  const searchTimeout = useRef<any>(null);
 
   // ── Operations kill-switch ──────────────────────────────────────────────────
   const [opsStatus, setOpsStatus] = useState<{ paused: boolean; message: string } | null>(null);
@@ -82,28 +81,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => { document.body.style.overflow = ''; };
   }, [sidebarOpen]);
 
-  // Close search on click outside
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
-        setSearchOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
 
-  const handleSearch = useCallback((q: string) => {
-    setSearchQuery(q);
-    if (searchTimeout.current) clearTimeout(searchTimeout.current);
-    if (q.length < 2) { setSearchResults(null); setSearchOpen(false); return; }
-    searchTimeout.current = setTimeout(async () => {
-      try {
-        const data = await AdminAPI.search(q);
-        setSearchResults(data);
-        setSearchOpen(true);
-      } catch { setSearchResults(null); }
-    }, 300);
+  // Esc closes the dialog on top, by pressing its own close button.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const top = Array.from(document.querySelectorAll('.modal-overlay')).pop();
+      top?.querySelector<HTMLButtonElement>('.modal-close')?.click();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, []);
 
   if (pathname === '/login' || pathname === '/accept-invite') return <>{children}</>;
@@ -133,8 +120,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <main className="admin-main">
           <div className="admin-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
             <div style={{ textAlign: 'center', maxWidth: 420 }}>
-              <div style={{ fontSize: '2.4rem', marginBottom: 12 }}>🔒</div>
-              <h2 style={{ fontWeight: 800, marginBottom: 8 }}>No access to this section</h2>
+              
+              <h2 style={{ fontWeight: 600, marginBottom: 8 }}>No access to this section</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', lineHeight: 1.6, marginBottom: 18 }}>
                 Your role ({user?.role}) doesn&apos;t have permission here. Ask the Super Admin to grant it in Team &amp; Roles.
               </p>
@@ -149,6 +136,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="admin-layout">
       <AdminNotificationListener />
+      <AutoSortTables />
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
@@ -160,79 +148,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
 
-          {/* Global Search */}
-          <div ref={searchRef} className="header-search">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '6px 12px', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--bg)', fontSize: '0.82rem' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input
-                type="text"
-                placeholder="Search customers, gardeners, bookings..."
-                value={searchQuery}
-                onChange={(e) => handleSearch(e.target.value)}
-                onFocus={() => searchResults && setSearchOpen(true)}
-                style={{ flex: 1, border: 'none', background: 'transparent', outline: 'none', color: 'var(--text)', fontSize: '0.82rem', fontFamily: 'inherit' }}
-              />
-              {searchQuery && (
-                <button onClick={() => { setSearchQuery(''); setSearchResults(null); setSearchOpen(false); }} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0, fontSize: '1rem', lineHeight: 1 }}>×</button>
-              )}
-            </div>
-
-            {/* Search Results Dropdown */}
-            {searchOpen && searchResults && (
-              <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: '4px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '10px', boxShadow: '0 8px 30px rgba(0,0,0,0.15)', zIndex: 100, maxHeight: '400px', overflow: 'auto', padding: '0.5rem' }}>
-                {searchResults.total === 0 ? (
-                  <div style={{ padding: '1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.82rem' }}>No results found</div>
-                ) : (
-                  <>
-                    {searchResults.customers?.length > 0 && (
-                      <div>
-                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', padding: '0.25rem 0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Customers</div>
-                        {searchResults.customers.map((c: any) => (
-                          <button key={`c-${c.id}`} onClick={() => { router.push(`/customers?id=${c.id}`); setSearchOpen(false); setSearchQuery(''); }} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: '6px', border: 'none', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.82rem', textAlign: 'left' }} onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg)')} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-                            <span style={{ fontWeight: 600 }}>{c.name}</span>
-                            <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{c.phone}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {searchResults.gardeners?.length > 0 && (
-                      <div>
-                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', padding: '0.25rem 0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '0.25rem' }}>Gardeners</div>
-                        {searchResults.gardeners.map((g: any) => (
-                          <button key={`g-${g.id}`} onClick={() => { router.push(`/gardeners/${g.id}`); setSearchOpen(false); setSearchQuery(''); }} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: '6px', border: 'none', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.82rem', textAlign: 'left' }} onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg)')} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-                            <span style={{ fontWeight: 600 }}>🌿 {g.name}</span>
-                            <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{g.phone}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {searchResults.bookings?.length > 0 && (
-                      <div>
-                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', padding: '0.25rem 0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '0.25rem' }}>Bookings</div>
-                        {searchResults.bookings.map((b: any) => (
-                          <button key={`b-${b.id}`} onClick={() => { router.push(`/bookings/${b.id}`); setSearchOpen(false); setSearchQuery(''); }} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: '6px', border: 'none', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.82rem', textAlign: 'left' }} onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg)')} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-                            <span style={{ fontWeight: 600 }}>#{b.booking_number}</span>
-                            <span style={{ padding: '1px 6px', borderRadius: '8px', fontSize: '0.7rem', background: 'var(--bg)', color: 'var(--text-muted)' }}>{b.status}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {searchResults.orders?.length > 0 && (
-                      <div>
-                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', padding: '0.25rem 0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '0.25rem' }}>Orders</div>
-                        {searchResults.orders.map((o: any) => (
-                          <button key={`o-${o.id}`} onClick={() => { router.push(`/shop-orders?id=${o.id}`); setSearchOpen(false); setSearchQuery(''); }} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: '6px', border: 'none', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.82rem', textAlign: 'left' }} onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg)')} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-                            <span style={{ fontWeight: 600 }}>📦 {o.order_number}</span>
-                            <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>₹{o.total_amount}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+          <AdminSearch />
 
           <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <CheckInButton />
@@ -275,14 +191,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             fontSize: '0.82rem', fontWeight: 600, lineHeight: 1.4,
           }}>
             <span style={{ flex: 1 }}>
-              ⏸ Operations are PAUSED — customers currently see: "{opsStatus.message || DEFAULT_PAUSE_MESSAGE}"
+              Operations are PAUSED — customers currently see: "{opsStatus.message || DEFAULT_PAUSE_MESSAGE}"
             </span>
             <button
               onClick={() => applyOpsStatus(false)}
               disabled={opsSaving}
               style={{
                 padding: '4px 16px', borderRadius: 99, border: 'none', flexShrink: 0,
-                background: '#fff', color: 'var(--error)', fontWeight: 700, fontSize: '0.78rem',
+                background: '#fff', color: 'var(--error)', fontWeight: 600, fontSize: '0.78rem',
                 fontFamily: 'inherit', cursor: opsSaving ? 'default' : 'pointer', opacity: opsSaving ? 0.7 : 1,
               }}
             >
@@ -300,7 +216,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <div className="modal-header">
               <h3>{opsStatus.paused ? 'Resume operations?' : 'Pause operations?'}</h3>
-              <button className="modal-close" onClick={() => setOpsModalOpen(false)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setOpsModalOpen(false)}>✕</button>
             </div>
             <div className="modal-body">
               {opsStatus.paused ? (

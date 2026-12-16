@@ -50,7 +50,7 @@ export default function MyBookingsPage() {
                     <td>{b.gardener?.name || '—'}</td>
                     <td>{b.scheduled_date}</td>
                     <td>{b.scheduled_time || '—'}</td>
-                    <td style={{ fontWeight: 700 }}>₹{b.total_amount}</td>
+                    <td style={{ fontWeight: 600 }}>₹{b.total_amount}</td>
                     <td><StatusBadge s={b.status} /></td>
                   </tr>
                 ))}

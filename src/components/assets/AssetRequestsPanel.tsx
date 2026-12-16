@@ -102,7 +102,7 @@ export default function AssetRequestsPanel({ onChanged }: { onChanged: () => voi
       {fulfil && pp.edit && (
         <div className="modal-overlay" onClick={() => setFulfil(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
-            <div className="modal-header"><h3>Fulfil request #{fulfil.id} — {fulfil.gardener?.name}</h3><button className="modal-close" onClick={() => setFulfil(null)}>✕</button></div>
+            <div className="modal-header"><h3>Fulfil request #{fulfil.id} — {fulfil.gardener?.name}</h3><button className="modal-close" aria-label="Close" onClick={() => setFulfil(null)}>✕</button></div>
             <div className="modal-body">
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>{fulfil.note}</p>
               <div className="form-group">

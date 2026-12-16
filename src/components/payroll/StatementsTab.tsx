@@ -99,7 +99,7 @@ export default function StatementsTab() {
                   <td style={{ textAlign: 'right' }}>{inr(st.gross_paise)}</td>
                   <td style={{ textAlign: 'right', color: st.deduction_paise > 0 ? 'var(--error)' : undefined }}>{st.deduction_paise > 0 ? `−${inr(st.deduction_paise)}` : '—'}</td>
                   <td style={{ textAlign: 'right' }}>{st.tds_paise ? inr(st.tds_paise) : '—'}</td>
-                  <td style={{ textAlign: 'right', fontWeight: 700 }}>
+                  <td style={{ textAlign: 'right', fontWeight: 600 }}>
                     {inr(st.net_paise)}
                     {st.carry_forward_paise > 0 && <div style={{ fontSize: '0.68rem', color: '#b45309', fontWeight: 500 }}>{inr(st.carry_forward_paise)} carried fwd</div>}
                   </td>

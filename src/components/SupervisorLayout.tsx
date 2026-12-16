@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import SupervisorSidebar from './SupervisorSidebar';
+import SupervisorSidebar, { SUPERVISOR_NAV } from './SupervisorSidebar';
 import { useAdmin } from '@/store/admin';
 import CheckInButton from './CheckInButton';
+import AutoSortTables from './AutoSortTables';
+import GlobalSearch from './GlobalSearch';
 
 export default function SupervisorLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -31,6 +33,7 @@ export default function SupervisorLayout({ children }: { children: React.ReactNo
 
   return (
     <div className="admin-layout">
+      <AutoSortTables />
       {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
       <SupervisorSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <main className="admin-main">
@@ -38,10 +41,10 @@ export default function SupervisorLayout({ children }: { children: React.ReactNo
           <button className="sidebar-hamburger" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <div style={{ flex: 1 }} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <GlobalSearch nav={SUPERVISOR_NAV} />
+          <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto' }}>
             <CheckInButton />
-            <span style={{ padding: '4px 12px', borderRadius: 99, fontSize: '0.72rem', fontWeight: 700, background: 'rgba(76,57,171,0.10)', color: '#4c39ab', border: '1px solid rgba(76,57,171,0.20)' }}>SUPERVISOR</span>
+            <span style={{ padding: '4px 12px', borderRadius: 99, fontSize: '0.72rem', fontWeight: 600, background: 'rgba(76,57,171,0.10)', color: '#4c39ab', border: '1px solid rgba(76,57,171,0.20)' }}>Supervisor</span>
           </div>
         </header>
         <div className="admin-content">{children}</div>

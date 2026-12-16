@@ -127,7 +127,7 @@ export default function AuditPage() {
 function Block({ title, text }: { title: string; text: string }) {
   return (
     <div>
-      <div style={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>{title}</div>
+      <div style={{ fontSize: '0.66rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{title}</div>
       <pre style={{ background: '#fff', borderRadius: 8, padding: 10, fontSize: '0.7rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 240, overflowY: 'auto', margin: 0 }}>{text}</pre>
     </div>
   );

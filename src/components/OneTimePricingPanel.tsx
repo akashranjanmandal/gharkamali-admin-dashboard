@@ -129,7 +129,7 @@ export default function OneTimePricingPanel() {
             {/* Zone picker, copy, reset, history */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end', marginBottom: 14 }}>
               <div style={{ minWidth: 220 }}>
-                <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-2)' }}>Zone</label>
+                <label style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-2)' }}>Zone</label>
                 <select className="input" value={zoneId ?? ''} onChange={(e) => {
                   if (dirty && !window.confirm('Discard unsaved pricing changes for this zone?')) return;
                   setZoneId(Number(e.target.value));
@@ -139,7 +139,7 @@ export default function OneTimePricingPanel() {
               </div>
               {canEdit && (
                 <div style={{ minWidth: 200 }}>
-                  <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-2)' }}>Copy from another zone</label>
+                  <label style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-2)' }}>Copy from another zone</label>
                   <select className="input" value="" disabled={saveMut.isPending} onChange={(e) => e.target.value && copyFrom(Number(e.target.value))}>
                     <option value="">Copy whole table from…</option>
                     {zones.filter((z) => z.id !== zoneId).map((z) => <option key={z.id} value={z.id}>{z.name}{z.uses_default_slabs ? ' (default)' : ''}</option>)}
@@ -164,7 +164,7 @@ export default function OneTimePricingPanel() {
                     const def = defaults.slabs.find((d) => d.min === s.min && d.max === s.max);
                     return (
                       <tr key={i}>
-                        <td style={{ fontWeight: 700 }}>{s.min}</td>
+                        <td style={{ fontWeight: 600 }}>{s.min}</td>
                         <td><input className="input" type="number" disabled={!canEdit} value={draft.slabs[i].max} onChange={(e) => setRow(i, { max: e.target.value })} style={{ width: 90, padding: '6px 8px' }} /></td>
                         <td><input className="input" type="number" step="1" min="1" disabled={!canEdit} value={draft.slabs[i].price} onChange={(e) => setRow(i, { price: e.target.value })} style={{ width: 110, padding: '6px 8px' }} /></td>
                         <td style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{def ? rupees(def.price) : '—'}</td>
@@ -184,11 +184,11 @@ export default function OneTimePricingPanel() {
 
             {/* Vermicompost */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 16 }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>Vermicompost add-on</span>
+              <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>Vermicompost add-on</span>
               {draft.vermi.map((v, i) => (
                 <div key={v.kg} style={{ display: 'flex', alignItems: 'center', gap: 6, border: '1.5px solid var(--border)', borderRadius: 12, padding: '6px 10px' }}>
-                  <span style={{ fontSize: '0.78rem', fontWeight: 700 }}>{v.kg} kg</span>
-                  <span style={{ fontWeight: 800, color: 'var(--forest)' }}>₹</span>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>{v.kg} kg</span>
+                  <span style={{ fontWeight: 600, color: 'var(--forest)' }}>₹</span>
                   <input className="input" type="number" min="1" disabled={!canEdit} value={v.price}
                     onChange={(e) => setDraft({ ...draft, vermi: draft.vermi.map((x, xi) => (xi === i ? { ...x, price: e.target.value } : x)) })}
                     style={{ width: 80, padding: '6px 8px' }} />
@@ -204,7 +204,7 @@ export default function OneTimePricingPanel() {
 
             {/* Server quote checker (saved prices) */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', background: 'var(--bg)', borderRadius: 12, padding: '10px 12px', marginBottom: 14 }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>Check a quote (saved prices)</span>
+              <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>Check a quote (saved prices)</span>
               <input className="input" type="number" min={1} value={checkPlants} onChange={(e) => setCheckPlants(e.target.value)} style={{ width: 80, padding: '6px 8px' }} />
               <span style={{ fontSize: '0.78rem' }}>plants</span>
               <select className="input" value={checkKg} onChange={(e) => setCheckKg(e.target.value)} style={{ width: 150, padding: '6px 8px' }}>
@@ -244,7 +244,7 @@ export default function OneTimePricingPanel() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, width: '95vw' }}>
             <div className="modal-header">
               <h3>Pricing history — {zone?.name}</h3>
-              <button className="modal-close" onClick={() => setHistoryOpen(false)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setHistoryOpen(false)}>✕</button>
             </div>
             <div className="modal-body" style={{ maxHeight: '65vh', overflowY: 'auto' }}>
               {!audit && <div style={{ color: 'var(--text-muted)' }}>Loading…</div>}

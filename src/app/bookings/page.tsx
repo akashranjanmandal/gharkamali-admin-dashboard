@@ -3,6 +3,7 @@ import { useState  , useEffect} from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
+import { useUrlSearch } from '@/lib/useUrlSearch';
 import { AdminAPI } from '@/lib/api';
 import { fetchAllPages } from '@/lib/utils';
 import ExportButton from '@/components/ExportButton';
@@ -37,6 +38,7 @@ const COLS: Col[] = [
 export default function AdminBookingsPage() {
   const qc = useQueryClient();
   const [search, setSearch] = useState('');
+  useUrlSearch(q => { setSearch(q); });
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [period, setPeriod] = useState<Period>(null);
@@ -155,7 +157,7 @@ export default function AdminBookingsPage() {
         <div style={{ position: 'relative', flex: 1, minWidth: 220 }}>
           <IconSearch size={18} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input type="text" placeholder="Search booking # or customer…" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
-            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'Poppins', fontSize: '0.875rem', outline: 'none' }} />
+            style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'inherit', fontSize: '0.875rem', outline: 'none' }} />
         </div>
         <PeriodFilter onChange={p => { setPeriod(p); setPage(1); }} />
         <select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }} className="input" style={{ width: 'auto', minWidth: 160 }}>
@@ -172,22 +174,22 @@ export default function AdminBookingsPage() {
                 rows.length === 0 ? <tr><td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '48px' }}>No bookings found</td></tr> :
                 rows.map((b: any) => (
                   <tr key={b.id} onClick={() => setSelectedId(b.id)} style={{ cursor: 'pointer' }}>
-                    <td><span style={{ fontWeight: 700, color: 'var(--forest)', fontFamily: 'monospace', fontSize: '0.82rem' }}>{b.booking_number}</span></td>
+                    <td><span style={{ fontWeight: 600, color: 'var(--forest)', fontFamily: 'monospace', fontSize: '0.82rem' }}>{b.booking_number}</span></td>
                     <td><div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{b.customer?.name}</div><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>+91 {b.customer?.phone}</div></td>
                     <td>{b.gardener ? <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{b.gardener.name}</div> : <span style={{ color: 'var(--text-faint)', fontSize: '0.8rem' }}>Unassigned</span>}</td>
                     <td style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{(b.geofence?.name || b.zone?.name) ?? '—'}</td>
                     <td style={{ fontSize: '0.82rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                       {b.scheduled_date && new Date(b.scheduled_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-                      {b.scheduled_time && <span style={{ color: 'var(--gold-deep)', fontWeight: 600 }}> at {b.scheduled_time}</span>}
+                      {b.scheduled_time && <> at {String(b.scheduled_time).slice(0, 5)}</>}
                     </td>
                     <td><span className={`badge ${BOOKING_STATUS_BADGE(b.status)}`}>{bookingStatusLabel(b.status)}</span></td>
-                    <td style={{ fontWeight: 700 }}>₹{b.total_amount?.toLocaleString('en-IN')}</td>
-                    <td style={{ display: 'flex', gap: 6 }}>
+                    <td style={{ fontWeight: 600 }}>₹{b.total_amount?.toLocaleString('en-IN')}</td>
+                    <td><div style={{ display: 'flex', gap: 6 }}>
                       <button className="btn btn-xs btn-ghost" onClick={(e) => { e.stopPropagation(); setSelectedId(b.id); }}>View</button>
                       {canDispatch && !CLOSED_BOOKING_STATUSES.includes(b.status) && (
                         <button onClick={(e) => { e.stopPropagation(); setReassignModal(b); }} className="btn btn-xs btn-outline">Reassign</button>
                       )}
-                      {canFixStatus && <button onClick={(e) => { e.stopPropagation(); setFixStatus(''); setFixReason(''); setFixModal(b); }} className="btn btn-xs btn-ghost" title="Correct a wrongly-set status">Fix Status</button>}
+                      {canFixStatus && <button onClick={(e) => { e.stopPropagation(); setFixStatus(''); setFixReason(''); setFixModal(b); }} className="btn btn-xs btn-ghost" title="Correct a wrongly-set status">Fix Status</button>}</div>
                     </td>
                   </tr>
                 ))}
@@ -207,7 +209,7 @@ export default function AdminBookingsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <div className="modal-header">
               <h3>Fix Status — {fixModal.booking_number}</h3>
-              <button className="modal-close" onClick={() => setFixModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setFixModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: 12 }}>
@@ -261,19 +263,19 @@ export default function AdminBookingsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 720 }}>
             <div className="modal-header">
               <h3>Booking <span style={{ fontFamily: 'monospace', color: 'var(--forest)' }}>#{bookingDetail?.booking_number}</span></h3>
-              <button className="modal-close" onClick={() => setSelectedId(null)}><IconX size={20} /></button>
+              <button className="modal-close" aria-label="Close" onClick={() => setSelectedId(null)}><IconX size={20} /></button>
             </div>
             <div className="modal-body">
               {isDetailLoading ? <div className="skeleton" style={{ height: 400, width: '100%', borderRadius: 12 }} /> : bookingDetail ? (
                 <div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 16, marginBottom: 24 }}>
                     <div className="card" style={{ padding: 12, background: 'var(--bg)', border: 'none' }}>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>STATUS</div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>STATUS</div>
                       <span className={`badge ${BOOKING_STATUS_BADGE(bookingDetail.status)}`}>{bookingStatusLabel(bookingDetail.status)}</span>
                     </div>
                     <div className="card" style={{ padding: 12, background: 'var(--bg)', border: 'none' }}>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>SCHEDULED SLOT</div>
-                      <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>SCHEDULED SLOT</div>
+                      <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
                         <IconCalendar size={14} />
                         {new Date(bookingDetail.scheduled_date).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
                         <span style={{ color: 'var(--gold-deep)' }}> at {fmtTime(bookingDetail.scheduled_time)}</span>
@@ -285,18 +287,18 @@ export default function AdminBookingsPage() {
                       )}
                     </div>
                     <div className="card" style={{ padding: 12, background: 'var(--bg)', border: 'none' }}>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>TOTAL AMOUNT</div>
-                      <div style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--forest)' }}>₹{bookingDetail.total_amount?.toLocaleString('en-IN')}</div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>TOTAL AMOUNT</div>
+                      <div style={{ fontWeight: 600, fontSize: '1.2rem', color: 'var(--forest)' }}>₹{bookingDetail.total_amount?.toLocaleString('en-IN')}</div>
                     </div>
                   </div>
 
                   <div className="stack-sm" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
                     <div>
-                      <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Customer Details</h4>
+                      <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Customer Details</h4>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                        <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--forest-light)', color: 'var(--forest)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>{bookingDetail.customer?.name?.charAt(0)}</div>
+                        <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--forest-light)', color: 'var(--forest)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600 }}>{bookingDetail.customer?.name?.charAt(0)}</div>
                         <div>
-                          <div style={{ fontWeight: 700 }}>{bookingDetail.customer?.name}</div>
+                          <div style={{ fontWeight: 600 }}>{bookingDetail.customer?.name}</div>
                           <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>+91 {bookingDetail.customer?.phone}</div>
                         </div>
                       </div>
@@ -306,12 +308,12 @@ export default function AdminBookingsPage() {
                       </div>
                     </div>
                     <div>
-                      <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Gardener Details</h4>
+                      <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Gardener Details</h4>
                       {bookingDetail.gardener ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><IconUser size={24} style={{ color: 'var(--text-muted)' }} /></div>
                           <div>
-                            <div style={{ fontWeight: 700 }}>{bookingDetail.gardener.name}</div>
+                            <div style={{ fontWeight: 600 }}>{bookingDetail.gardener.name}</div>
                             <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>+91 {bookingDetail.gardener.phone}</div>
                           </div>
                         </div>
@@ -325,7 +327,7 @@ export default function AdminBookingsPage() {
 
                   {bookingDetail.customer_notes && (
                     <div style={{ marginTop: 24, padding: 16, background: 'var(--bg)', borderRadius: 16 }}>
-                      <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Customer Notes</h5>
+                      <h5 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>Customer Notes</h5>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'start', color: 'var(--text)', fontSize: '0.85rem', fontStyle: 'italic' }}>
                         <IconMessageCircle size={16} /> &ldquo;{bookingDetail.customer_notes}&rdquo;
                       </div>
@@ -338,7 +340,7 @@ export default function AdminBookingsPage() {
 
                   {bookingDetail.status === 'cancelled' && (bookingDetail.cancellation_reason || bookingDetail.cancellationReason) && (
                     <div style={{ marginTop: 24, padding: 16, background: 'var(--bg)', borderRadius: 16 }}>
-                      <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--error)', textTransform: 'uppercase', marginBottom: 8 }}>Cancellation Reason</h5>
+                      <h5 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--error)', marginBottom: 8 }}>Cancellation Reason</h5>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'start', color: 'var(--text)', fontSize: '0.85rem', fontStyle: 'italic' }}>
                         <IconMessageCircle size={16} /> &ldquo;{bookingDetail.cancellation_reason || bookingDetail.cancellationReason}&rdquo;
                       </div>
@@ -347,12 +349,12 @@ export default function AdminBookingsPage() {
 
                   {bookingDetail.rating && (
                     <div style={{ marginTop: 24, padding: 16, border: '1px solid var(--border)', borderRadius: 16 }}>
-                      <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Customer Feedback</h4>
+                      <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Customer Feedback</h4>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                         <div style={{ display: 'flex', gap: 2 }}>
                           {Array(5).fill(0).map((_, i) => <IconStar key={i} size={18} fill={i < bookingDetail.rating ? 'var(--gold)' : 'none'} stroke={i < bookingDetail.rating ? 'var(--gold)' : 'var(--text-muted)'} />)}
                         </div>
-                        <span style={{ fontWeight: 700, fontSize: '1.2rem' }}>{bookingDetail.rating}/5</span>
+                        <span style={{ fontWeight: 600, fontSize: '1.2rem' }}>{bookingDetail.rating}/5</span>
                       </div>
                       {bookingDetail.review && <p style={{ marginTop: 8, fontSize: '0.9rem', color: 'var(--text)' }}>{bookingDetail.review}</p>}
                     </div>
@@ -361,11 +363,11 @@ export default function AdminBookingsPage() {
                   {/* Service Proof Section */}
                   {(bookingDetail.before_image || bookingDetail.after_image) && (
                     <div style={{ marginTop: 24, padding: 16, background: 'var(--bg)', borderRadius: 16 }}>
-                      <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12, letterSpacing: 1 }}>📸 Service Proof</h4>
+                      <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Service Proof</h4>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                         {bookingDetail.before_image && (
                           <div>
-                            <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4, textTransform: 'uppercase' }}>Before</div>
+                            <div style={{ fontSize: '0.65rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>Before</div>
                             <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border)', aspectRatio: '1/1' }}>
                               <img src={bookingDetail.before_image} alt="Before" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                             </div>
@@ -373,7 +375,7 @@ export default function AdminBookingsPage() {
                         )}
                         {bookingDetail.after_image && (
                           <div>
-                            <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4, textTransform: 'uppercase' }}>After</div>
+                            <div style={{ fontSize: '0.65rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>After</div>
                             <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border)', aspectRatio: '1/1' }}>
                               <img src={bookingDetail.after_image} alt="After" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                             </div>
@@ -387,7 +389,7 @@ export default function AdminBookingsPage() {
                   <VisitReportSection bookingId={bookingDetail.id} />
 
                   <div style={{ marginTop: 24, padding: '20px 0', borderTop: '1.5px solid var(--border)' }}>
-                    <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 20, letterSpacing: 1 }}>Service Activity Logs</h4>
+                    <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 20 }}>Service Activity Logs</h4>
                     <div style={{ position: 'relative', paddingLeft: 28 }}>
                       <div style={{ position: 'absolute', left: 7, top: 4, bottom: 4, width: 2, background: 'var(--border)' }} />
                       {[
@@ -406,13 +408,13 @@ export default function AdminBookingsPage() {
                           <div style={{ position: 'absolute', left: -25, top: 4, width: 10, height: 10, borderRadius: '50%', background: 'var(--forest)', border: '2.5px solid #fff', boxShadow: '0 0 0 1px var(--forest)' }} />
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                             <div>
-                              <div style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text)' }}>{e.label}</div>
+                              <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text)' }}>{e.label}</div>
                               {e.status === 'assigned' && bookingDetail.gardener && (
                                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>Assigned to {bookingDetail.gardener.name}</div>
                               )}
                             </div>
                             <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--forest)' }}>{new Date(e.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--forest)' }}>{new Date(e.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                               <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{new Date(e.time).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</div>
                             </div>
                           </div>
@@ -471,11 +473,11 @@ function VisitReportSection({ bookingId }: { bookingId: number }) {
 
   return (
     <div style={{ marginTop: 24, padding: 16, background: 'var(--bg)', borderRadius: 16 }}>
-      <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 16, letterSpacing: 1 }}>Visit Report</h4>
+      <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 16 }}>Visit Report</h4>
 
       {Object.entries(photoGroups).map(([type, group]) => (
         <div key={type} style={{ marginBottom: 16 }}>
-          <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6, textTransform: 'uppercase' }}>{humanize(type)} Photos</div>
+          <div style={{ fontSize: '0.65rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>{humanize(type)} Photos</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: 10 }}>
             {group.map((p: any, i: number) => (
               <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" title={p.taken_at ? new Date(p.taken_at).toLocaleString('en-IN') : 'Open photo'}
@@ -489,7 +491,7 @@ function VisitReportSection({ bookingId }: { bookingId: number }) {
 
       {healthReports.length > 0 && (
         <div style={{ marginBottom: 16 }}>
-          <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6, textTransform: 'uppercase' }}>Plant Health</div>
+          <div style={{ fontSize: '0.65rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Plant Health</div>
           {healthReports.map((h: any, i: number) => (
             <div key={i} style={{ padding: '10px 0', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -497,7 +499,7 @@ function VisitReportSection({ bookingId }: { bookingId: number }) {
                   <span key={j} className="badge badge-orange">{humanize(c)}</span>
                 ))}
                 {h.photo_url && (
-                  <a href={h.photo_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--forest)' }}>View photo</a>
+                  <a href={h.photo_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--forest)' }}>View photo</a>
                 )}
                 {h.created_at && (
                   <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginLeft: 'auto' }}>
@@ -513,7 +515,7 @@ function VisitReportSection({ bookingId }: { bookingId: number }) {
 
       {materials.length > 0 && (
         <div style={{ marginBottom: 16 }}>
-          <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6, textTransform: 'uppercase' }}>Materials Used</div>
+          <div style={{ fontSize: '0.65rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Materials Used</div>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
             <tbody>
               {materials.map((m: any, i: number) => (
@@ -529,7 +531,7 @@ function VisitReportSection({ bookingId }: { bookingId: number }) {
 
       {lead && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Lead Captured</div>
+          <div style={{ fontSize: '0.65rem', fontWeight: 600, color: 'var(--text-muted)' }}>Lead Captured</div>
           <span className="badge badge-forest">{humanize(lead.type)}</span>
           {lead.status && <span className={`badge badge-${lead.status === 'approved' ? 'green' : lead.status === 'rejected' ? 'red' : 'yellow'}`}>{lead.status}</span>}
           {lead.note && <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>"{lead.note}"</span>}
@@ -574,11 +576,11 @@ function ReassignModal({
       <div className="modal-box" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3>Reassign Booking</h3>
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <button className="modal-close" aria-label="Close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginBottom: 16 }}>
-            <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--forest)' }}>{booking.booking_number}</span> · Current: {booking.gardener?.name ?? 'Unassigned'}
+            <span style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--forest)' }}>{booking.booking_number}</span> · Current: {booking.gardener?.name ?? 'Unassigned'}
           </p>
           <div className="form-group" style={{ position: 'relative' }}>
             <label>Select New Gardener *</label>
@@ -592,7 +594,7 @@ function ReassignModal({
               ))}
             </select>
             {loading && <div style={{ position: 'absolute', right: 40, top: 38 }}><div className="spin-sm" /></div>}
-            {isBusy && <div style={{ color: 'var(--error)', fontSize: '0.75rem', fontWeight: 700, marginTop: 4 }}>⚠️ This gardener is busy at {booking.scheduled_time} (± 2h)</div>}
+            {isBusy && <div style={{ color: 'var(--error)', fontSize: '0.75rem', fontWeight: 600, marginTop: 4 }}>This gardener is busy at {booking.scheduled_time} (± 2h)</div>}
           </div>
           <div className="form-group">
             <label>Reason (optional)</label>

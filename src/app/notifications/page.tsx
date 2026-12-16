@@ -57,7 +57,7 @@ export default function NotificationsPage() {
               <input 
                 type="text" 
                 className="input" 
-                placeholder="e.g. 🌧️ Service Update: Heavy Rain Expected"
+                placeholder="e.g. Service Update: Heavy Rain Expected"
                 value={form.title}
                 onChange={e => setForm({ ...form, title: e.target.value })}
                 required
@@ -127,7 +127,7 @@ export default function NotificationsPage() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div className="card" style={{ padding: 20, background: 'var(--bg)', border: 'none' }}>
-            <h3 style={{ fontSize: '0.9rem', fontWeight: 800, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ fontSize: '0.9rem', fontWeight: 600, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
               <IconInfoCircle size={18} color="var(--forest)" />
               How it works
             </h3>
@@ -139,7 +139,7 @@ export default function NotificationsPage() {
           </div>
 
           <div className="card" style={{ padding: 20, borderColor: 'var(--warning-light)', background: 'rgba(245, 158, 11, 0.03)' }}>
-            <h3 style={{ fontSize: '0.9rem', fontWeight: 800, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, color: '#b45309' }}>
+            <h3 style={{ fontSize: '0.9rem', fontWeight: 600, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, color: '#b45309' }}>
               <IconAlertTriangle size={18} />
               Best Practices
             </h3>

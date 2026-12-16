@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { Doughnut, Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js';
 import AdminLayout from '@/components/AdminLayout';
+import { useUrlSearch } from '@/lib/useUrlSearch';
 import { AdminAPI } from '@/lib/api';
 import { usePerms } from '@/lib/perms';
 
@@ -67,6 +68,7 @@ export default function LeadsPage() {
   const [assigneeFilter, setAssigneeFilter] = useState<string>('all'); // 'all' | 'none' | a sales person's name
   const [editAssigned, setEditAssigned] = useState('');
   const [search, setSearch] = useState('');
+  useUrlSearch(q => { setSearch(q); });
   // Date range: presets + custom from/to. Applies to KPIs, charts and table.
   const [preset, setPreset] = useState<'all' | 'today' | '7d' | 'month' | 'lastmonth' | 'custom'>('all');
   const [fromDate, setFromDate] = useState('');
@@ -354,8 +356,8 @@ export default function LeadsPage() {
       <AdminLayout>
         <h1 className="page-title">Leads</h1>
         <div style={{ ...card, maxWidth: 560, marginTop: 16, textAlign: 'center', padding: '36px 28px' }}>
-          <div style={{ fontSize: '2rem', marginBottom: 10 }}>⏰</div>
-          <div style={{ fontWeight: 800, fontSize: '1.05rem', marginBottom: 8 }}>Check in to see your leads</div>
+          
+          <div style={{ fontWeight: 600, fontSize: '1.05rem', marginBottom: 8 }}>Check in to see your leads</div>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', lineHeight: 1.6, marginBottom: 18 }}>
             Your leads unlock after you check in for the day — use the <strong>Check in</strong> button at the
             top of the panel. Heads up: leads not checked in on by <strong>11:30 AM</strong> are shared out
@@ -378,12 +380,12 @@ export default function LeadsPage() {
               {sync?.at ? <>Last sync {fmtDT(new Date(sync.at).toISOString())}{sync.ok === false ? '' : ` · ${sync.total} rows`}.</> : null}</span>
             {connection && (
               <span style={{
-                fontSize: '0.68rem', fontWeight: 700, borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap',
+                fontSize: '0.68rem', fontWeight: 600, borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap',
                 background: connection === 'private' ? '#dcfce7' : '#fef3c7',
                 color: connection === 'private' ? '#15803d' : '#b45309',
-              }}>{connection === 'private' ? '🔒 Private connection' : 'Link-shared sheet'}</span>
+              }}>{connection === 'private' ? 'Private connection' : 'Link-shared sheet'}</span>
             )}
-            {liveSheetUrl && <a href={liveSheetUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 700 }}>Open sheet ↗</a>}
+            {liveSheetUrl && <a href={liveSheetUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>Open sheet ↗</a>}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -402,7 +404,7 @@ export default function LeadsPage() {
       )}
       {showConfig && (
         <div style={{ ...card, marginBottom: 16 }}>
-          <div style={{ fontWeight: 700, marginBottom: 10 }}>How the panel reads the lead sheet</div>
+          <div style={{ fontWeight: 600, marginBottom: 10 }}>How the panel reads the lead sheet</div>
           <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
             <button className={`btn btn-sm ${configMode === 'private' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setConfigMode('private')}>Private sheet (recommended)</button>
             <button className={`btn btn-sm ${configMode === 'link' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setConfigMode('link')}>Link-shared sheet</button>
@@ -512,9 +514,9 @@ function doGet(e) {
           <div key={k.label} style={{ ...card, padding: '14px 16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
               <span style={{ width: 8, height: 8, borderRadius: 99, background: k.dot, flexShrink: 0 }} />
-              <span style={{ fontSize: '0.67rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{k.label}</span>
+              <span style={{ fontSize: '0.67rem', fontWeight: 600, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{k.label}</span>
             </div>
-            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: k.alert ? '#b91c1c' : 'var(--text)', marginTop: 4, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>{k.value ?? 0}</div>
+            <div style={{ fontSize: '1.65rem', fontWeight: 600, color: k.alert ? '#b91c1c' : 'var(--text)', marginTop: 4, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>{k.value ?? 0}</div>
             {k.sub && <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 2 }}>{k.sub}</div>}
           </div>
         ))}
@@ -528,7 +530,7 @@ function doGet(e) {
       <div className="leads-charts">
         {/* Daily volume — thin rounded bars, one hue, recessive grid */}
         <div style={{ ...card, minWidth: 0 }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 2 }}>Lead volume</div>
+          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2 }}>Lead volume</div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
             {preset === 'all' ? 'Last 30 days' : perDay.caption === 'per month' ? 'Monthly' : 'Daily'} · {perDay.values.reduce((s, v) => s + v, 0)} leads
           </div>
@@ -563,7 +565,7 @@ function doGet(e) {
 
         {/* Pipeline — donut with centre total + HTML legend with counts */}
         <div style={{ ...card, minWidth: 0 }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 2 }}>Pipeline</div>
+          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2 }}>Pipeline</div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>Where every lead stands</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
             <div style={{ position: 'relative', width: 168, height: 168, flexShrink: 0, margin: '0 auto' }}>
@@ -588,8 +590,8 @@ function doGet(e) {
                 }}
               />
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text)', lineHeight: 1 }}>{counts.all}</div>
-                <div style={{ fontSize: '0.64rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginTop: 3 }}>Leads</div>
+                <div style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--text)', lineHeight: 1 }}>{counts.all}</div>
+                <div style={{ fontSize: '0.64rem', fontWeight: 600, color: 'var(--text-muted)', marginTop: 3 }}>Leads</div>
               </div>
             </div>
             <div style={{ flex: 1, minWidth: 150, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -597,7 +599,7 @@ function doGet(e) {
                 <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', opacity: counts[s.key] ? 1 : 0.4 }}>
                   <span style={{ width: 9, height: 9, borderRadius: 3, background: s.color, flexShrink: 0 }} />
                   <span style={{ flex: 1, color: 'var(--text-2)', fontWeight: 600 }}>{s.label}</span>
-                  <span style={{ fontWeight: 700, color: 'var(--text)', fontVariantNumeric: 'tabular-nums' }}>{counts[s.key] || 0}</span>
+                  <span style={{ fontWeight: 600, color: 'var(--text)', fontVariantNumeric: 'tabular-nums' }}>{counts[s.key] || 0}</span>
                   <span style={{ width: 38, textAlign: 'right', color: 'var(--text-muted)', fontSize: '0.72rem', fontVariantNumeric: 'tabular-nums' }}>
                     {counts.all ? Math.round(((counts[s.key] || 0) / counts.all) * 100) : 0}%
                   </span>
@@ -611,7 +613,7 @@ function doGet(e) {
       {/* Sources — thin horizontal bars, labels in ink, one hue */}
       {topGroups.labels.length > 0 && (
         <div style={{ ...card, marginBottom: 16 }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 12 }}>{topGroups.label}</div>
+          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>{topGroups.label}</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
             {topGroups.labels.map((label, i) => {
               const max = Math.max(...topGroups.values, 1);
@@ -622,7 +624,7 @@ function doGet(e) {
                   <div style={{ flex: 1, height: 14, background: 'rgba(0,0,0,0.04)', borderRadius: 4, overflow: 'hidden' }}>
                     <div style={{ width: `${Math.max((v / max) * 100, 2)}%`, height: '100%', background: '#03411a', borderRadius: 4, transition: 'width 0.4s ease' }} />
                   </div>
-                  <span style={{ width: 34, fontSize: '0.8rem', fontWeight: 700, color: 'var(--text)', fontVariantNumeric: 'tabular-nums' }}>{v}</span>
+                  <span style={{ width: 34, fontSize: '0.8rem', fontWeight: 600, color: 'var(--text)', fontVariantNumeric: 'tabular-nums' }}>{v}</span>
                 </div>
               );
             })}
@@ -658,7 +660,7 @@ function doGet(e) {
             <thead>
               <tr style={{ background: 'var(--bg-muted, #f6f7f6)', textAlign: 'left' }}>
                 {['Date', 'Name', 'Phone', 'City', 'Interested in', 'Source', 'Status', 'Assigned to', 'Follow-up', 'Handled by', ''].map(h => (
-                  <th key={h} style={{ padding: '11px 14px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
+                  <th key={h} style={{ padding: '11px 14px', fontSize: '0.68rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -673,13 +675,13 @@ function doGet(e) {
                 return (
                   <tr key={l.id} onClick={() => openLead(l)} style={{ borderTop: '1px solid var(--border)', cursor: 'pointer' }}>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', color: 'var(--text-muted)' }}>{fmtDT(leadDate(l))}</td>
-                    <td style={{ padding: '11px 14px', fontWeight: 700 }}>{l.name || '—'}</td>
+                    <td style={{ padding: '11px 14px', fontWeight: 600 }}>{l.name || '—'}</td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>{l.phone || '—'}</td>
                     <td style={{ padding: '11px 14px' }}>{l.city || '—'}</td>
                     <td style={{ padding: '11px 14px', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.service || '—'}</td>
                     <td style={{ padding: '11px 14px' }}>{l.source || '—'}</td>
                     <td style={{ padding: '11px 14px' }}>
-                      <span style={{ background: m.bg, color: m.color, fontWeight: 700, fontSize: '0.72rem', borderRadius: 999, padding: '4px 10px', whiteSpace: 'nowrap' }}>{m.label}</span>
+                      <span style={{ background: m.bg, color: m.color, fontWeight: 600, fontSize: '0.72rem', borderRadius: 999, padding: '4px 10px', whiteSpace: 'nowrap' }}>{m.label}</span>
                     </td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: l.assigned_to_name ? 600 : 500, color: l.assigned_to_name ? 'var(--text-2, #3f3f46)' : 'var(--text-muted)' }}
                       title={l.assigned_to_name ? `Assigned to ${l.assigned_to_name}${l.assigned_by_name ? ` by ${l.assigned_by_name}` : ' (auto)'}${l.assigned_at ? ` · ${fmtDT(l.assigned_at)}` : ''}` : 'Not assigned yet'}>
@@ -715,8 +717,8 @@ function doGet(e) {
               <div style={{ padding: '18px 22px 14px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                    <h2 style={{ fontWeight: 800, fontSize: '1.15rem', lineHeight: 1.2 }}>{selected.name || 'Lead'}</h2>
-                    <span style={{ background: sm.bg, color: sm.color, fontWeight: 700, fontSize: '0.7rem', borderRadius: 999, padding: '3px 10px' }}>{sm.label}</span>
+                    <h2 style={{ fontWeight: 600, fontSize: '1.15rem', lineHeight: 1.2 }}>{selected.name || 'Lead'}</h2>
+                    <span style={{ background: sm.bg, color: sm.color, fontWeight: 600, fontSize: '0.7rem', borderRadius: 999, padding: '3px 10px' }}>{sm.label}</span>
                   </div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginTop: 4 }}>
                     {fmtDT(leadDate(selected))}{selected.city ? ` · ${selected.city}` : ''}
@@ -729,11 +731,11 @@ function doGet(e) {
                 {selected.phone && (
                   <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                     <a href={`tel:+91${selected.phone}`} title={`Call ${selected.phone}`}
-                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 999, border: '1.5px solid var(--border)', fontSize: '0.76rem', fontWeight: 700, color: 'var(--forest)', whiteSpace: 'nowrap' }}>
-                      📞 {selected.phone}
+                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 999, border: '1.5px solid var(--border)', fontSize: '0.76rem', fontWeight: 600, color: 'var(--forest)', whiteSpace: 'nowrap' }}>
+                      {selected.phone}
                     </a>
                     <a href={`https://wa.me/91${selected.phone}`} target="_blank" rel="noopener noreferrer" title="Open WhatsApp chat"
-                      style={{ display: 'flex', alignItems: 'center', padding: '7px 13px', borderRadius: 999, background: '#dcfce7', fontSize: '0.76rem', fontWeight: 700, color: '#15803d', whiteSpace: 'nowrap' }}>
+                      style={{ display: 'flex', alignItems: 'center', padding: '7px 13px', borderRadius: 999, background: '#dcfce7', fontSize: '0.76rem', fontWeight: 600, color: '#15803d', whiteSpace: 'nowrap' }}>
                       WhatsApp
                     </a>
                   </div>
@@ -744,7 +746,7 @@ function doGet(e) {
 
               {/* Scrollable body */}
               <div style={{ padding: '18px 22px', overflowY: 'auto', flex: 1, minHeight: 0 }}>
-                <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 8 }}>Status</div>
+                <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>Status</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 18 }}>
                   {STATUSES.map(s => {
                     const active = editStatus === s.key;
@@ -753,7 +755,7 @@ function doGet(e) {
                         onClick={() => setEditStatus(s.key)}
                         disabled={updateMut.isPending}
                         style={{
-                          padding: '9px 6px', borderRadius: 11, cursor: 'pointer', fontWeight: 700, fontSize: '0.78rem',
+                          padding: '9px 6px', borderRadius: 11, cursor: 'pointer', fontWeight: 600, fontSize: '0.78rem',
                           fontFamily: 'inherit', transition: 'all 0.15s',
                           background: active ? s.color : '#fff',
                           color: active ? '#fff' : s.color,
@@ -794,13 +796,13 @@ function doGet(e) {
 
                 {rawFields.length > 0 && (
                   <div style={{ background: 'var(--bg-muted, #f6f7f6)', borderRadius: 14, padding: '14px 16px' }}>
-                    <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 6 }}>From the sheet</div>
+                    <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>From the sheet</div>
                     {rawFields.map(([k, v], i) => (
                       <div key={k} style={{ display: 'flex', gap: 12, padding: '7px 0', borderTop: i === 0 ? 'none' : '1px dashed var(--border)', fontSize: '0.8rem', alignItems: 'baseline' }}>
                         <span style={{ width: 130, flexShrink: 0, color: 'var(--text-muted)', fontWeight: 600 }}>{k}</span>
                         {/^https?:\/\//.test(String(v)) ? (
                           <a href={String(v)} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600, color: 'var(--forest)', wordBreak: 'break-all' }}>
-                            {/maps\.google|google\.[a-z.]+\/maps/.test(String(v)) ? '📍 Open location in Maps' : String(v)}
+                            {/maps\.google|google\.[a-z.]+\/maps/.test(String(v)) ? 'Open location in Maps' : String(v)}
                           </a>
                         ) : (
                           <span style={{ fontWeight: 600, wordBreak: 'break-word', color: 'var(--text)' }}>{String(v)}</span>

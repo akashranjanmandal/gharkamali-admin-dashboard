@@ -37,6 +37,8 @@ const OPS_NAV = [
   { href: '/account',           icon: 'gardeners',  label: 'My Account & Security' },
 ];
 
+export const SUPERVISOR_NAV = [{ section: 'Supervisor', items: NAV }, { section: 'Operations', items: OPS_NAV }];
+
 export default function SupervisorSidebar({ open, onClose }: { open?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
   const { user, logout } = useAdmin();
@@ -44,14 +46,14 @@ export default function SupervisorSidebar({ open, onClose }: { open?: boolean; o
   return (
     <aside className={`admin-sidebar${open ? ' open' : ''}`}>
       <div className="sidebar-logo">
-        <div className="sidebar-logo-icon" style={{ background: 'rgba(76,57,171,0.18)' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c7b8ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <div className="sidebar-logo-icon" style={{ background: '#3b2a8c' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="sidebar-logo-text">GKM Supervisor</div>
-          <div style={{ fontSize: '0.62rem', color: 'var(--text-faint)', fontWeight: 500, letterSpacing: '0.04em' }}>Team management</div>
+          <div style={{ fontSize: '0.62rem', color: 'var(--text-faint)', fontWeight: 500 }}>Team management</div>
         </div>
         {onClose && (
           <button onClick={onClose} className="sidebar-close-btn" aria-label="Close menu" style={{ marginLeft: 'auto' }}>
@@ -61,17 +63,15 @@ export default function SupervisorSidebar({ open, onClose }: { open?: boolean; o
       </div>
 
       <nav className="sidebar-nav">
-        <div className="sidebar-section">Supervisor</div>
-        {[{ title: 'Supervisor', items: NAV }, { title: 'Operations', items: OPS_NAV }].map(group => (
-          <div key={group.title}>
-            {group.title !== 'Supervisor' && <div className="sidebar-section">{group.title}</div>}
+        {SUPERVISOR_NAV.map(group => (
+          <div key={group.section}>
+            <div className="sidebar-section">{group.section}</div>
             {group.items.map(item => {
               const active = pathname === item.href || pathname.startsWith(item.href + '/');
               return (
                 <Link key={item.href} href={item.href} className={`sidebar-link ${active ? 'active' : ''}`} onClick={onClose}>
                   <span className="sidebar-icon">{icons[item.icon]}</span>
                   <span>{item.label}</span>
-                  {active && <span style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: '#c7b8ff', flexShrink: 0 }} />}
                 </Link>
               );
             })}
@@ -79,19 +79,15 @@ export default function SupervisorSidebar({ open, onClose }: { open?: boolean; o
         ))}
       </nav>
 
-      <div style={{ padding: '14px 16px', borderTop: '1px solid var(--border)', marginTop: 'auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'linear-gradient(135deg, #3b2a8c, #4c39ab)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: '0.9rem', flexShrink: 0, border: '2px solid var(--border)' }}>{user?.name?.[0]?.toUpperCase() ?? 'S'}</div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.82rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text)' }}>{user?.name ?? 'Supervisor'}</div>
-            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>{user?.role ?? 'supervisor'}</div>
-          </div>
-        </div>
-        <button onClick={logout}
-          style={{ width: '100%', padding: '8px 12px', borderRadius: 10, background: 'rgba(220,38,38,0.06)', color: 'var(--error)', border: '1px solid rgba(220,38,38,0.12)', fontFamily: 'var(--font)', fontWeight: 600, fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
-          {icons.logout}
-          Sign Out
-        </button>
+      <div className="sidebar-user">
+        <Link href="/account" onClick={onClose} title="My account and security">
+          <span className="sidebar-avatar" style={{ background: '#3b2a8c' }}>{(user?.name ?? 'S').charAt(0).toUpperCase()}</span>
+          <span style={{ minWidth: 0 }}>
+            <strong>{user?.name ?? 'Supervisor'}</strong>
+            <small>{user?.role ?? 'supervisor'}</small>
+          </span>
+        </Link>
+        <button type="button" onClick={logout} aria-label="Sign out" title="Sign out">{icons.logout}</button>
       </div>
     </aside>
   );

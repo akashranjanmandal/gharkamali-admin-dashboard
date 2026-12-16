@@ -135,18 +135,18 @@ export default function AdminCouponsPage() {
           return (
             <div key={c.id} style={{ background: '#fff', borderRadius: 20, padding: 20, border: '1px solid var(--border)', opacity: c.is_active ? 1 : 0.6 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
-                <div style={{ fontWeight: 900, fontSize: '1.05rem', letterSpacing: '0.05em', color: 'var(--forest)', fontFamily: 'monospace' }}>{c.code}</div>
+                <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--forest)', fontFamily: 'monospace' }}>{c.code}</div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                  <span style={{ fontSize: '0.65rem', fontWeight: 800, padding: '3px 9px', borderRadius: 99, textTransform: 'uppercase', letterSpacing: '0.05em', background: 'rgba(37,99,235,0.1)', color: '#2563eb' }}>
+                  <span style={{ fontSize: '0.65rem', fontWeight: 600, padding: '3px 9px', borderRadius: 99, background: 'rgba(37,99,235,0.1)', color: '#2563eb' }}>
                     {appliesToLabel(c.applies_to)}
                   </span>
-                  <span style={{ fontSize: '0.65rem', fontWeight: 800, padding: '3px 9px', borderRadius: 99, textTransform: 'uppercase', letterSpacing: '0.05em', background: c.is_active ? 'rgba(22,163,74,0.1)' : 'rgba(0,0,0,0.06)', color: c.is_active ? '#16a34a' : 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '0.65rem', fontWeight: 600, padding: '3px 9px', borderRadius: 99, background: c.is_active ? 'rgba(22,163,74,0.1)' : 'rgba(0,0,0,0.06)', color: c.is_active ? '#16a34a' : 'var(--text-muted)' }}>
                     {c.is_active ? 'Active' : 'Inactive'}
                   </span>
                 </div>
               </div>
               {c.description && <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: 10 }}>{c.description}</p>}
-              <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--forest)', marginBottom: 12 }}>{discountLabel(c)}</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--forest)', marginBottom: 12 }}>{discountLabel(c)}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: '0.72rem', color: 'var(--text-2)', marginBottom: 14 }}>
                 {Number(c.min_order_amount) > 0 && <div>Min order: ₹{Number(c.min_order_amount).toLocaleString('en-IN')}</div>}
                 <div style={{ color: limitReached ? '#dc2626' : undefined }}>
@@ -168,11 +168,11 @@ export default function AdminCouponsPage() {
       {modal && (
         <div className="modal-overlay" onClick={() => setModal(null)}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxHeight: '90vh', overflowY: 'auto', padding: '24px 24px 28px' }}>
-            <h2 style={{ fontWeight: 800, fontSize: '1.2rem', marginBottom: 20 }}>{modal.new ? 'New Coupon' : 'Edit Coupon'}</h2>
+            <h2 style={{ fontWeight: 600, fontSize: '1.2rem', marginBottom: 20 }}>{modal.new ? 'New Coupon' : 'Edit Coupon'}</h2>
 
             <div className="form-group">
               <label style={lbl}>Coupon Code *</label>
-              <input className="input" value={form.code} onChange={e => f('code', e.target.value.toUpperCase())} placeholder="e.g. WELCOME10" style={{ textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }} />
+              <input className="input" value={form.code} onChange={e => f('code', e.target.value.toUpperCase())} placeholder="e.g. WELCOME10" style={{ fontWeight: 600 }} />
             </div>
 
             <div className="form-group">

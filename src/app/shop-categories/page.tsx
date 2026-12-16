@@ -93,7 +93,7 @@ export default function AdminShopCategoriesPage() {
                     <div style={{ width: 44, height: 44, background: 'var(--bg)', borderRadius: 8, border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-faint)', fontSize: '0.65rem' }}>No Image</div>
                   )}
                 </td>
-                <td style={{ fontWeight: 700, color: 'var(--text)' }}>{c.name}</td>
+                <td style={{ fontWeight: 600, color: 'var(--text)' }}>{c.name}</td>
                 <td style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{c.slug}</td>
                 <td>
                   {c.gst_rate != null
@@ -118,7 +118,7 @@ export default function AdminShopCategoriesPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 500 }}>
             <div className="modal-header">
               <h3>{modal.new ? 'Add Category' : 'Edit Category'}</h3>
-              <button className="modal-close" onClick={() => setModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-group">

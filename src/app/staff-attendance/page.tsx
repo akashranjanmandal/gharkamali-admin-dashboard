@@ -165,15 +165,15 @@ export default function StaffAttendancePage() {
             { label: 'Checked out', value: todayRows.filter(r => r.check_out).length, color: 'var(--text)' },
           ].map(k => (
             <div key={k.label} style={{ ...card, padding: '14px 18px' }}>
-              <div style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>{k.label}</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: k.color, marginTop: 2 }}>{k.value}</div>
+              <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)' }}>{k.label}</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: k.color, marginTop: 2 }}>{k.value}</div>
             </div>
           ))}
         </div>
       )}
       {rangeIncludesToday && absentToday.length > 0 && (
         <div style={{ ...card, padding: '12px 18px', marginBottom: 14, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#b45309' }}>Not checked in today:</span>
+          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#b45309' }}>Not checked in today:</span>
           {absentToday.map(u => (
             <span key={u.id} style={{ fontSize: '0.75rem', fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: '#fef3c7', color: '#b45309' }}>
               {u.name || `#${u.id}`} · {ROLE_LABEL[u.role] || u.role}
@@ -189,7 +189,7 @@ export default function StaffAttendancePage() {
             <thead>
               <tr style={{ background: 'var(--bg-muted, #f6f7f6)', textAlign: 'left' }}>
                 {['Date', 'Staff', 'Role', 'Check in', 'Check out', 'Hours', 'Note', ''].map(h => (
-                  <th key={h} style={{ padding: '11px 14px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
+                  <th key={h} style={{ padding: '11px 14px', fontSize: '0.68rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -205,7 +205,7 @@ export default function StaffAttendancePage() {
                   <td style={{ padding: '10px 14px', color: 'var(--text-muted)' }}>{ROLE_LABEL[r.user_role || ''] || r.user_role || '—'}</td>
                   <td style={{ padding: '10px 14px' }}>{fmtT(r.check_in)}</td>
                   <td style={{ padding: '10px 14px' }}>{r.check_in && !r.check_out && r.work_date === serverToday
-                    ? <span style={{ color: '#b45309', fontWeight: 700 }}>still in</span> : fmtT(r.check_out)}</td>
+                    ? <span style={{ color: '#b45309', fontWeight: 600 }}>still in</span> : fmtT(r.check_out)}</td>
                   <td style={{ padding: '10px 14px', whiteSpace: 'nowrap' }}>{hoursBetween(r.check_in, r.check_out) || '—'}</td>
                   <td style={{ padding: '10px 14px', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.note || undefined}>
                     {r.note || ''}{r.edited_by_name && <span style={{ marginLeft: 6, fontSize: '0.68rem', color: 'var(--text-muted)' }} title={`Corrected by ${r.edited_by_name}`}>✎ {r.edited_by_name}</span>}
@@ -226,7 +226,7 @@ export default function StaffAttendancePage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <div className="modal-header">
               <h3>{editing ? `${editing.user_name || 'Entry'} · ${fmtD(editing.work_date)}` : 'Add attendance entry'}</h3>
-              <button className="modal-close" onClick={() => { setEditing(null); setAdding(false); }}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => { setEditing(null); setAdding(false); }}>✕</button>
             </div>
             <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {adding && (

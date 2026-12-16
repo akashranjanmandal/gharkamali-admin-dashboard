@@ -45,9 +45,9 @@ export default function AddGardenerPage() {
           : filtered.map((p: any) => (
             <div key={p.id} className="card" style={{ padding: 18 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(135deg, #3b2a8c, #4c39ab)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1.1rem' }}>{p.user?.name?.[0]}</div>
+                <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#3b2a8c', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '1.1rem' }}>{p.user?.name?.[0]}</div>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{p.user?.name}</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>{p.user?.name}</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>+91 {p.user?.phone}</div>
                 </div>
               </div>

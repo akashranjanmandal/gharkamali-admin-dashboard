@@ -347,13 +347,13 @@ export default function CreateInvoicePage() {
   };
 
   const Label = ({ children }: { children: React.ReactNode }) => (
-    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>{children}</label>
+    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{children}</label>
   );
 
   return (
     <AdminLayout>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text)' }}>Create Invoice</h1>
+        <h1 style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text)' }}>Create Invoice</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: 4 }}>
           Generate an invoice for an on-demand visit, a plan, a shop-product sale, or a Green Makeover (quoted landscaping/setup services). Save it as a booking, a subscription, or just a standalone invoice for offline customers.
         </p>
@@ -377,7 +377,7 @@ export default function CreateInvoicePage() {
           <div className="form-group" style={{ marginBottom: 16 }}>
             <label>Payment Status</label>
             <div style={{ display: 'flex', gap: 8 }}>
-              {([['paid', '✅ Paid'], ['pending', '🕗 Unpaid / Pending']] as const).map(([v, label]) => (
+              {([['paid', 'Paid'], ['pending', 'Unpaid / Pending']] as const).map(([v, label]) => (
                 <button key={v} type="button" onClick={() => setPaymentStatus(v)}
                   className={`btn btn-sm ${paymentStatus === v ? (v === 'paid' ? 'btn-primary' : 'btn-danger') : 'btn-outline'}`}
                   style={{ flex: 1 }}>
@@ -451,7 +451,7 @@ export default function CreateInvoicePage() {
           {/* Product line editor — prices are GST-EXCLUSIVE, per-line GST rate */}
           {invoiceType === 'products' && (
             <div style={{ marginBottom: 20 }}>
-              <h4 style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: '8px 0 12px' }}>Products</h4>
+              <h4 style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', margin: '8px 0 12px' }}>Products</h4>
               <div style={{ marginBottom: 12 }}>
                 <Label>Add Product</Label>
                 <select className="input" value="" onChange={(e) => addProductLine(e.target.value)}>
@@ -501,7 +501,7 @@ export default function CreateInvoicePage() {
           {/* Green Makeover line editor — custom-priced services, PRE-GST amounts */}
           {invoiceType === 'makeover' && (
             <div style={{ marginBottom: 20 }}>
-              <h4 style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: '8px 0 12px' }}>Makeover Services</h4>
+              <h4 style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', margin: '8px 0 12px' }}>Makeover Services</h4>
               <div style={{ marginBottom: 12 }}>
                 <Label>Add Service</Label>
                 <select className="input" value="" onChange={(e) => addMakeoverService(e.target.value)}>
@@ -534,7 +534,7 @@ export default function CreateInvoicePage() {
             </div>
           )}
 
-          <h4 style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: '8px 0 12px' }}>Customer</h4>
+          <h4 style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', margin: '8px 0 12px' }}>Customer</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
             <div><Label>Name *</Label><input className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Customer name" /></div>
             <div>
@@ -556,7 +556,7 @@ export default function CreateInvoicePage() {
             </div>
           </div>
 
-          <h4 style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: '8px 0 12px' }}>
+          <h4 style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', margin: '8px 0 12px' }}>
             {invoiceType === 'products' ? 'Billing Address' : 'Service Details'}
           </h4>
           <div style={{ marginBottom: 12 }}><Label>{invoiceType === 'products' ? 'Address' : 'Service Address'}</Label><input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Full address" /></div>
@@ -639,8 +639,8 @@ export default function CreateInvoicePage() {
 
           {invoiceType !== 'products' && (
             <>
-              <h4 style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: '8px 0 12px' }}>Gardener (for booking)</h4>
-              <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+              <h4 style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', margin: '8px 0 12px' }}>Gardener (for booking)</h4>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
                 {(['none', 'auto', 'pick'] as const).map((m) => (
                   <button key={m} onClick={() => setAssignMode(m)} className={`btn btn-sm ${assignMode === m ? 'btn-primary' : 'btn-outline'}`} style={{ flex: 1 }}>
                     {m === 'none' ? 'Unassigned' : m === 'auto' ? 'Auto-assign' : 'Pick gardener'}
@@ -661,7 +661,7 @@ export default function CreateInvoicePage() {
           {/* Subscription visit scheduler — only for plans, capped at visits/month */}
           {invoiceType === 'plan' && selectedPlan && (
             <div style={{ marginTop: 20 }}>
-              <h4 style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: '0 0 6px' }}>
+              <h4 style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', margin: '0 0 6px' }}>
                 Schedule Visits (optional)
               </h4>
               <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 10 }}>
@@ -695,7 +695,7 @@ export default function CreateInvoicePage() {
               return (
                 <div style={{ marginBottom: 24, padding: 16, border: '1px solid var(--border)', borderRadius: 12, background: '#fff' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: 0 }}>Tax Invoice / GST</h4>
+                    <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', margin: 0 }}>Tax Invoice / GST</h4>
                     <span className="badge badge-forest">PREVIEW</span>
                   </div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 12 }}>
@@ -728,8 +728,8 @@ export default function CreateInvoicePage() {
                         <tr><td style={{ padding: '4px 0', color: 'var(--forest)' }}>IGST (per line rates)</td><td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--forest)' }}>{inr(productTotals.gst)}</td></tr>
                       )}
                       <tr style={{ borderTop: '1px solid var(--border)' }}>
-                        <td style={{ padding: '8px 0', fontWeight: 800 }}>Total Amount</td>
-                        <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--forest)', fontSize: '1rem' }}>{inr(productTotals.total)}</td>
+                        <td style={{ padding: '8px 0', fontWeight: 600 }}>Total Amount</td>
+                        <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--forest)', fontSize: '1rem' }}>{inr(productTotals.total)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -748,16 +748,16 @@ export default function CreateInvoicePage() {
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
             <button className="btn btn-outline" disabled={!!submitting} onClick={() => submit('invoice_only')}>
-              {submitting === 'invoice_only' ? 'Generating…' : '📄 Generate Invoice Only'}
+              {submitting === 'invoice_only' ? 'Generating…' : 'Generate Invoice Only'}
             </button>
             {invoiceType !== 'products' && (
               <button className="btn btn-primary" disabled={!!submitting} onClick={() => submit('booking')}>
-                {submitting === 'booking' ? 'Creating…' : '✅ Create Booking + Invoice'}
+                {submitting === 'booking' ? 'Creating…' : 'Create Booking + Invoice'}
               </button>
             )}
             {invoiceType === 'plan' && (
               <button className="btn btn-primary" disabled={!!submitting} onClick={() => submit('subscription')}>
-                {submitting === 'subscription' ? 'Creating…' : '🔁 Create Subscription + Invoice'}
+                {submitting === 'subscription' ? 'Creating…' : 'Create Subscription + Invoice'}
               </button>
             )}
           </div>

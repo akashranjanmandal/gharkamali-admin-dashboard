@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Line, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js';
 import AdminLayout from '@/components/AdminLayout';
+import Trend from '@/components/Trend';
 import { AdminAPI } from '@/lib/api';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler);
@@ -23,26 +24,8 @@ function StatusBadge({ s }: { s: string }) {
   return <span className={`badge ${m[s]||'badge-gray'}`}>{s?.replace(/_/g,' ')}</span>;
 }
 
-function StatCard({ label, value, icon, color = 'var(--forest)', sub, trend, href }: any) {
-  const body = (
-    <div className="stat-card" style={href ? { cursor: 'pointer', transition: 'transform 0.15s ease, box-shadow 0.15s ease' } : undefined}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
-        <div style={{ width: 44, height: 44, borderRadius: 13, background: `${color}14`, border: `1px solid ${color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', color }}>
-          {icon}
-        </div>
-        {trend != null && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', fontWeight: 700, color: trend >= 0 ? 'var(--success)' : 'var(--error)', background: trend >= 0 ? 'rgba(22,163,74,0.08)' : 'rgba(220,38,38,0.08)', padding: '3px 8px', borderRadius: 99 }}>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points={trend >= 0 ? "18 15 12 9 6 15" : "6 9 12 15 18 9"}/></svg>
-            {Math.abs(trend)}%
-          </div>
-        )}
-      </div>
-      <div style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', marginBottom: 8 }}>{label}</div>
-      <div style={{ fontSize: '1.9rem', fontWeight: 900, color, lineHeight: 1, letterSpacing: '-0.02em' }}>{value ?? '—'}</div>
-      {sub && <div style={{ fontSize: '0.72rem', color: 'var(--text-faint)', marginTop: 6, fontWeight: 500 }}>{sub}</div>}
-    </div>
-  );
-  return href ? <Link href={href} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>{body}</Link> : body;
+function Stat({ label, value, href, trend }: { label: string; value: any; href: string; trend?: number }) {
+  return <Link href={href} className="stat-cell"><span>{label}</span><strong>{value ?? '—'}<Trend value={trend} /></strong></Link>;
 }
 
 export default function AdminDashboardPage() {
@@ -70,34 +53,42 @@ export default function AdminDashboardPage() {
     datasets: [{ data: statusDist.map((s: any) => s.count ?? 0), backgroundColor: ['#03411a','#2563eb','#d97706','#16a34a','#808285','#dc2626'], borderWidth: 0, hoverOffset: 8 }],
   };
 
+  const num = (v: any) => v?.toLocaleString('en-IN');
+  const rupees = (v: any) => (v != null ? `₹${Number(v).toLocaleString('en-IN')}` : '—');
   const STATS = [
-    { label: 'Total Customers',   value: s?.totalCustomers?.toLocaleString('en-IN'),  icon: <IcUsers />,   color: 'var(--forest)', sub: 'All registered',      trend: 12, href: '/customers' },
-    { label: 'Active Gardeners',  value: s?.totalGardeners?.toLocaleString('en-IN'),  icon: <IcLeaf />,    color: '#2563eb',       sub: 'Currently active',    trend: 5,  href: '/gardeners' },
-    { label: 'Bookings Today',    value: s?.todayBookings?.toLocaleString('en-IN'),    icon: <IcCal />,     color: '#d97706',       sub: 'Scheduled visits',    trend: -2, href: '/bookings' },
-    { label: 'Revenue (30d)',     value: s?.totalRevenue != null ? `₹${Number(s.totalRevenue).toLocaleString('en-IN')}` : '—', icon: <IcCash />, color: '#16a34a', sub: 'Last 30 days', trend: 18, href: '/payments' },
-    { label: 'Offline Sales',     value: s?.manualSales != null ? `₹${Number(s.manualSales).toLocaleString('en-IN')}` : '—', icon: <IcCash />, color: '#b45309', sub: 'Paid manual invoices', href: '/manual-invoices' },
-    { label: 'Avg Rating',        value: an?.avgRating ? `${Number(an.avgRating).toFixed(1)}` : '—', icon: <IcStar />, color: 'var(--earth)', sub: 'Customer satisfaction', href: '/reviews' },
-    { label: 'Open Complaints',   value: openComplaints.length,                       icon: <IcAlert />,   color: '#dc2626',       sub: 'Need attention',        href: '/complaints' },
-    { label: 'Active Subs',       value: s?.activeSubscriptions?.toLocaleString('en-IN'), icon: <IcRefresh />, color: '#9333ea', sub: 'Recurring plans', href: '/subscriptions' },
-    { label: 'Pending Approvals', value: s?.pendingGardeners ?? 0,                    icon: <IcLeaf />,    color: '#0891b2',       sub: 'Gardeners waiting',     href: '/gardeners?status=pending' },
+    { label: 'Bookings today', value: num(s?.todayBookings), trend: -2, href: '/bookings' },
+    { label: 'Total revenue', value: rupees(s?.totalRevenue), trend: 18, href: '/payments' },
+    { label: 'Offline sales', value: rupees(s?.manualSales), href: '/manual-invoices' },
+    { label: 'Active subscriptions', value: num(s?.activeSubscriptions), href: '/subscriptions' },
+    { label: 'Customers', value: num(s?.totalCustomers), trend: 12, href: '/customers' },
+    { label: 'Active gardeners', value: num(s?.totalGardeners), trend: 5, href: '/gardeners' },
+    { label: 'Average rating', value: an?.avgRating ? Number(an.avgRating).toFixed(1) : '—', href: '/reviews' },
   ];
+  const todo = [
+    { n: openComplaints.length, one: 'open complaint', many: 'open complaints', href: '/complaints' },
+    { n: Number(s?.pendingGardeners ?? 0), one: 'gardener waiting for approval', many: 'gardeners waiting for approval', href: '/gardeners?status=pending' },
+  ].filter(t => t.n > 0);
 
   return (
     <AdminLayout>
       <div style={{ marginBottom: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 className="page-title">Dashboard</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: 4 }}>Welcome back! Here's what's happening today.</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: 4 }}>Today at a glance</p>
         </div>
         <Link href="/analytics" className="btn btn-secondary btn-sm" style={{ gap: 6 }}>
           View Analytics <IcChevron />
         </Link>
       </div>
 
-      {/* Stats Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 16, marginBottom: 24 }}>
-        {isLoading ? Array(8).fill(null).map((_,i) => <div key={i} className="skeleton" style={{ height: 130, borderRadius: 18 }} />) :
-          STATS.map((s, i) => <StatCard key={i} {...s} />)}
+      {todo.length > 0 && (
+        <div className="todo-strip">
+          {todo.map(t => <Link key={t.href} href={t.href}><strong>{t.n}</strong> {t.n === 1 ? t.one : t.many}<IcChevron /></Link>)}
+        </div>
+      )}
+
+      <div className="card stat-strip">
+        {isLoading ? STATS.map(x => <div key={x.label} className="stat-cell"><span>{x.label}</span><div className="skeleton" style={{ height: 26, width: 70 }} /></div>) : STATS.map(x => <Stat key={x.label} {...x} />)}
       </div>
 
       {/* Charts row */}
@@ -110,7 +101,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="card-body" style={{ height: 240 }}>
             {revenueChart.length > 0
-              ? <Line data={lineData} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c: any) => `₹${Number(c.raw).toLocaleString('en-IN')}` } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 10, family: 'Poppins' }, color: 'var(--text-muted)', maxRotation: 0 } }, y: { grid: { color: 'var(--border-light)' }, ticks: { font: { size: 10, family: 'Poppins' }, color: 'var(--text-muted)', callback: (v: any) => `₹${Number(v).toLocaleString('en-IN')}` } } } }} />
+              ? <Line data={lineData} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c: any) => `₹${Number(c.raw).toLocaleString('en-IN')}` } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 10, family: 'Geist, system-ui, sans-serif' }, color: '#646b61', maxRotation: 0 } }, y: { grid: { color: '#eef0ec' }, ticks: { font: { size: 10, family: 'Geist, system-ui, sans-serif' }, color: '#646b61', callback: (v: any) => `₹${Number(v).toLocaleString('en-IN')}` } } } }} />
               : <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 8 }}><IcCash /><span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No revenue data yet</span></div>}
           </div>
         </div>
@@ -119,7 +110,7 @@ export default function AdminDashboardPage() {
           <div className="card-header"><h2>Booking Status</h2></div>
           <div className="card-body" style={{ height: 240, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {statusDist.length > 0
-              ? <Doughnut data={doughnutData} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10, family: 'Poppins' }, padding: 10, boxWidth: 10 } } }, cutout: '65%' }} />
+              ? <Doughnut data={doughnutData} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10, family: 'Geist, system-ui, sans-serif' }, padding: 10, boxWidth: 10 } } }, cutout: '65%' }} />
               : <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No data</div>}
           </div>
         </div>
@@ -144,7 +135,7 @@ export default function AdminDashboardPage() {
                       <td style={{ fontWeight: 600 }}>{b.customer?.name ?? b.customer_name ?? '—'}</td>
                       <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                         {b.scheduled_date ? new Date(b.scheduled_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—'}
-                        {b.scheduled_time && <span style={{ color: 'var(--gold-deep)', fontWeight: 600 }}> at {b.scheduled_time}</span>}
+                        {b.scheduled_time && <> at {String(b.scheduled_time).slice(0, 5)}</>}
                       </td>
                       <td><StatusBadge s={b.status} /></td>
                     </tr>

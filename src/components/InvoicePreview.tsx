@@ -27,7 +27,7 @@ export default function InvoicePreview({
   return (
     <div style={{ marginBottom: 24, padding: 16, border: '1px solid var(--border)', borderRadius: 12, background: '#fff' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-        <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: 0 }}>Tax Invoice / GST</h4>
+        <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', margin: 0 }}>Tax Invoice / GST</h4>
         {statusLabel && <span className="badge badge-forest">{statusLabel}</span>}
       </div>
       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 12 }}>
@@ -36,7 +36,7 @@ export default function InvoicePreview({
 
       {/* minWidth: 0 overrides the global `table { min-width: 600px }` so the
           preview table can never stretch past its card (amounts stay inside). */}
-      <table style={{ width: '100%', minWidth: 0, borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+      <table data-nosort style={{ width: '100%', minWidth: 0, borderCollapse: 'collapse', fontSize: '0.85rem' }}>
         <tbody>
           {lines.map((l, i) => (
             <tr key={i}>
@@ -59,8 +59,8 @@ export default function InvoicePreview({
             <tr><td style={{ padding: '4px 0', color: 'var(--forest)' }}>IGST @ {gstRate}%</td><td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--forest)' }}>{inr(gst)}</td></tr>
           )}
           <tr style={{ borderTop: '1px solid var(--border)' }}>
-            <td style={{ padding: '8px 0', fontWeight: 800 }}>Total Amount</td>
-            <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--forest)', fontSize: '1rem' }}>{inr(total)}</td>
+            <td style={{ padding: '8px 0', fontWeight: 600 }}>Total Amount</td>
+            <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--forest)', fontSize: '1rem' }}>{inr(total)}</td>
           </tr>
         </tbody>
       </table>

@@ -71,8 +71,8 @@ export default function WalletAdminPage() {
 
   const KPI = ({ label, value, sub, color }: any) => (
     <div className="card" style={{ padding: '16px 20px', flex: '1 1 180px' }}>
-      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{label}</div>
-      <div style={{ fontSize: '1.3rem', fontWeight: 900, color: color || 'var(--forest)', marginTop: 4 }}>{value}</div>
+      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)' }}>{label}</div>
+      <div style={{ fontSize: '1.3rem', fontWeight: 600, color: color || 'var(--forest)', marginTop: 4 }}>{value}</div>
       {sub && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>{sub}</div>}
     </div>
   );
@@ -97,19 +97,19 @@ export default function WalletAdminPage() {
         <KPI label="Expired Unused" value={inr(s.expired_unused_paise)} sub="Breakage — never owed again" color="#9ca3af" />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 1fr) minmax(300px, 420px)', gap: 16, alignItems: 'start', marginBottom: 20 }}>
+      <div className="stack-md" style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 1fr) minmax(300px, 420px)', gap: 16, alignItems: 'start', marginBottom: 20 }}>
         {/* Cashback tiers */}
         <div className="card" style={{ padding: 20 }}>
-          <h3 style={{ fontWeight: 800, marginBottom: 4 }}>Cashback Tiers</h3>
+          <h3 style={{ fontWeight: 600, marginBottom: 4 }}>Cashback Tiers</h3>
           <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 14 }}>
             The highest tier at or below the paid order total applies. One cashback per order, credited when the payment succeeds.
           </p>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', fontWeight: 700, marginBottom: 12 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', fontWeight: 600, marginBottom: 12 }}>
             <input type="checkbox" checked={cfg.enabled !== false} onChange={(e) => setCfgEdit({ ...cfg, enabled: e.target.checked })} />
             Cashback programme enabled
           </label>
           {(cfg.tiers || []).map((t: any, i: number) => (
-            <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+            <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 8 }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', width: 70 }}>Order ≥ ₹</span>
               <input className="input" type="number" value={t.min_order} onChange={(e) => setTier(i, 'min_order', e.target.value)} style={{ width: 110 }} />
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>→ cashback ₹</span>
@@ -118,8 +118,8 @@ export default function WalletAdminPage() {
             </div>
           ))}
           <button className="btn btn-sm" style={{ marginBottom: 14 }} onClick={() => setCfgEdit({ ...cfg, tiers: [...(cfg.tiers || []), { min_order: '', cashback: '' }] })}>+ Add tier</button>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 14 }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>Cashback valid for</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 14 }}>
+            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Cashback valid for</span>
             <input className="input" type="number" value={cfg.validity_days} onChange={(e) => setCfgEdit({ ...cfg, validity_days: e.target.value })} style={{ width: 80 }} />
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>days from the day it is added</span>
           </div>
@@ -130,7 +130,7 @@ export default function WalletAdminPage() {
 
         {/* Manual credit */}
         {pp.create && <div className="card" style={{ padding: 20 }}>
-          <h3 style={{ fontWeight: 800, marginBottom: 4 }}>Give Wallet Credit</h3>
+          <h3 style={{ fontWeight: 600, marginBottom: 4 }}>Give Wallet Credit</h3>
           <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 14 }}>
             Goodwill / compensation credit to one customer. The note is kept on the ledger entry.
           </p>
@@ -144,7 +144,7 @@ export default function WalletAdminPage() {
 
       {/* Recent ledger credits */}
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '14px 20px', fontWeight: 800 }}>Recent Wallet Credits</div>
+        <div style={{ padding: '14px 20px', fontWeight: 600 }}>Recent Wallet Credits</div>
         <div style={{ overflowX: 'auto' }}>
           <table className="table">
             <thead><tr><th>Date</th><th>Customer</th><th>Type</th><th>Amount</th><th>Left</th><th>Expires</th><th>Note</th></tr></thead>
@@ -155,7 +155,7 @@ export default function WalletAdminPage() {
                   <td>{fmtDate(c.created_at ?? c.createdAt)}</td>
                   <td>{c.user?.name || `#${c.user_id}`}<div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{c.user?.phone}</div></td>
                   <td><span className={`badge ${TYPE_BADGE[c.type] || 'badge-gray'}`}>{c.type}</span></td>
-                  <td style={{ fontWeight: 700 }}>{inr(c.amount_paise)}</td>
+                  <td style={{ fontWeight: 600 }}>{inr(c.amount_paise)}</td>
                   <td>{inr(c.remaining_paise)}</td>
                   <td>{c.expires_at ? fmtDate(c.expires_at) : 'Never'}</td>
                   <td style={{ maxWidth: 280, fontSize: '0.78rem' }}>{c.note}</td>

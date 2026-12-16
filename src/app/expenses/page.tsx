@@ -90,7 +90,7 @@ export default function ExpensesPage() {
       </div>
 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-        <div className="card" style={{ padding: '12px 16px' }}><div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--text-muted)' }}>APPROVED + PAID (FILTERED)</div><div style={{ fontWeight: 900, fontSize: '1.15rem', color: 'var(--forest)' }}>{inr(totals.total_paise)}</div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{inr(totals.amount_paise)} + GST {inr(totals.gst_paise)}</div></div>
+        <div className="card" style={{ padding: '12px 16px' }}><div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)' }}>APPROVED + PAID (FILTERED)</div><div style={{ fontWeight: 600, fontSize: '1.15rem', color: 'var(--forest)' }}>{inr(totals.total_paise)}</div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{inr(totals.amount_paise)} + GST {inr(totals.gst_paise)}</div></div>
       </div>
 
       <div className="card" style={{ padding: 12, marginBottom: 14, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -124,7 +124,7 @@ export default function ExpensesPage() {
                     <td style={{ fontSize: '0.8rem' }}>{r.category}</td>
                     <td>{inr(r.amount_paise)}</td>
                     <td>{inr(r.gst_paise)}</td>
-                    <td style={{ fontWeight: 800 }}>{inr(r.total_paise)}</td>
+                    <td style={{ fontWeight: 600 }}>{inr(r.total_paise)}</td>
                     <td>
                       <span className={`badge badge-sm ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{r.status}</span>
                       {r.payment_reference && <div style={{ fontSize: '0.68rem', fontFamily: 'monospace', color: 'var(--text-muted)' }}>{r.payment_reference}</div>}
@@ -147,7 +147,7 @@ export default function ExpensesPage() {
       {form && (
         <div className="modal-overlay" onClick={() => setForm(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620 }}>
-            <div className="modal-header"><h3>{form.id ? 'Edit expense' : 'New expense / vendor bill'}</h3><button className="modal-close" onClick={() => setForm(null)}>✕</button></div>
+            <div className="modal-header"><h3>{form.id ? 'Edit expense' : 'New expense / vendor bill'}</h3><button className="modal-close" aria-label="Close" onClick={() => setForm(null)}>✕</button></div>
             <div className="modal-body">
               <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
                 {(['expense', 'vendor_bill'] as const).map((k) => <button key={k} className={`btn btn-sm ${form.kind === k ? 'btn-primary' : 'btn-outline'}`} onClick={() => setForm({ ...form, kind: k })}>{k === 'expense' ? 'Expense' : 'Vendor bill'}</button>)}
@@ -176,7 +176,7 @@ export default function ExpensesPage() {
       {payRow && (
         <div className="modal-overlay" onClick={() => setPayRow(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 420 }}>
-            <div className="modal-header"><h3>Mark paid — {inr(payRow.total_paise)}</h3><button className="modal-close" onClick={() => setPayRow(null)}>✕</button></div>
+            <div className="modal-header"><h3>Mark paid — {inr(payRow.total_paise)}</h3><button className="modal-close" aria-label="Close" onClick={() => setPayRow(null)}>✕</button></div>
             <div className="modal-body">
               <div className="form-group"><label>Payment reference (UTR / UPI id / cheque no.) *</label><input className="input" value={payRef} onChange={(e) => setPayRef(e.target.value)} style={{ fontFamily: 'monospace' }} /></div>
             </div>

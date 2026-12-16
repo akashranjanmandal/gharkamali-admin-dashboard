@@ -4,6 +4,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
+import { useUrlSearch } from '@/lib/useUrlSearch';
+import ImageCropper from '@/components/ImageCropper';
 import { AdminAPI } from '@/lib/api';
 import { v, firstError } from '@/lib/validators';
 import ExportButton from '@/components/ExportButton';
@@ -95,6 +97,7 @@ function downloadTemplate() {
 export default function AdminShopProductsPage() {
   const qc = useQueryClient();
   const [modal, setModal] = useState<any>(null);
+  const [cropping, setCropping] = useState<File | null>(null); // product photos are square in the app
   const [form, setForm] = useState<any>({});
   const [importModal, setImportModal] = useState(false);
   const [importRows, setImportRows] = useState<any[]>([]);
@@ -105,6 +108,7 @@ export default function AdminShopProductsPage() {
   const [period, setPeriod] = useState<Period>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const ctl = useTableControls(COLS);
+  useUrlSearch(q => ctl.setFilter('name', q));
   const pp = usePagePerms('shop');
 
   const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -290,6 +294,8 @@ export default function AdminShopProductsPage() {
         </div>
       </div>
 
+      <input className="input list-search" type="search" value={ctl.filters.name || ''} onChange={e => ctl.setFilter('name', e.target.value)} placeholder="Search products…" aria-label="Search products" />
+
       {/* Product Table */}
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <table className="admin-table">
@@ -325,17 +331,16 @@ export default function AdminShopProductsPage() {
                   </div>
                 </td>
                 <td>
-                  <div style={{ fontWeight: 700, color: 'var(--text)' }}>{p.name}</div>
+                  <div style={{ fontWeight: 600, color: 'var(--text)' }}>{p.name}</div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{p.badge || 'Standard Product'}</div>
                 </td>
                 <td><span className="badge badge-outline">{p.category?.name || 'Uncategorized'}</span></td>
                 <td>
-                  <div style={{ fontWeight: 800, color: 'var(--forest)' }}>₹{p.price}</div>
+                  <div style={{ fontWeight: 600, color: 'var(--forest)' }}>₹{p.price}</div>
                   {p.mrp && p.mrp > p.price && <div style={{ fontSize: '0.7rem', color: 'var(--text-faint)', textDecoration: 'line-through' }}>₹{p.mrp}</div>}
                 </td>
                 <td>
-                  <div style={{ fontWeight: 700, color: p.stock_quantity <= 5 ? '#dc2626' : 'var(--text)' }}>
-                    {p.stock_quantity <= 5 && <span style={{ marginRight: 4 }}>⚠️</span>}
+                  <div style={{ fontWeight: 600, color: p.stock_quantity <= 5 ? '#dc2626' : 'var(--text)' }}>
                     {p.stock_quantity} units
                   </div>
                 </td>
@@ -360,15 +365,15 @@ export default function AdminShopProductsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 640 }}>
             <div className="modal-header">
               <h3>{modal.new ? 'Add New Product' : 'Edit Product'}</h3>
-              <button className="modal-close" onClick={() => setModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-group"><label>Product Name *</label><input className="input" value={form.name || ''} onChange={e => f('name', e.target.value)} placeholder="e.g. Premium Potting Mix" /></div>
               <div className="form-group">
                 <label>Product Image</label>
-                <input type="file" className="input" onChange={e => f('image', e.target.files?.[0])} accept="image/*" />
+                <input type="file" className="input" onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) setCropping(file); }} accept="image/*" />
                 {form.images?.[0] && !form.image && <img src={form.images[0]} alt="Current" style={{ marginTop: 8, borderRadius: 8, height: 120, width: '100%', objectFit: 'cover', border: '1px solid var(--border)' }} />}
-                {form.image && <p style={{ fontSize: '0.75rem', marginTop: 4, color: 'var(--forest)' }}>New image selected: {form.image.name}</p>}
+                {form.image && <p style={{ fontSize: '0.75rem', marginTop: 4, color: 'var(--forest)' }}>New photo cropped and ready. Save to use it.</p>}
               </div>
               <div className="form-row">
                 <div className="form-group">
@@ -447,7 +452,7 @@ export default function AdminShopProductsPage() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {toArr(form.faqs).map((faq: any, i: number) => (
                       <div key={i} style={{ padding: '10px 14px', background: 'var(--bg)', borderRadius: 8, border: '1px solid var(--border)', position: 'relative' }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.82rem', color: 'var(--forest)', marginBottom: 4 }}>Q. {faq.q}</div>
+                        <div style={{ fontWeight: 600, fontSize: '0.82rem', color: 'var(--forest)', marginBottom: 4 }}>Q. {faq.q}</div>
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>A. {faq.a}</div>
                         <button type="button" onClick={() => removeFaq(i)} style={{ position: 'absolute', top: 8, right: 10, background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '1rem' }}>×</button>
                       </div>
@@ -460,7 +465,7 @@ export default function AdminShopProductsPage() {
               {/* Location-based availability */}
               <div className="form-group">
                 <label style={{ display:'flex', alignItems:'center', gap:8 }}>
-                  📍 Location Availability
+                  Location Availability
                   <span style={{ fontSize:'0.72rem', color:'var(--text-muted)', fontWeight:400 }}>(leave empty = available everywhere)</span>
                 </label>
                 {geoList.length === 0 ? (
@@ -503,15 +508,15 @@ export default function AdminShopProductsPage() {
         <div className="modal-overlay">
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 760 }}>
             <div className="modal-header">
-              <h3>📥 Import Products via Excel / CSV</h3>
-              <button className="modal-close" onClick={() => setImportModal(false)}>✕</button>
+              <h3>Import Products via Excel / CSV</h3>
+              <button className="modal-close" aria-label="Close" onClick={() => setImportModal(false)}>✕</button>
             </div>
             <div className="modal-body">
 
               {/* Step 1: Download template */}
               <div style={{ background: 'rgba(59,130,246,0.06)', border: '1px solid rgba(59,130,246,0.2)', borderRadius: 10, padding: '12px 16px', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#1d4ed8' }}>Step 1 — Download the template</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem', color: '#1d4ed8' }}>Step 1 — Download the template</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 3 }}>Fill in your products, then upload the file below. Supports <strong>.xlsx</strong>, <strong>.xls</strong> and <strong>.csv</strong>.</div>
                 </div>
                 <button onClick={downloadTemplate} className="btn btn-outline btn-sm" style={{ whiteSpace: 'nowrap' }}>⬇ Download Template</button>
@@ -519,7 +524,7 @@ export default function AdminShopProductsPage() {
 
               {/* Required columns info */}
               <div style={{ marginBottom: 16 }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6, textTransform: 'uppercase' }}>Expected Columns</div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Expected Columns</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {[
                     { col: 'name', req: true }, { col: 'price', req: true }, { col: 'category_name', req: false },
@@ -535,13 +540,13 @@ export default function AdminShopProductsPage() {
 
               {/* Step 2: Upload file */}
               <div style={{ marginBottom: 20 }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 8, textTransform: 'uppercase' }}>Step 2 — Upload your file</div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>Step 2 — Upload your file</div>
                 <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }} onChange={handleFilePick} />
                 <div
                   onClick={() => fileRef.current?.click()}
                   style={{ border: '2px dashed var(--border)', borderRadius: 10, padding: '28px 20px', textAlign: 'center', cursor: 'pointer', background: 'var(--bg)', transition: 'border-color 0.2s' }}
                 >
-                  <div style={{ fontSize: '2rem', marginBottom: 8 }}>📂</div>
+                  
                   <div style={{ fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>Click to select file</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>.xlsx, .xls, .csv accepted</div>
                 </div>
@@ -563,8 +568,8 @@ export default function AdminShopProductsPage() {
                 if (unknown.length === 0) return null;
                 return (
                   <div style={{ marginBottom: 16, border: '1px solid rgba(234,88,12,0.3)', background: 'rgba(234,88,12,0.06)', borderRadius: 10, padding: 14 }}>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#b45309', marginBottom: 4 }}>
-                      ⚠️ {unknown.length} unknown categor{unknown.length === 1 ? 'y' : 'ies'} found
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#b45309', marginBottom: 4 }}>
+                      {unknown.length} unknown categor{unknown.length === 1 ? 'y' : 'ies'} found
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 10 }}>
                       Map each unknown category to an existing one, or skip those rows. Import is disabled until every unknown category is resolved.
@@ -575,7 +580,7 @@ export default function AdminShopProductsPage() {
                         return (
                           <div key={name} style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 10, alignItems: 'center', background: '#fff', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px' }}>
                             <div>
-                              <div style={{ fontWeight: 700, color: 'var(--text)', fontSize: '0.85rem' }}>{name}</div>
+                              <div style={{ fontWeight: 600, color: 'var(--text)', fontSize: '0.85rem' }}>{name}</div>
                               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{count} row{count === 1 ? '' : 's'}</div>
                             </div>
                             <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>→</span>
@@ -596,7 +601,7 @@ export default function AdminShopProductsPage() {
                       })}
                     </div>
                     {unresolved.length === 0 && (
-                      <div style={{ fontSize: '0.75rem', color: '#15803d', fontWeight: 700, marginTop: 8 }}>✓ All categories resolved — you can import now.</div>
+                      <div style={{ fontSize: '0.75rem', color: '#15803d', fontWeight: 600, marginTop: 8 }}>✓ All categories resolved — you can import now.</div>
                     )}
                   </div>
                 );
@@ -606,7 +611,7 @@ export default function AdminShopProductsPage() {
               {importRows.length > 0 && !importResult && (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>Preview — {importRows.length} rows found</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>Preview — {importRows.length} rows found</div>
                     <button onClick={() => { setImportRows([]); setCategoryMap({}); if (fileRef.current) fileRef.current.value = ''; }} style={{ fontSize: '0.75rem', color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer' }}>✕ Clear</button>
                   </div>
                   <div style={{ overflowX: 'auto', borderRadius: 8, border: '1px solid var(--border)' }}>
@@ -640,17 +645,17 @@ export default function AdminShopProductsPage() {
                 <div style={{ borderRadius: 10, border: '1px solid var(--border)', overflow: 'hidden' }}>
                   <div style={{ padding: '12px 16px', background: importResult.failed === 0 ? 'rgba(34,197,94,0.08)' : 'rgba(234,179,8,0.08)', display: 'flex', gap: 24 }}>
                     <div style={{ textAlign: 'center' }}>
-                      <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#16a34a' }}>{importResult.created}</div>
+                      <div style={{ fontSize: '1.6rem', fontWeight: 600, color: '#16a34a' }}>{importResult.created}</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Imported</div>
                     </div>
                     <div style={{ textAlign: 'center' }}>
-                      <div style={{ fontSize: '1.6rem', fontWeight: 800, color: importResult.failed > 0 ? '#dc2626' : 'var(--text-muted)' }}>{importResult.failed}</div>
+                      <div style={{ fontSize: '1.6rem', fontWeight: 600, color: importResult.failed > 0 ? '#dc2626' : 'var(--text-muted)' }}>{importResult.failed}</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Failed</div>
                     </div>
                   </div>
                   {importResult.errors?.length > 0 && (
                     <div style={{ padding: '10px 16px', borderTop: '1px solid var(--border)' }}>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#dc2626', marginBottom: 6 }}>Failed rows:</div>
+                      <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#dc2626', marginBottom: 6 }}>Failed rows:</div>
                       {importResult.errors.map((e: any, i: number) => (
                         <div key={i} style={{ fontSize: '0.75rem', color: 'var(--text-muted)', padding: '3px 0', borderBottom: '1px dashed var(--border)' }}>
                           <strong>{e.row}</strong> — {e.reason}
@@ -681,7 +686,7 @@ export default function AdminShopProductsPage() {
                     {importLoading
                       ? `Importing ${importRows.length} products…`
                       : blockingUnknown
-                        ? '⚠ Resolve categories to enable import'
+                        ? 'Resolve categories to enable import'
                         : `⬆ Import ${importRows.length} Products`}
                   </button>
                 );
@@ -692,6 +697,10 @@ export default function AdminShopProductsPage() {
             </div>
           </div>
         </div>
+      )}
+      {cropping && (
+        <ImageCropper photo={cropping} aspect={1} outWidth={1200} background="#ffffff" title="Fit product photo"
+          onCancel={() => setCropping(null)} onDone={file => { f('image', file); setCropping(null); }} />
       )}
     </AdminLayout>
   );

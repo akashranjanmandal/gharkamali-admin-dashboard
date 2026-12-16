@@ -527,6 +527,16 @@ export const AdminAPI = {
   createBanner: (form: FormData) => req('/admin/banners', { method: 'POST', body: form }),
   updateBanner: (id: number, form: FormData) => req(`/admin/banners/${id}`, { method: 'PUT', body: form }),
   deleteBanner: (id: number) => req(`/admin/banners/${id}`, { method: 'DELETE' }),
+  bannerLinkOptions: (): Promise<{ pages: { value: string; label: string }[]; services: { value: string; label: string }[] }> => req('/admin/banners/link-options'),
+  // Public shop lists, so a marketing role without the Shop module can link to them.
+  bannerProducts: () => req('/shop/products?limit=500', { auth: false }),
+  bannerCategories: () => req('/shop/categories', { auth: false }),
+  // The uncropped photo behind a saved banner.
+  bannerPhoto: async (id: number, shape: string): Promise<Blob> => {
+    const res = await fetch(`${API_BASE}/admin/banners/${id}/photo?shape=${shape}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    if (!res.ok) throw new ApiError('The saved photo could not be opened. Use “Change photo” to upload it again.', res.status);
+    return res.blob();
+  },
 
   // Taglines
   taglines: () => req('/admin/taglines'),

@@ -89,10 +89,10 @@ export default function HsnMasterPage() {
                   !shown.length ? <tr><td colSpan={9} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 40 }}>No codes</td></tr> :
                   shown.map((r: any) => (
                     <tr key={r.id} style={{ opacity: r.is_active ? 1 : 0.5 }}>
-                      <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{r.code}</td>
+                      <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{r.code}</td>
                       <td style={{ fontSize: '0.82rem' }}>{r.description}</td>
                       <td><span className={`badge badge-sm ${r.kind === 'service' ? 'badge-blue' : 'badge-gray'}`}>{r.kind === 'service' ? 'SAC' : 'HSN'}</span></td>
-                      <td style={{ fontWeight: 700 }}>{r.gst_rate == null ? '—' : `${Number(r.gst_rate)}%`}</td>
+                      <td style={{ fontWeight: 600 }}>{r.gst_rate == null ? '—' : `${Number(r.gst_rate)}%`}</td>
                       <td style={{ fontSize: '0.78rem' }}>{r.unit || '—'}</td>
                       <td style={{ fontSize: '0.7rem', fontFamily: 'monospace', maxWidth: 200 }}>{r.applies_to || '—'}</td>
                       <td style={{ fontSize: '0.7rem', color: 'var(--text-muted)', maxWidth: 200 }}>{r.keywords || '—'}</td>
@@ -142,7 +142,7 @@ export default function HsnMasterPage() {
       {form && (
         <div className="modal-overlay" onClick={() => setForm(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 600 }}>
-            <div className="modal-header"><h3>{form.id ? `Edit ${form.code}` : 'New HSN / SAC code'}</h3><button className="modal-close" onClick={() => setForm(null)}>✕</button></div>
+            <div className="modal-header"><h3>{form.id ? `Edit ${form.code}` : 'New HSN / SAC code'}</h3><button className="modal-close" aria-label="Close" onClick={() => setForm(null)}>✕</button></div>
             <div className="modal-body">
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
                 <div className="form-group"><label>Code *</label><input className="input" inputMode="numeric" maxLength={8} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.replace(/\D/g, '') })} style={{ fontFamily: 'monospace' }} /></div>

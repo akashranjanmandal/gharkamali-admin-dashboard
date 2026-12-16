@@ -77,8 +77,8 @@ export default function AdminLoginPage() {
 
   const isSup = role === 'supervisor';
   const gradient = isSup
-    ? 'linear-gradient(150deg, #2c1d6b 0%, #3b2a8c 55%, #4c39ab 100%)'
-    : 'linear-gradient(150deg, #02340f 0%, #03411a 55%, #054d20 100%)';
+    ? '#3b2a8c'
+    : '#03411a';
   const accent = isSup ? '#4c39ab' : 'var(--forest)';
 
   return (
@@ -94,7 +94,7 @@ export default function AdminLoginPage() {
               <path d="M12 7c-1.5 1.5-2 3-2 4 0 1.5 1 2.5 2 3 1-.5 2-1.5 2-3 0-1-.5-2.5-2-4z" fill="#edcf87"/>
             </svg>
           </div>
-          <div style={{ fontWeight: 800, fontSize: '1.3rem', color: '#fff' }}>GKM {isSup ? 'Supervisor' : 'Admin'}</div>
+          <div style={{ fontWeight: 600, fontSize: '1.3rem', color: '#fff' }}>GKM {isSup ? 'Supervisor' : 'Admin'}</div>
           <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.82rem', marginTop: 4 }}>{isSup ? 'Supervisor Portal' : 'Management Dashboard'}</div>
         </div>
 
@@ -118,7 +118,7 @@ export default function AdminLoginPage() {
             <button
               type="button"
               onClick={() => setRole('admin')}
-              style={{ position: 'relative', zIndex: 1, flex: 1, padding: '10px 0', background: 'transparent', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', color: role === 'admin' ? '#fff' : 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, transition: 'color 0.25s' }}
+              style={{ position: 'relative', zIndex: 1, flex: 1, padding: '10px 0', background: 'transparent', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', color: role === 'admin' ? '#fff' : 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, transition: 'color 0.25s' }}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               Admin
@@ -126,14 +126,14 @@ export default function AdminLoginPage() {
             <button
               type="button"
               onClick={() => setRole('supervisor')}
-              style={{ position: 'relative', zIndex: 1, flex: 1, padding: '10px 0', background: 'transparent', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', color: role === 'supervisor' ? '#fff' : 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, transition: 'color 0.25s' }}
+              style={{ position: 'relative', zIndex: 1, flex: 1, padding: '10px 0', background: 'transparent', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', color: role === 'supervisor' ? '#fff' : 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, transition: 'color 0.25s' }}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               Supervisor
             </button>
           </div>
 
-          <h1 style={{ fontWeight: 800, fontSize: '1.5rem', marginBottom: 24, letterSpacing: '-0.02em' }}>Sign In</h1>
+          <h1 style={{ fontWeight: 600, fontSize: '1.5rem', marginBottom: 24, letterSpacing: '-0.02em' }}>Sign In</h1>
           <div className="form-group">
             <label className="form-label">Phone Number</label>
             <div style={{ display: 'flex', border: '1.5px solid var(--border)', borderRadius: 10, overflow: 'hidden', background: 'var(--bg)', transition: 'border-color 0.2s' }}
@@ -141,14 +141,14 @@ export default function AdminLoginPage() {
               onBlurCapture={e => (e.currentTarget.style.borderColor = 'var(--border)')}>
               <div style={{ padding: '9px 12px', fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-2)', borderRight: '1.5px solid var(--border)', background: 'var(--bg-subtle)', whiteSpace: 'nowrap' }}>+91</div>
               <input type="tel" inputMode="numeric" maxLength={10} value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g,''))} placeholder="9999999999" onKeyDown={e => e.key === 'Enter' && document.getElementById('pass-input')?.focus()}
-                style={{ flex: 1, padding: '9px 12px', border: 'none', background: 'transparent', outline: 'none', fontFamily: 'Poppins', fontSize: '0.9rem' }} autoFocus />
+                style={{ flex: 1, padding: '9px 12px', border: 'none', background: 'transparent', outline: 'none', fontFamily: 'inherit', fontSize: '0.9rem' }} autoFocus />
             </div>
           </div>
           <div className="form-group">
             <label className="form-label">Password</label>
             <div style={{ position: 'relative' }}>
               <input id="pass-input" type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter password" onKeyDown={e => e.key === 'Enter' && handleLogin()}
-                style={{ width: '100%', padding: '9px 42px 9px 12px', background: 'var(--bg)', border: '1.5px solid var(--border)', borderRadius: 10, fontFamily: 'Poppins', fontSize: '0.9rem', outline: 'none' }}
+                style={{ width: '100%', padding: '9px 42px 9px 12px', background: 'var(--bg)', border: '1.5px solid var(--border)', borderRadius: 10, fontFamily: 'inherit', fontSize: '0.9rem', outline: 'none' }}
                 onFocus={e => (e.target.style.borderColor = accent)} onBlur={e => (e.target.style.borderColor = 'var(--border)')} />
               <button onClick={() => setShowPass(s => !s)} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '1rem' }}>
                 {showPass
@@ -163,14 +163,14 @@ export default function AdminLoginPage() {
               <input id="totp-input" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={totp}
                 onChange={e => setTotp(e.target.value.replace(/\D/g, '').slice(0, 6))} onKeyDown={e => e.key === 'Enter' && handleLogin()}
                 placeholder="6-digit code"
-                style={{ width: '100%', padding: '9px 12px', background: 'var(--bg)', border: '1.5px solid var(--border)', borderRadius: 10, fontFamily: 'Poppins', fontSize: '1.1rem', letterSpacing: '0.3em', outline: 'none' }} />
+                style={{ width: '100%', padding: '9px 12px', background: 'var(--bg)', border: '1.5px solid var(--border)', borderRadius: 10, fontFamily: 'inherit', fontSize: '1.1rem', outline: 'none' }} />
               <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 6 }}>
                 Two-factor login is on for this account. Lost your phone? Ask the Super Admin to reset it.
               </p>
             </div>
           )}
           <button onClick={handleLogin} disabled={loading}
-            style={{ width: '100%', padding: '12px', borderRadius: 99, background: accent, color: '#fff', border: 'none', fontFamily: 'Poppins', fontWeight: 700, fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8, opacity: loading ? 0.7 : 1, transition: 'background 0.3s' }}>
+            style={{ width: '100%', padding: '12px', borderRadius: 99, background: accent, color: '#fff', border: 'none', fontFamily: 'inherit', fontWeight: 600, fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8, opacity: loading ? 0.7 : 1, transition: 'background 0.3s' }}>
             {loading ? <><div style={{ width: 18, height: 18, borderRadius: '50%', border: '2.5px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', animation: 'spin 0.7s linear infinite' }} /> Signing in...</> : <>Sign in as {isSup ? 'Supervisor' : 'Admin'} →</>}
           </button>
           {!isSup ? (

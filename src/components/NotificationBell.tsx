@@ -60,7 +60,7 @@ export default function NotificationBell() {
             position: 'absolute', top: -2, right: -2,
             minWidth: 16, height: 16, borderRadius: 99,
             background: '#dc2626', color: '#fff',
-            fontSize: '0.6rem', fontWeight: 700,
+            fontSize: '0.6rem', fontWeight: 600,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             padding: '0 4px', border: '2px solid #fff',
           }}>
@@ -82,7 +82,7 @@ export default function NotificationBell() {
             padding: '14px 16px', borderBottom: '1px solid var(--border)',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           }}>
-            <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text)' }}>Notifications</span>
+            <span style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text)' }}>Notifications</span>
             <span style={{ fontSize: '0.72rem', color: 'var(--text-faint)' }}>This session only</span>
           </div>
 

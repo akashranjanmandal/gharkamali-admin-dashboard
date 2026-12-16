@@ -85,7 +85,7 @@ export default function CityPagesAdmin() {
       {/* ── Global Template Editor ─────────────────────────────── */}
       <div className="card" style={{ marginBottom: 24 }}>
         <div className="card-header">
-          <h2>🌍 Global City SEO Template</h2>
+          <h2>Global City SEO Template</h2>
           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Used by every city page. Use <code>{'{city}'}</code> as a placeholder.</span>
         </div>
         <div className="card-body stack-md" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 20 }}>
@@ -108,16 +108,16 @@ export default function CityPagesAdmin() {
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Live preview</div>
+            <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>Live preview</div>
             <div className="form-group">
               <label>Preview city</label>
               <input className="input" value={previewCity} onChange={e => setPreviewCity(e.target.value)} placeholder="e.g. Noida" />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14, background: '#fff', fontSize: '0.82rem', lineHeight: 1.55 }}>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>&lt;title&gt;</div>
-              <div style={{ fontWeight: 700, color: 'var(--forest)', marginBottom: 10 }}>{render(tpl.title, previewCity)}</div>
+              <div style={{ fontWeight: 600, color: 'var(--forest)', marginBottom: 10 }}>{render(tpl.title, previewCity)}</div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>&lt;h1&gt;</div>
-              <div style={{ fontWeight: 700, marginBottom: 10 }}>{render(tpl.h1, previewCity)}</div>
+              <div style={{ fontWeight: 600, marginBottom: 10 }}>{render(tpl.h1, previewCity)}</div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>meta description</div>
               <div style={{ color: 'var(--text-muted)', marginBottom: 10 }}>{render(tpl.meta_description, previewCity)}</div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>about text</div>

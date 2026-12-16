@@ -93,7 +93,7 @@ export default function BlockedDatesPage() {
 
         {/* Upcoming blocked dates */}
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', fontWeight: 700, fontSize: '0.9rem' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: '0.9rem' }}>
             Upcoming blocked dates {upcoming.length > 0 && <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>({upcoming.length})</span>}
           </div>
           {isLoading ? (
@@ -104,7 +104,7 @@ export default function BlockedDatesPage() {
             </div>
           ) : upcoming.map(d => (
             <div key={d.date} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 20px', borderBottom: '1px solid var(--border)' }}>
-              <span style={{ fontWeight: 700, fontSize: '0.88rem', minWidth: 180 }}>{fmt(d.date)}</span>
+              <span style={{ fontWeight: 600, fontSize: '0.88rem', minWidth: 180 }}>{fmt(d.date)}</span>
               <span style={{ flex: 1, color: 'var(--text-muted)', fontSize: '0.82rem' }}>{d.reason || '—'}</span>
               {pp.edit && <button className="btn btn-sm btn-outline" onClick={() => window.confirm(`Reopen bookings on ${fmt(d.date)}?`) && removeDate(d.date)} disabled={saveMut.isPending}>
                 Unblock
@@ -116,7 +116,7 @@ export default function BlockedDatesPage() {
         {/* Past dates, kept for reference */}
         {past.length > 0 && (
           <div className="card" style={{ padding: 0, overflow: 'hidden', marginTop: 20, opacity: 0.7 }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)', fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               Past blocked dates ({past.length})
             </div>
             {past.slice(-20).reverse().map(d => (

@@ -136,11 +136,11 @@ export default function ExportButton({ filename, fetchAll, mapRow, mapRows, date
           boxShadow: '0 12px 32px rgba(0,0,0,0.12)', overflow: 'hidden', padding: '6px 0',
         }}>
           <div style={{ display: 'flex', gap: 6, padding: '4px 14px 8px', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Format</span>
+            <span style={{ fontSize: '0.62rem', fontWeight: 600, color: 'var(--text-muted)' }}>Format</span>
             {(['xlsx', 'csv'] as const).map(f => (
               <button key={f} onClick={() => setFormat(f)}
                 style={{
-                  padding: '3px 10px', borderRadius: 99, fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer',
+                  padding: '3px 10px', borderRadius: 99, fontSize: '0.68rem', fontWeight: 600, cursor: 'pointer',
                   border: '1.5px solid ' + (format === f ? 'var(--forest)' : 'var(--border)'),
                   background: format === f ? 'var(--forest)' : '#fff', color: format === f ? '#fff' : 'var(--text-muted)',
                 }}>
@@ -148,10 +148,10 @@ export default function ExportButton({ filename, fetchAll, mapRow, mapRows, date
               </button>
             ))}
           </div>
-          <button style={item} onClick={exportAll} onMouseEnter={e => (e.currentTarget.style.background = 'var(--forest-light)')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>📄 All entries</button>
-          <button style={item} onClick={exportThisMonth} onMouseEnter={e => (e.currentTarget.style.background = 'var(--forest-light)')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>🗓 This month</button>
-          <button style={item} onClick={exportLastMonth} onMouseEnter={e => (e.currentTarget.style.background = 'var(--forest-light)')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>🗓 Last month</button>
-          <button style={item} onClick={exportThisYear} onMouseEnter={e => (e.currentTarget.style.background = 'var(--forest-light)')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>📅 This year</button>
+          <button style={item} onClick={exportAll} onMouseEnter={e => (e.currentTarget.style.background = 'var(--forest-light)')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>All entries</button>
+          <button style={item} onClick={exportThisMonth} onMouseEnter={e => (e.currentTarget.style.background = 'var(--forest-light)')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>This month</button>
+          <button style={item} onClick={exportLastMonth} onMouseEnter={e => (e.currentTarget.style.background = 'var(--forest-light)')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>Last month</button>
+          <button style={item} onClick={exportThisYear} onMouseEnter={e => (e.currentTarget.style.background = 'var(--forest-light)')} onMouseLeave={e => (e.currentTarget.style.background = 'none')}>This year</button>
           <div style={{ borderTop: '1px solid var(--border)', margin: '6px 0' }} />
           <div style={{ padding: '4px 14px 8px', display: 'flex', gap: 6, alignItems: 'center' }}>
             <input type="month" value={month} onChange={e => setMonth(e.target.value)}
@@ -164,7 +164,7 @@ export default function ExportButton({ filename, fetchAll, mapRow, mapRows, date
             <button className="btn btn-sm btn-outline" onClick={exportCustomYear}>Go</button>
           </div>
           <div style={{ padding: '0 14px 10px' }}>
-            <div style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', margin: '2px 0 4px' }}>Custom range</div>
+            <div style={{ fontSize: '0.62rem', fontWeight: 600, color: 'var(--text-muted)', margin: '2px 0 4px' }}>Custom range</div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               <input type="date" value={from} max={to || todayStr} onChange={e => setFrom(e.target.value)}
                 style={{ flex: 1, minWidth: 0, padding: '6px 8px', border: '1.5px solid var(--border)', borderRadius: 8, fontFamily: 'inherit', fontSize: '0.72rem' }} />

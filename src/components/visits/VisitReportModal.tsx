@@ -20,7 +20,7 @@ const reportNotesSource = (rep: any) => ({
   completed_tasks: rep?.completed_tasks ?? rep?.booking?.completed_tasks,
 });
 
-const label = (t: string) => <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>{t}</div>;
+const label = (t: string) => <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>{t}</div>;
 const askReason = (msg: string): string | null => {
   const r = window.prompt(msg);
   if (r === null) return null;
@@ -32,7 +32,7 @@ function PhotoStrip({ title, photos, onToggle, busy }: { title: string; photos: 
   if (!photos?.length) return null;
   return (
     <div style={{ marginBottom: 10 }}>
-      <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6 }}>
+      <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>
         {title} ({photos.length})
       </div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -165,7 +165,7 @@ export default function VisitReportModal({ visit, onClose }: { visit: any; onClo
       <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 860, width: '95%', maxHeight: '90vh', overflow: 'auto' }}>
         <div className="modal-header">
           <h3>Visit report — {visit.booking_number}</h3>
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <button className="modal-close" aria-label="Close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           {/* Actions + view switch */}
@@ -320,7 +320,7 @@ export default function VisitReportModal({ visit, onClose }: { visit: any; onClo
                     <tbody>
                       {au.checklist_versions.map((v: any) => (
                         <tr key={v.id}>
-                          <td style={{ fontWeight: 700 }}>v{v.version}</td>
+                          <td style={{ fontWeight: 600 }}>v{v.version}</td>
                           <td style={{ whiteSpace: 'nowrap' }}>{fmtIST(v.created_at || v.createdAt)}</td>
                           <td>{titleCase(v.saved_role) || '—'}</td>
                           <td style={{ fontSize: '0.74rem' }}>
@@ -340,11 +340,11 @@ export default function VisitReportModal({ visit, onClose }: { visit: any; onClo
             trailLoading || !tr ? <div className="skeleton" style={{ height: 120 }} /> : (
               <>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, marginBottom: 16 }}>
-                  <div>{label('TRAVEL KM')}<div style={{ fontWeight: 700 }}>{tr.travel_km != null ? `${tr.travel_km} km` : '—'}</div></div>
-                  <div>{label('KM DURING SERVICE')}<div style={{ fontWeight: 700 }}>{tr.service_km != null ? `${tr.service_km} km` : '—'}</div></div>
-                  <div>{label('MAX SPEED')}<div style={{ fontWeight: 700 }}>{tr.max_speed_kmh != null ? `${tr.max_speed_kmh} km/h` : '—'}</div></div>
-                  <div>{label('GPS STATUS')}<div style={{ fontWeight: 700 }}>{titleCase(tr.gps_status) || '—'}</div></div>
-                  <div>{label('POINTS')}<div style={{ fontWeight: 700 }}>{(tr.points || []).length}</div></div>
+                  <div>{label('TRAVEL KM')}<div style={{ fontWeight: 600 }}>{tr.travel_km != null ? `${tr.travel_km} km` : '—'}</div></div>
+                  <div>{label('KM DURING SERVICE')}<div style={{ fontWeight: 600 }}>{tr.service_km != null ? `${tr.service_km} km` : '—'}</div></div>
+                  <div>{label('MAX SPEED')}<div style={{ fontWeight: 600 }}>{tr.max_speed_kmh != null ? `${tr.max_speed_kmh} km/h` : '—'}</div></div>
+                  <div>{label('GPS STATUS')}<div style={{ fontWeight: 600 }}>{titleCase(tr.gps_status) || '—'}</div></div>
+                  <div>{label('POINTS')}<div style={{ fontWeight: 600 }}>{(tr.points || []).length}</div></div>
                 </div>
                 {(tr.flags || []).length > 0 && (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
@@ -445,7 +445,7 @@ export default function VisitReportModal({ visit, onClose }: { visit: any; onClo
               {(rep.booking?.rating != null || rep.booking?.review) && (
                 <div className="card" style={{ padding: 12, marginBottom: 18, background: 'var(--bg)' }}>
                   {label('CUSTOMER RATING')}
-                  <div style={{ fontWeight: 700 }}>{rep.booking?.rating != null ? `${rep.booking.rating} / 5` : '—'}</div>
+                  <div style={{ fontWeight: 600 }}>{rep.booking?.rating != null ? `${rep.booking.rating} / 5` : '—'}</div>
                   {rep.booking?.review && <div style={{ fontSize: '0.84rem', marginTop: 4 }}>&ldquo;{rep.booking.review}&rdquo;</div>}
                   {Array.isArray(rep.booking?.rating_tags) && rep.booking.rating_tags.length > 0 && (
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>

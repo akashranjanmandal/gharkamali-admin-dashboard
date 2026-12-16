@@ -82,12 +82,12 @@ export default function FaqsPage() {
                     <td>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
                         {pp.edit && <button onClick={() => moveOrder(f, 'up')} className="btn-icon" style={{ width: 24, height: 24 }}><IconChevronUp size={14} /></button>}
-                        <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{f.display_order}</span>
+                        <span style={{ fontWeight: 600, fontSize: '0.8rem' }}>{f.display_order}</span>
                         {pp.edit && <button onClick={() => moveOrder(f, 'down')} className="btn-icon" style={{ width: 24, height: 24 }}><IconChevronDown size={14} /></button>}
                       </div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: 4 }}>{f.question}</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 4 }}>{f.question}</div>
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{f.answer}</div>
                     </td>
                     <td>
@@ -123,7 +123,7 @@ export default function FaqsPage() {
           <div className="modal-box" style={{ maxWidth: 650 }} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3>{modal.new ? 'Add New FAQ' : 'Edit FAQ'}</h3>
-              <button className="modal-close" onClick={() => setModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-group">

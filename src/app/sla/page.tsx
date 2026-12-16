@@ -64,7 +64,7 @@ export default function SLAPage() {
       </div>
       <div className="stack-md" style={{display:'grid',gridTemplateColumns:'1fr 2fr',gap:20}}>
         <div className="card">
-          <div className="card-header"><h2 style={{fontWeight:700,fontSize:'0.95rem'}}>SLA Configuration</h2>{pp.edit && <button onClick={()=>{setConfig(configRaw||{});setEditConfig(e=>!e);}} className="btn btn-sm btn-outline">{editConfig?'Cancel':'Edit'}</button>}</div>
+          <div className="card-header"><h2 style={{fontWeight: 600,fontSize:'0.95rem'}}>SLA Configuration</h2>{pp.edit && <button onClick={()=>{setConfig(configRaw||{});setEditConfig(e=>!e);}} className="btn btn-sm btn-outline">{editConfig?'Cancel':'Edit'}</button>}</div>
           <div className="card-body">
             {editConfig?(
               <>
@@ -78,7 +78,7 @@ export default function SLAPage() {
                 {configRaw&&Object.entries(configRaw).filter(([k])=>!['id','is_active','updated_by','created_at','updated_at','createdAt','updatedAt'].includes(k)).map(([k,v]:any)=>(
                   <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'10px 0',borderBottom:'1px solid var(--border-light)',fontSize:'0.875rem'}}>
                     <span style={{color:'var(--text-muted)',textTransform:'capitalize'}}>{k.replace(/_/g,' ')}</span>
-                    <span style={{fontWeight:700}}>{String(v)}</span>
+                    <span style={{fontWeight: 600}}>{String(v)}</span>
                   </div>
                 ))}
               </div>
@@ -86,15 +86,15 @@ export default function SLAPage() {
           </div>
         </div>
         <div className="card">
-          <div className="card-header"><h2 style={{fontWeight:700,fontSize:'0.95rem'}}>SLA Breaches</h2><div style={{display:'flex',gap:12,alignItems:'center'}}><PeriodFilter onChange={p=>setPeriod(p)} /><span style={{fontSize:'0.78rem',color:'var(--error)',fontWeight:600}}>{breaches.filter((b:any)=>!b.resolved).length} unresolved</span></div></div>
+          <div className="card-header"><h2 style={{fontWeight: 600,fontSize:'0.95rem'}}>SLA Breaches</h2><div style={{display:'flex',gap:12,alignItems:'center'}}><PeriodFilter onChange={p=>setPeriod(p)} /><span style={{fontSize:'0.78rem',color:'var(--error)',fontWeight:600}}>{breaches.filter((b:any)=>!b.resolved).length} unresolved</span></div></div>
           <div className="table-wrap">
             <table>
               <thead><tr>{COLS.map(c => <Th key={c.key} col={c} ctl={ctl} />)}<th>Action</th></tr></thead>
               <tbody>
-                {rows.length===0?<tr><td colSpan={6} style={{textAlign:'center',color:'var(--text-muted)',padding:'28px'}}>No SLA breaches 🎉</td></tr>:
+                {rows.length===0?<tr><td colSpan={6} style={{textAlign:'center',color:'var(--text-muted)',padding:'28px'}}>No SLA breaches</td></tr>:
                   rows.map((b:any)=>(
                     <tr key={b.id}>
-                      <td style={{fontFamily:'monospace',fontSize:'0.82rem',fontWeight:700,color:'var(--forest)'}}>{b.booking?.booking_number||'—'}</td>
+                      <td style={{fontFamily:'monospace',fontSize:'0.82rem',fontWeight: 600,color:'var(--forest)'}}>{b.booking?.booking_number||'—'}</td>
                       <td>{b.gardener?.name||'—'}</td>
                       <td style={{fontSize:'0.82rem',textTransform:'capitalize'}}>{b.breach_type?.replace(/_/g,' ')}</td>
                       <td style={{fontSize:'0.78rem',color:'var(--text-muted)'}}>{b.occurred_at&&new Date(b.occurred_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td>

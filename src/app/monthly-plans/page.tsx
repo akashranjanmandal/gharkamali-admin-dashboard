@@ -155,7 +155,7 @@ export default function MonthlyPlansPage() {
     <AdminLayout>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Monthly Plans</h1>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 600 }}>Monthly Plans</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: 2 }}>
             Offline monthly customers — visits, next dates and renewals, managed by the team.
           </p>
@@ -173,10 +173,10 @@ export default function MonthlyPlansPage() {
           { label: 'Inactive', value: counts.inactive, dot: '#52525b' },
         ].map(k => (
           <div key={k.label} style={{ ...card, padding: '14px 16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)' }}>
               <span style={{ width: 8, height: 8, borderRadius: 99, background: k.dot, flexShrink: 0 }} />{k.label}
             </div>
-            <div style={{ fontSize: '1.7rem', fontWeight: 800, marginTop: 4, color: (k as any).alert ? '#b91c1c' : 'var(--text)' }}>{k.value}</div>
+            <div style={{ fontSize: '1.7rem', fontWeight: 600, marginTop: 4, color: (k as any).alert ? '#b91c1c' : 'var(--text)' }}>{k.value}</div>
           </div>
         ))}
       </div>
@@ -205,7 +205,7 @@ export default function MonthlyPlansPage() {
             <thead>
               <tr style={{ background: 'var(--bg-muted, #f6f7f6)', textAlign: 'left' }}>
                 {['Customer', 'Phone', 'Address', 'City', 'Gardener', 'Plan', 'This month', 'Next visit', 'Renewal', 'Status'].map(h => (
-                  <th key={h} style={{ padding: '11px 14px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
+                  <th key={h} style={{ padding: '11px 14px', fontSize: '0.68rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -222,7 +222,7 @@ export default function MonthlyPlansPage() {
                 const nextDays = daysUntil(p.next_visit_on);
                 return (
                   <tr key={p.id} onClick={() => openPlan(p)} style={{ borderTop: '1px solid var(--border)', cursor: 'pointer', opacity: p.status === 'active' ? 1 : 0.55 }}>
-                    <td style={{ padding: '11px 14px', fontWeight: 700 }}>{p.customer_name}</td>
+                    <td style={{ padding: '11px 14px', fontWeight: 600 }}>{p.customer_name}</td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>{p.phone || '—'}</td>
                     <td style={{ padding: '11px 14px', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={p.address || ''}>{p.address || '—'}</td>
                     <td style={{ padding: '11px 14px' }}>{p.city || '—'}</td>
@@ -231,7 +231,7 @@ export default function MonthlyPlansPage() {
                       {p.plan_label || (total ? `${total}/mo` : '—')}{p.price ? ` · ₹${Number(p.price).toLocaleString('en-IN')}` : ''}
                     </td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
-                      <span style={{ fontWeight: 800, color: total && done >= total ? '#15803d' : 'var(--text)' }}>{done}</span>
+                      <span style={{ fontWeight: 600, color: total && done >= total ? '#15803d' : 'var(--text)' }}>{done}</span>
                       <span style={{ color: 'var(--text-muted)' }}>{total ? ` / ${total}` : ''} visits</span>
                     </td>
                     <td style={{ padding: '11px 14px', whiteSpace: 'nowrap', color: nextDays !== null && nextDays < 0 ? '#b91c1c' : 'var(--text)', fontWeight: nextDays !== null && nextDays <= 1 ? 700 : 500 }}>
@@ -254,7 +254,7 @@ export default function MonthlyPlansPage() {
                       <span style={{
                         background: p.status === 'active' ? '#dcfce7' : '#e4e4e7',
                         color: p.status === 'active' ? '#15803d' : '#52525b',
-                        fontWeight: 700, fontSize: '0.72rem', borderRadius: 999, padding: '4px 10px',
+                        fontWeight: 600, fontSize: '0.72rem', borderRadius: 999, padding: '4px 10px',
                       }}>{p.status === 'active' ? 'Active' : 'Inactive'}</span>
                     </td>
                   </tr>
@@ -274,7 +274,7 @@ export default function MonthlyPlansPage() {
             {/* Header */}
             <div style={{ padding: '18px 22px 14px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <h2 style={{ fontWeight: 800, fontSize: '1.15rem', lineHeight: 1.2 }}>{isNew ? 'New monthly plan' : selected.customer_name}</h2>
+                <h2 style={{ fontWeight: 600, fontSize: '1.15rem', lineHeight: 1.2 }}>{isNew ? 'New monthly plan' : selected.customer_name}</h2>
                 {!isNew && (
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginTop: 4 }}>
                     {(selected.visits || []).length} visits recorded{selected.plan_start ? ` · since ${fmtDate(selected.plan_start)}` : ''}
@@ -283,8 +283,8 @@ export default function MonthlyPlansPage() {
               </div>
               {!isNew && selected.phone && (
                 <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                  <a href={`tel:+91${selected.phone}`} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 999, border: '1.5px solid var(--border)', fontSize: '0.76rem', fontWeight: 700, color: 'var(--forest)', whiteSpace: 'nowrap' }}>📞 {selected.phone}</a>
-                  <a href={`https://wa.me/91${selected.phone}`} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', padding: '7px 13px', borderRadius: 999, background: '#dcfce7', fontSize: '0.76rem', fontWeight: 700, color: '#15803d', whiteSpace: 'nowrap' }}>WhatsApp</a>
+                  <a href={`tel:+91${selected.phone}`} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 999, border: '1.5px solid var(--border)', fontSize: '0.76rem', fontWeight: 600, color: 'var(--forest)', whiteSpace: 'nowrap' }}>{selected.phone}</a>
+                  <a href={`https://wa.me/91${selected.phone}`} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', padding: '7px 13px', borderRadius: 999, background: '#dcfce7', fontSize: '0.76rem', fontWeight: 600, color: '#15803d', whiteSpace: 'nowrap' }}>WhatsApp</a>
                 </div>
               )}
               <button onClick={() => setSelected(null)} aria-label="Close"
@@ -296,7 +296,7 @@ export default function MonthlyPlansPage() {
               {/* Record a visit — first thing the team needs day-to-day */}
               {!isNew && pp.edit && (
                 <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 14, padding: '14px 16px', marginBottom: 18 }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#15803d', marginBottom: 8 }}>Record a visit</div>
+                  <div style={{ fontSize: '0.68rem', fontWeight: 600, color: '#15803d', marginBottom: 8 }}>Record a visit</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <input type="date" className="input" style={{ width: 160 }} value={newVisitDate} onChange={e => setNewVisitDate(e.target.value)} />
                     <input className="input" style={{ flex: 1, minWidth: 160 }} placeholder="Note (optional)" value={newVisitNote} onChange={e => setNewVisitNote(e.target.value)} />
@@ -395,14 +395,14 @@ export default function MonthlyPlansPage() {
               {/* Visit history */}
               {!isNew && (
                 <div style={{ background: 'var(--bg-muted, #f6f7f6)', borderRadius: 14, padding: '14px 16px' }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 8 }}>
+                  <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>
                     Visit history {selected.visits?.length ? `(${selected.visits.length})` : ''}
                   </div>
                   {visitGroups.length === 0 ? (
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>No visits recorded yet.</div>
                   ) : visitGroups.map(([ym, vs]) => (
                     <div key={ym} style={{ marginBottom: 10 }}>
-                      <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-2)', marginBottom: 5 }}>
+                      <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-2)', marginBottom: 5 }}>
                         {fmtMonth(ym)} <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>· {vs.length} visit{vs.length > 1 ? 's' : ''}{selected.visits_per_month ? ` of ${selected.visits_per_month}` : ''}</span>
                       </div>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

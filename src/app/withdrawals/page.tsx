@@ -100,7 +100,7 @@ export default function WithdrawalsPage() {
     <AdminLayout>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text)' }}>Payout / Withdrawals</h1>
+          <h1 className="page-title">Payout / Withdrawals</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
             Manage gardener withdrawal requests — {total} total
           </p>
@@ -113,10 +113,10 @@ export default function WithdrawalsPage() {
             style={{ padding: '0.5rem 1rem', borderRadius: '0.5rem', border: '1px solid var(--border)', background: 'var(--card-bg)', color: 'var(--text)', fontSize: '0.85rem' }}
           >
             <option value="">All Status</option>
-            <option value="pending">🟡 Pending</option>
-            <option value="approved">🔵 Approved</option>
-            <option value="processed">🟢 Processed</option>
-            <option value="rejected">🔴 Rejected</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="processed">Processed</option>
+            <option value="rejected">Rejected</option>
           </select>
           <ExportButton filename="Withdrawals" fetchAll={fetchAllWithdrawals} mapRow={mapExportRow} />
         </div>
@@ -132,7 +132,7 @@ export default function WithdrawalsPage() {
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 {COLS.map(c => <Th key={c.key} col={c} ctl={ctl} />)}
-                <th style={{ textAlign: 'left', padding: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.75rem', textTransform: 'uppercase' }}>Actions</th>
+                <th style={{ textAlign: 'left', padding: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.75rem' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -145,7 +145,7 @@ export default function WithdrawalsPage() {
                     <td style={{ padding: '0.75rem', color: 'var(--text-secondary)' }}>#{r.id}</td>
                     <td style={{ padding: '0.75rem', fontWeight: 600, color: 'var(--text)' }}>{r.gardener?.name || '—'}</td>
                     <td style={{ padding: '0.75rem', color: 'var(--text-secondary)' }}>{r.gardener?.phone || '—'}</td>
-                    <td style={{ padding: '0.75rem', fontWeight: 700, color: '#22c55e' }}>₹{Number(r.amount).toLocaleString()}</td>
+                    <td style={{ padding: '0.75rem', fontWeight: 600, color: '#22c55e' }}>₹{Number(r.amount).toLocaleString()}</td>
                     <td style={{ padding: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.8rem' }}>{r.bank_name}<br/>{r.bank_account}</td>
                     <td style={{ padding: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: '0.8rem' }}>{r.bank_ifsc}</td>
                     <td style={{ padding: '0.75rem' }}>

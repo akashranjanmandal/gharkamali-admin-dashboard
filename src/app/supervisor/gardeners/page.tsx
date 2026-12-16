@@ -4,11 +4,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import SupervisorLayout from '@/components/SupervisorLayout';
 import { SupervisorAPI } from '@/lib/api';
+import { useUrlSearch } from '@/lib/useUrlSearch';
 
 export default function MyGardenersPage() {
   const qc = useQueryClient();
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
+  useUrlSearch(q => { setSearch(q); });
   const [page, setPage] = useState(1);
 
   const [detail, setDetail] = useState<any>(null);
@@ -85,7 +87,7 @@ export default function MyGardenersPage() {
                 : gardeners.length === 0 ? <tr><td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>No gardeners. Add some from "Add Gardener".</td></tr>
                 : gardeners.map((g: any) => (
                   <tr key={g.id}>
-                    <td><div style={{ fontWeight: 700 }}>{g.name}</div><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{g.email || '—'}</div></td>
+                    <td><div style={{ fontWeight: 600 }}>{g.name}</div><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{g.email || '—'}</div></td>
                     <td>+91 {g.phone}</td>
                     <td>{g.city || '—'}</td>
                     <td>{g.gardenerProfile?.experience_years || 0} yr</td>
@@ -128,12 +130,12 @@ export default function MyGardenersPage() {
       {detail && (
         <div className="modal-overlay" onClick={() => setDetail(null)}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 700 }}>
-            <div className="modal-header"><h3>{detail.gardener?.name}</h3><button className="modal-close" onClick={() => setDetail(null)}>✕</button></div>
+            <div className="modal-header"><h3>{detail.gardener?.name}</h3><button className="modal-close" aria-label="Close" onClick={() => setDetail(null)}>✕</button></div>
             <div className="modal-body">
               <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 18 }}>
-                <div className="stat-card"><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Total</div><div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{detail.stats?.totalBookings}</div></div>
-                <div className="stat-card"><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Completed</div><div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--success)' }}>{detail.stats?.completed}</div></div>
-                <div className="stat-card"><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Cancelled</div><div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--error)' }}>{detail.stats?.cancelled}</div></div>
+                <div className="stat-card"><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Total</div><div style={{ fontSize: '1.4rem', fontWeight: 600 }}>{detail.stats?.totalBookings}</div></div>
+                <div className="stat-card"><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Completed</div><div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--success)' }}>{detail.stats?.completed}</div></div>
+                <div className="stat-card"><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Cancelled</div><div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--error)' }}>{detail.stats?.cancelled}</div></div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, fontSize: '0.85rem', marginBottom: 14 }}>
                 <div><div style={{ color: 'var(--text-muted)' }}>Phone</div><div style={{ fontWeight: 600 }}>+91 {detail.gardener?.phone}</div></div>
@@ -141,7 +143,7 @@ export default function MyGardenersPage() {
                 <div><div style={{ color: 'var(--text-muted)' }}>City</div><div style={{ fontWeight: 600 }}>{detail.gardener?.city || '—'}</div></div>
                 <div><div style={{ color: 'var(--text-muted)' }}>Experience</div><div style={{ fontWeight: 600 }}>{detail.gardener?.gardenerProfile?.experience_years || 0} years</div></div>
               </div>
-              <h4 style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: 8 }}>Recent Bookings</h4>
+              <h4 style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 8 }}>Recent Bookings</h4>
               <div style={{ fontSize: '0.82rem' }}>
                 {(detail.recentBookings || []).length === 0 && <div style={{ color: 'var(--text-muted)' }}>No bookings</div>}
                 {(detail.recentBookings || []).map((b: any) => (
@@ -149,8 +151,8 @@ export default function MyGardenersPage() {
                     <span style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{b.booking_number}</span>
                     <span>{b.customer?.name || '—'}</span>
                     <span>{b.scheduled_date}</span>
-                    <span style={{ fontWeight: 700 }}>₹{b.total_amount}</span>
-                    <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{b.status}</span>
+                    <span style={{ fontWeight: 600 }}>₹{b.total_amount}</span>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{b.status}</span>
                   </div>
                 ))}
               </div>
@@ -163,7 +165,7 @@ export default function MyGardenersPage() {
       {editing && (
         <div className="modal-overlay" onClick={() => setEditing(null)}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 460 }}>
-            <div className="modal-header"><h3>Edit Gardener</h3><button className="modal-close" onClick={() => setEditing(null)}>✕</button></div>
+            <div className="modal-header"><h3>Edit Gardener</h3><button className="modal-close" aria-label="Close" onClick={() => setEditing(null)}>✕</button></div>
             <div className="modal-body">
               <div className="form-row">
                 <div className="form-group"><label>Name</label><input className="input" value={editForm.name || ''} onChange={e => setEditForm({ ...editForm, name: e.target.value })} /></div>
@@ -191,7 +193,7 @@ export default function MyGardenersPage() {
       {rewarding && (
         <div className="modal-overlay" onClick={() => setRewarding(null)}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 420 }}>
-            <div className="modal-header"><h3>Reward / Penalty — {rewarding.name}</h3><button className="modal-close" onClick={() => setRewarding(null)}>✕</button></div>
+            <div className="modal-header"><h3>Reward / Penalty — {rewarding.name}</h3><button className="modal-close" aria-label="Close" onClick={() => setRewarding(null)}>✕</button></div>
             <div className="modal-body">
               <div className="form-group"><label>Type</label>
                 <select className="input" value={rewardForm.type} onChange={e => setRewardForm({ ...rewardForm, type: e.target.value })}>
@@ -214,7 +216,7 @@ export default function MyGardenersPage() {
       {zoning && (
         <div className="modal-overlay" onClick={() => setZoning(null)}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 460 }}>
-            <div className="modal-header"><h3>Service Zones — {zoning.name}</h3><button className="modal-close" onClick={() => setZoning(null)}>✕</button></div>
+            <div className="modal-header"><h3>Service Zones — {zoning.name}</h3><button className="modal-close" aria-label="Close" onClick={() => setZoning(null)}>✕</button></div>
             <div className="modal-body">
               <div style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 10, padding: 8 }}>
                 {(geofences as any[] | undefined)?.length === 0 && <div style={{ color: 'var(--text-muted)', padding: 8, fontSize: '0.85rem' }}>No zones available</div>}

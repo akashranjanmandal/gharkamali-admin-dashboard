@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Line, Bar, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js';
 import AdminLayout from '@/components/AdminLayout';
+import Trend from '@/components/Trend';
 import { AdminAPI } from '@/lib/api';
 import { exportWorkbook } from '@/lib/utils';
 import toast from 'react-hot-toast';
@@ -11,33 +12,10 @@ import toast from 'react-hot-toast';
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Tooltip, Legend, Filler);
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
-const IcRevenue   = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>;
-const IcBooking   = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>;
-const IcUsers     = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
-const IcStar      = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
 const IcPin       = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>;
-const IcLeaf      = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>;
-const IcPercent   = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>;
-const IcShop      = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>;
-const IcSubs      = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>;
 
-function KpiCard({ label, value, icon, color, sub, trend }: any) {
-  return (
-    <div className="stat-card">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
-        <div style={{ width: 44, height: 44, borderRadius: 13, background: `${color}14`, border: `1px solid ${color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', color }}>{icon}</div>
-        {trend != null && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', fontWeight: 700, color: trend >= 0 ? '#16a34a' : '#dc2626', background: trend >= 0 ? 'rgba(22,163,74,0.08)' : 'rgba(220,38,38,0.08)', padding: '3px 8px', borderRadius: 99 }}>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points={trend >= 0 ? "18 15 12 9 6 15" : "6 9 12 15 18 9"}/></svg>
-            {Math.abs(trend)}%
-          </div>
-        )}
-      </div>
-      <div style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 6 }}>{label}</div>
-      <div style={{ fontSize: '1.8rem', fontWeight: 900, color, lineHeight: 1, letterSpacing: '-0.02em', marginBottom: sub ? 4 : 0 }}>{value ?? '—'}</div>
-      {sub && <div style={{ fontSize: '0.72rem', color: 'var(--text-faint)', fontWeight: 500 }}>{sub}</div>}
-    </div>
-  );
+function KpiCard({ label, value, sub, trend }: any) {
+  return <div className="stat-cell"><span>{label}</span><strong>{value}<Trend value={trend} /></strong>{sub && <small>{sub}</small>}</div>;
 }
 
 const CHART_OPTS: any = {
@@ -171,18 +149,18 @@ export default function AnalyticsPage() {
 
   // ── KPI Cards ──────────────────────────────────────────────────────────────
   const KPIS = [
-    { label:'Total Revenue',        value: `₹${Number(totalAnalyticsRevenue || 0).toLocaleString('en-IN')}`, icon:<IcRevenue/>, color:'#03411a', sub:`${period}-day period`, trend:18 },
-    { label:'Booking Revenue',      value: `₹${Number(bookingRevenue || 0).toLocaleString('en-IN')}`, icon:<IcBooking/>, color:'#2563eb', sub:'Service bookings' },
-    { label:'Shop Revenue',         value: `₹${Number(shopRevenue || 0).toLocaleString('en-IN')}`, icon:<IcShop/>, color:'#9333ea', sub:'Paid marketplace orders (period)' },
-    { label:'Offline Sales',        value: `₹${Number(manualRevenue || 0).toLocaleString('en-IN')}`, icon:<IcRevenue/>, color:'#b45309', sub:`Manual invoices (${Number(manualStats.total_invoices || 0)} paid)` },
-    { label:'Total Bookings',       value: totalBookings ? totalBookings.toLocaleString('en-IN') : '—', icon:<IcBooking/>, color:'#2563eb', sub:'Service requests', trend:12 },
-    { label:'Shop Orders',          value: shopStats.total_orders ? Number(shopStats.total_orders).toLocaleString('en-IN') : '—', icon:<IcShop/>, color:'#9333ea', sub:'Marketplace' },
-    { label:'Avg Rating',           value: a?.avgRating ? `${Number(a.avgRating).toFixed(1)} ★` : '—', icon:<IcStar/>, color:'#d97706', sub:'Out of 5.0' },
-    { label:'Completion Rate',      value: a?.completionRate != null ? `${Number(a.completionRate).toFixed(0)}%` : '—', icon:<IcPercent/>, color:'#16a34a', sub:'Booking completion', trend:3 },
-    { label:'Active Subscriptions', value: a?.activeSubscriptions != null ? Number(a.activeSubscriptions).toLocaleString('en-IN') : '—', icon:<IcSubs/>, color:'#0891b2', sub:'Active plans' },
-    { label:'Total Customers',      value: custKpis.total_customers != null ? Number(custKpis.total_customers).toLocaleString('en-IN') : '—', icon:<IcStar/>, color:'#2563eb', sub:'All registered' },
-    { label:'Unique Buyers',        value: custKpis.unique_buyers != null ? Number(custKpis.unique_buyers).toLocaleString('en-IN') : '—', icon:<IcStar/>, color:'#16a34a', sub:`Bought in ${period} days` },
-    { label:'Repeat Customers',     value: custKpis.repeat_buyers != null ? Number(custKpis.repeat_buyers).toLocaleString('en-IN') : '—', icon:<IcSubs/>, color:'#d97706', sub:`2+ purchases in ${period} days` },
+    { label:'Total Revenue',        value: `₹${Number(totalAnalyticsRevenue || 0).toLocaleString('en-IN')}`, sub:`${period}-day period`, trend:18 },
+    { label:'Booking Revenue',      value: `₹${Number(bookingRevenue || 0).toLocaleString('en-IN')}`, sub:'Service bookings' },
+    { label:'Shop Revenue',         value: `₹${Number(shopRevenue || 0).toLocaleString('en-IN')}`, sub:'Paid marketplace orders (period)' },
+    { label:'Offline Sales',        value: `₹${Number(manualRevenue || 0).toLocaleString('en-IN')}`, sub:`Manual invoices (${Number(manualStats.total_invoices || 0)} paid)` },
+    { label:'Total Bookings',       value: totalBookings ? totalBookings.toLocaleString('en-IN') : '—', sub:'Service requests', trend:12 },
+    { label:'Shop Orders',          value: shopStats.total_orders ? Number(shopStats.total_orders).toLocaleString('en-IN') : '—', sub:'Marketplace' },
+    { label:'Avg Rating',           value: a?.avgRating ? `${Number(a.avgRating).toFixed(1)} ★` : '—', sub:'Out of 5.0' },
+    { label:'Completion Rate',      value: a?.completionRate != null ? `${Number(a.completionRate).toFixed(0)}%` : '—', sub:'Booking completion', trend:3 },
+    { label:'Active Subscriptions', value: a?.activeSubscriptions != null ? Number(a.activeSubscriptions).toLocaleString('en-IN') : '—', sub:'Active plans' },
+    { label:'Total Customers',      value: custKpis.total_customers != null ? Number(custKpis.total_customers).toLocaleString('en-IN') : '—', sub:'All registered' },
+    { label:'Unique Buyers',        value: custKpis.unique_buyers != null ? Number(custKpis.unique_buyers).toLocaleString('en-IN') : '—', sub:`Bought in ${period} days` },
+    { label:'Repeat Customers',     value: custKpis.repeat_buyers != null ? Number(custKpis.repeat_buyers).toLocaleString('en-IN') : '—', sub:`2+ purchases in ${period} days` },
   ];
 
   // One .xlsx workbook: every dataset on this page, one sheet each, honoring
@@ -253,7 +231,7 @@ export default function AnalyticsPage() {
             ⬇ Export Excel
           </button>
           <div style={{ display:'flex', alignItems:'center', gap:8, background:'#fff', padding:'8px 12px', borderRadius:12, border:'1px solid var(--border)' }}>
-            <label htmlFor="zone-filter" style={{ fontSize:'0.82rem', fontWeight:700, color:'var(--text-muted)' }}>Service Area:</label>
+            <label htmlFor="zone-filter" style={{ fontSize:'0.82rem', fontWeight: 600, color:'var(--text-muted)' }}>Service Area:</label>
             <select id="zone-filter" value={selectedZone} onChange={e => setSelectedZone(e.target.value)} className="input" style={{ minWidth:200, borderRadius:10, padding:'8px 12px', border:'1px solid var(--border)', background:'#f9fafb', color:'var(--text)', fontWeight:600, cursor:'pointer' }}>
               <option value="">All Service Areas</option>
               {zones.length === 0 ? <option value="" disabled>No service areas available</option> : zones.map(z => <option key={z.id} value={String(z.id)}>{z.name}</option>)}
@@ -268,8 +246,8 @@ export default function AnalyticsPage() {
       </div>
 
       {/* KPI Grid */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:16, marginBottom:24 }}>
-        {isLoading ? Array(8).fill(null).map((_,i)=><div key={i} className="skeleton" style={{ height:130, borderRadius:18 }}/>) :
+      <div className="card stat-strip kpis">
+        {isLoading ? Array(8).fill(null).map((_,i)=><div key={i} className="skeleton" style={{ height:84, borderRadius:0 }}/>) :
           KPIS.map((k,i)=><KpiCard key={i} {...k}/>)}
       </div>
 
@@ -278,14 +256,14 @@ export default function AnalyticsPage() {
         <div className="card">
           <div className="card-header"><h2>Revenue Trend</h2><span style={{ fontSize:'0.75rem', color:'var(--text-muted)' }}>Daily ₹</span></div>
           <div className="card-body" style={{ height:240 }}>
-            {(a?.revenueByDay||[]).length>0 ? <Line data={revenueData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)',maxRotation:0}}, y:{grid:{color:'rgba(3,65,26,0.05)'},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)',callback:(v:any)=>`₹${Number(v).toLocaleString('en-IN')}`}} } }} />
+            {(a?.revenueByDay||[]).length>0 ? <Line data={revenueData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61',maxRotation:0}}, y:{grid:{color:'#eef0ec'},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61',callback:(v:any)=>`₹${Number(v).toLocaleString('en-IN')}`}} } }} />
             : <div style={{ display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--text-muted)',fontSize:'0.85rem' }}>No revenue data</div>}
           </div>
         </div>
         <div className="card">
           <div className="card-header"><h2>Booking Volume</h2><span style={{ fontSize:'0.75rem', color:'var(--text-muted)' }}>Daily count</span></div>
           <div className="card-body" style={{ height:240 }}>
-            {(a?.bookingsByDay||[]).length>0 ? <Line data={bookingsData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)',maxRotation:0}}, y:{grid:{color:'rgba(37,99,235,0.05)'},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)'}} } }} />
+            {(a?.bookingsByDay||[]).length>0 ? <Line data={bookingsData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61',maxRotation:0}}, y:{grid:{color:'#eef0ec'},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61'}} } }} />
             : <div style={{ display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--text-muted)',fontSize:'0.85rem' }}>No booking data</div>}
           </div>
         </div>
@@ -314,7 +292,7 @@ export default function AnalyticsPage() {
                       <div style={{ width:10, height:10, borderRadius:'50%', background:r.color, flexShrink:0 }} />
                       <div>
                         <div style={{ fontSize:'0.68rem', color:'var(--text-muted)', fontWeight:600 }}>{r.label}</div>
-                        <div style={{ fontSize:'0.82rem', fontWeight:800, color:r.color }}>₹{r.val.toLocaleString('en-IN')}</div>
+                        <div style={{ fontSize:'0.82rem', fontWeight: 600, color:r.color }}>₹{r.val.toLocaleString('en-IN')}</div>
                       </div>
                     </div>
                   ))}
@@ -338,8 +316,8 @@ export default function AnalyticsPage() {
                 { label:'Cancelled',     val:Number(shopStats.cancelled_orders||0).toLocaleString('en-IN'),  color:'#dc2626' },
               ].map((s,i)=>(
                 <div key={i} style={{ padding:'10px 12px', background:'var(--bg)', borderRadius:10, border:'1px solid var(--border)' }}>
-                  <div style={{ fontSize:'0.63rem', color:'var(--text-muted)', marginBottom:3, fontWeight:600, textTransform:'uppercase', letterSpacing:'0.06em' }}>{s.label}</div>
-                  <div style={{ fontSize:'1.05rem', fontWeight:900, color:s.color }}>{s.val}</div>
+                  <div style={{ fontSize:'0.63rem', color:'var(--text-muted)', marginBottom:3, fontWeight:600 }}>{s.label}</div>
+                  <div style={{ fontSize:'1.05rem', fontWeight: 600, color:s.color }}>{s.val}</div>
                 </div>
               ))}
             </div>
@@ -351,7 +329,7 @@ export default function AnalyticsPage() {
           <div className="card-header"><h2>Plan Distribution</h2><span style={{ fontSize:'0.75rem', color:'var(--text-muted)' }}>Active subscribers</span></div>
           <div className="card-body" style={{ height:180, display:'flex', alignItems:'center', justifyContent:'center' }}>
             {subscriptionsByPlan.length>0
-              ? <Doughnut data={planDistData} options={{ ...CHART_OPTS, plugins:{ legend:{ position:'bottom', labels:{ font:{size:9,family:'Poppins'}, padding:6, boxWidth:8 } } }, cutout:'58%' }} />
+              ? <Doughnut data={planDistData} options={{ ...CHART_OPTS, plugins:{ legend:{ position:'bottom', labels:{ font:{size:9,family:'Geist, system-ui, sans-serif'}, padding:6, boxWidth:8 } } }, cutout:'58%' }} />
               : <div style={{ color:'var(--text-muted)',fontSize:'0.85rem' }}>No subscription data</div>}
           </div>
         </div>
@@ -362,14 +340,14 @@ export default function AnalyticsPage() {
         <div className="card">
           <div className="card-header"><h2>Bookings by Zone</h2><IcPin /></div>
           <div className="card-body" style={{ height:260 }}>
-            {zonePerformance.length>0 ? <Bar data={zoneData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)'}}, y:{grid:{color:'rgba(3,65,26,0.05)'},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)'}} } }} />
+            {zonePerformance.length>0 ? <Bar data={zoneData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61'}}, y:{grid:{color:'#eef0ec'},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61'}} } }} />
             : <div style={{ display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--text-muted)',fontSize:'0.85rem' }}>No zone data</div>}
           </div>
         </div>
         <div className="card">
           <div className="card-header"><h2>Status Breakdown</h2></div>
           <div className="card-body" style={{ height:260, display:'flex', alignItems:'center', justifyContent:'center' }}>
-            {bookingsByStatus.length>0 ? <Doughnut data={statusData} options={{ ...CHART_OPTS, plugins:{ legend:{ position:'bottom', labels:{ font:{size:10,family:'Poppins'}, padding:10, boxWidth:10 } } }, cutout:'65%' }} />
+            {bookingsByStatus.length>0 ? <Doughnut data={statusData} options={{ ...CHART_OPTS, plugins:{ legend:{ position:'bottom', labels:{ font:{size:10,family:'Geist, system-ui, sans-serif'}, padding:10, boxWidth:10 } } }, cutout:'65%' }} />
             : <div style={{ color:'var(--text-muted)',fontSize:'0.85rem' }}>No data</div>}
           </div>
         </div>
@@ -380,7 +358,7 @@ export default function AnalyticsPage() {
         <div className="card">
           <div className="card-header"><h2>New Customer Signups</h2></div>
           <div className="card-body" style={{ height:240 }}>
-            {newCustomersByDay.length>0 ? <Bar data={newCustData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)',maxRotation:0}}, y:{grid:{color:'rgba(37,99,235,0.05)'},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)'}} } }} />
+            {newCustomersByDay.length>0 ? <Bar data={newCustData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61',maxRotation:0}}, y:{grid:{color:'#eef0ec'},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61'}} } }} />
             : <div style={{ display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--text-muted)',fontSize:'0.85rem' }}>No customer data</div>}
           </div>
         </div>
@@ -395,14 +373,14 @@ export default function AnalyticsPage() {
               const val = g.completed_jobs || g.total_jobs || 0;
               return (
                 <div key={g.id||i} style={{ display:'flex', alignItems:'center', gap:12, padding:'10px 20px' }}>
-                  <div style={{ width:24, height:24, borderRadius:'50%', background:i===0?'var(--gold)':i===1?'var(--sage)':i===2?'var(--earth)':'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.72rem', fontWeight:800, color:i<3?'#fff':'var(--text-muted)', flexShrink:0 }}>{i+1}</div>
+                  <div style={{ width:24, height:24, borderRadius:'50%', background:i===0?'var(--gold)':i===1?'var(--sage)':i===2?'var(--earth)':'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.72rem', fontWeight: 600, color:i<3?'#fff':'var(--text-muted)', flexShrink:0 }}>{i+1}</div>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ fontWeight:600, fontSize:'0.85rem', marginBottom:5, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{g.name}</div>
                     <div style={{ height:5, background:'var(--border)', borderRadius:99, overflow:'hidden' }}>
                       <div style={{ height:'100%', width:`${(val/max)*100}%`, background:'var(--forest)', borderRadius:99, transition:'width 1s var(--ease)' }} />
                     </div>
                   </div>
-                  <div style={{ fontSize:'0.8rem', fontWeight:700, color:'var(--forest)', flexShrink:0 }}>{val} jobs</div>
+                  <div style={{ fontSize:'0.8rem', fontWeight: 600, color:'var(--forest)', flexShrink:0 }}>{val} jobs</div>
                 </div>
               );
             })}
@@ -426,14 +404,14 @@ export default function AnalyticsPage() {
                 <tr key={c.id || i}>
                   <td style={{ color:'var(--text-muted)', fontSize:'0.8rem' }}>{i + 1}</td>
                   <td>
-                    <div style={{ fontWeight:700, fontSize:'0.85rem' }}>{c.name || '—'}</div>
+                    <div style={{ fontWeight: 600, fontSize:'0.85rem' }}>{c.name || '—'}</div>
                     <div style={{ fontSize:'0.72rem', color:'var(--text-muted)' }}>{c.phone || '—'}</div>
                   </td>
                   <td style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>{c.city || '—'}</td>
-                  <td style={{ fontWeight:700 }}>{Number(c.purchases_1m || 0)}</td>
-                  <td style={{ fontWeight:700 }}>{Number(c.purchases_3m || 0)}</td>
-                  <td style={{ fontWeight:700 }}>{Number(c.purchases_1y || 0)}</td>
-                  <td style={{ fontWeight:800, color:'var(--forest)' }}>₹{Number(c.spent_1y || 0).toLocaleString('en-IN')}</td>
+                  <td style={{ fontWeight: 600 }}>{Number(c.purchases_1m || 0)}</td>
+                  <td style={{ fontWeight: 600 }}>{Number(c.purchases_3m || 0)}</td>
+                  <td style={{ fontWeight: 600 }}>{Number(c.purchases_1y || 0)}</td>
+                  <td style={{ fontWeight: 600, color:'var(--forest)' }}>₹{Number(c.spent_1y || 0).toLocaleString('en-IN')}</td>
                   <td style={{ fontSize:'0.8rem', color:'var(--text-muted)', whiteSpace:'nowrap' }}>{c.last_purchase ? String(c.last_purchase).slice(0, 10) : '—'}</td>
                 </tr>
               ))}
@@ -447,7 +425,7 @@ export default function AnalyticsPage() {
         <div className="card" style={{ marginBottom:20 }}>
           <div className="card-header"><h2>Top Selling Products</h2><span style={{ fontSize:'0.75rem', color:'var(--text-muted)' }}>By units sold</span></div>
           <div className="card-body" style={{ height:240 }}>
-            <Bar data={topProductsData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)'}}, y:{grid:{color:'rgba(201,168,76,0.05)'},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)'}} } }} />
+            <Bar data={topProductsData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61'}}, y:{grid:{color:'#eef0ec'},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61'}} } }} />
           </div>
         </div>
       )}
@@ -467,14 +445,14 @@ export default function AnalyticsPage() {
                       <td style={{ fontWeight:600 }}>{z.zone_name||z.name}</td>
                       <td>{(z.total_bookings||0).toLocaleString('en-IN')}</td>
                       <td>{(z.completed_bookings||0).toLocaleString('en-IN')}</td>
-                      <td style={{ fontWeight:700, color:'var(--forest)' }}>{z.revenue!=null ? `₹${Number(z.revenue).toLocaleString('en-IN')}` : '—'}</td>
+                      <td style={{ fontWeight: 600, color:'var(--forest)' }}>{z.revenue!=null ? `₹${Number(z.revenue).toLocaleString('en-IN')}` : '—'}</td>
                       <td>{z.avg_rating ? `${Number(z.avg_rating).toFixed(1)} ★` : '—'}</td>
                       <td>
                         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                           <div style={{ flex:1, height:6, background:'var(--border)', borderRadius:99, overflow:'hidden', minWidth:60 }}>
                             <div style={{ height:'100%', width:`${rate}%`, background: rate>80?'var(--success)':rate>50?'var(--warning)':'var(--error)', borderRadius:99 }} />
                           </div>
-                          <span style={{ fontSize:'0.8rem', fontWeight:700, color: rate>80?'var(--success)':rate>50?'var(--warning)':'var(--error)', minWidth:36, textAlign:'right' }}>{rate}%</span>
+                          <span style={{ fontSize:'0.8rem', fontWeight: 600, color: rate>80?'var(--success)':rate>50?'var(--warning)':'var(--error)', minWidth:36, textAlign:'right' }}>{rate}%</span>
                         </div>
                       </td>
                     </tr>
@@ -492,13 +470,13 @@ export default function AnalyticsPage() {
           <div className="card">
             <div className="card-header"><h2>Shop Orders by Zone</h2><span style={{ fontSize:'0.75rem', color:'var(--text-muted)' }}>Order count</span></div>
             <div className="card-body" style={{ height:260 }}>
-              <Bar data={shopOrdersZoneData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)'}}, y:{grid:{color:'rgba(147,51,234,0.05)'},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)'}} } }} />
+              <Bar data={shopOrdersZoneData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61'}}, y:{grid:{color:'#eef0ec'},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61'}} } }} />
             </div>
           </div>
           <div className="card">
             <div className="card-header"><h2>Shop Revenue by Zone</h2><span style={{ fontSize:'0.75rem', color:'var(--text-muted)' }}>Revenue break-up</span></div>
             <div className="card-body" style={{ height:260 }}>
-              <Bar data={shopRevenueZoneData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)'}}, y:{grid:{color:'rgba(37,99,235,0.05)'},ticks:{font:{size:10,family:'Poppins'},color:'var(--text-muted)',callback:(v:any)=>`₹${Number(v).toLocaleString('en-IN')}`}} } }} />
+              <Bar data={shopRevenueZoneData} options={{ ...CHART_OPTS, scales:{ x:{grid:{display:false},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61'}}, y:{grid:{color:'#eef0ec'},ticks:{font:{size:10,family:'Geist, system-ui, sans-serif'},color:'#646b61',callback:(v:any)=>`₹${Number(v).toLocaleString('en-IN')}`}} } }} />
             </div>
           </div>
         </div>
@@ -519,21 +497,21 @@ export default function AnalyticsPage() {
                   return (
                     <tr key={idx} onClick={() => setDrillRow(z)} style={{ cursor:'pointer' }} title="Click to view the orders behind this row">
                       <td style={{ fontWeight:600 }}>{z.zone} {z.city && <span style={{ color:'var(--text-muted)', fontSize:'0.8rem', fontWeight:400 }}>({z.city})</span>}</td>
-                      <td style={{ textAlign:'right', fontWeight:700 }}>{Number(z.total||0).toLocaleString('en-IN')}</td>
-                      <td style={{ textAlign:'right', fontWeight:700, color:'var(--forest)' }}>₹{Number(z.revenue||0).toLocaleString('en-IN')}</td>
+                      <td style={{ textAlign:'right', fontWeight: 600 }}>{Number(z.total||0).toLocaleString('en-IN')}</td>
+                      <td style={{ textAlign:'right', fontWeight: 600, color:'var(--forest)' }}>₹{Number(z.revenue||0).toLocaleString('en-IN')}</td>
                       <td style={{ textAlign:'right', color:'var(--text-muted)' }}>₹{Number(avgVal).toLocaleString('en-IN')}</td>
                       <td style={{ textAlign:'right' }}>
                         <div style={{ display:'flex', alignItems:'center', gap:6, justifyContent:'flex-end' }}>
                           <div style={{ width:40, height:6, background:'var(--border)', borderRadius:99, overflow:'hidden' }}>
                             <div style={{ height:'100%', width:`${share}%`, background:'#9333ea', borderRadius:99 }} />
                           </div>
-                          <span style={{ fontSize:'0.8rem', fontWeight:700, minWidth:36, textAlign:'right' }}>{share}%</span>
+                          <span style={{ fontSize:'0.8rem', fontWeight: 600, minWidth:36, textAlign:'right' }}>{share}%</span>
                         </div>
                       </td>
                     </tr>
                   );
                 })}
-                <tr style={{ borderTop:'2px solid var(--border)', fontWeight:700 }}>
+                <tr style={{ borderTop:'2px solid var(--border)', fontWeight: 600 }}>
                   <td>Total</td>
                   <td style={{ textAlign:'right' }}>{zoneShopOrders.toLocaleString('en-IN')}</td>
                   <td style={{ textAlign:'right', color:'var(--forest)' }}>₹{shopZoneRevenue.toLocaleString('en-IN')}</td>
@@ -577,7 +555,7 @@ export default function AnalyticsPage() {
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, flexWrap:'wrap' }}>
                       <div style={{ minWidth:0, flex:1 }}>
                         <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
-                          <span style={{ fontFamily:'monospace', fontWeight:700, fontSize:'0.82rem' }}>{o.order_number || `#${o.id}`}</span>
+                          <span style={{ fontFamily:'monospace', fontWeight: 600, fontSize:'0.82rem' }}>{o.order_number || `#${o.id}`}</span>
                           {o.coupon_code && <span className="badge badge-gold">{o.coupon_code}</span>}
                         </div>
                         <div style={{ fontSize:'0.82rem', fontWeight:600, marginTop:4 }}>
@@ -588,7 +566,7 @@ export default function AnalyticsPage() {
                         </div>
                       </div>
                       <div style={{ textAlign:'right', flexShrink:0 }}>
-                        <div style={{ fontWeight:800, color:'var(--forest)', fontSize:'0.95rem' }}>₹{Number(o.total_amount || 0).toLocaleString('en-IN')}</div>
+                        <div style={{ fontWeight: 600, color:'var(--forest)', fontSize:'0.95rem' }}>₹{Number(o.total_amount || 0).toLocaleString('en-IN')}</div>
                         {discount > 0 && <div style={{ fontSize:'0.7rem', color:'var(--text-muted)' }}>−₹{discount.toLocaleString('en-IN')} coupon</div>}
                         <div style={{ fontSize:'0.72rem', color:'var(--text-muted)', marginTop:3 }}>
                           {o.created_at ? new Date(o.created_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—'}

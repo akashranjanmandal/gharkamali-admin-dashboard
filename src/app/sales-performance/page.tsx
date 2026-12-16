@@ -120,7 +120,7 @@ export default function SalesPerformancePage() {
   };
 
   const card: React.CSSProperties = { background: '#fff', borderRadius: 20, border: '1px solid var(--border)' };
-  const th: React.CSSProperties = { padding: '11px 12px', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', whiteSpace: 'nowrap', textAlign: 'right' };
+  const th: React.CSSProperties = { padding: '11px 12px', fontSize: '0.66rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', textAlign: 'right' };
   const td: React.CSSProperties = { padding: '10px 12px', textAlign: 'right', whiteSpace: 'nowrap' };
 
   if (loaded && !allowed) {
@@ -171,8 +171,8 @@ export default function SalesPerformancePage() {
           { label: 'Total saves', value: totals.actions, color: 'var(--text-muted)' },
         ].map(k => (
           <div key={k.label} style={{ ...card, padding: '14px 18px' }}>
-            <div style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>{k.label}</div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: k.color, marginTop: 2 }}>{k.value}</div>
+            <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)' }}>{k.label}</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 600, color: k.color, marginTop: 2 }}>{k.value}</div>
           </div>
         ))}
       </div>
@@ -205,7 +205,7 @@ export default function SalesPerformancePage() {
                 <>
                   {rows.map((r, i) => (
                     <tr key={r.name} style={{ borderTop: '1px solid var(--border)', background: i === 0 && r.converted > 0 ? 'rgba(21,128,61,0.04)' : undefined }}>
-                      <td style={{ ...td, textAlign: 'left', fontWeight: 700 }}>
+                      <td style={{ ...td, textAlign: 'left', fontWeight: 600 }}>
                         {r.name}{i === 0 && r.converted > 0 && <span title="Top performer this period" style={{ marginLeft: 6 }}>⭐</span>}
                       </td>
                       <td style={td}>{r.worked}</td>
@@ -216,12 +216,12 @@ export default function SalesPerformancePage() {
                         const hot = (c.key === 'booked' || c.key === 'completed') && v > 0;
                         return <td key={c.key} style={{ ...td, fontWeight: hot ? 800 : 500, color: hot ? '#15803d' : v === 0 ? 'var(--text-faint, #c4c4c4)' : undefined }}>{v}</td>;
                       })}
-                      <td style={{ ...td, fontWeight: 700 }}>{r.conversion === null ? '—' : `${r.conversion}%`}</td>
+                      <td style={{ ...td, fontWeight: 600 }}>{r.conversion === null ? '—' : `${r.conversion}%`}</td>
                       <td style={td}>{r.holdingTotal}</td>
                       <td style={td}>{r.holdingBooked} / {r.holdingCompleted}</td>
                     </tr>
                   ))}
-                  <tr style={{ borderTop: '2px solid var(--border)', background: 'var(--bg-muted, #f6f7f6)', fontWeight: 800 }}>
+                  <tr style={{ borderTop: '2px solid var(--border)', background: 'var(--bg-muted, #f6f7f6)', fontWeight: 600 }}>
                     <td style={{ ...td, textAlign: 'left' }}>Total</td>
                     <td style={td}>{totals.worked}</td>
                     <td style={td}>{totals.actions}</td>

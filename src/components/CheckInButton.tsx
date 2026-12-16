@@ -22,7 +22,7 @@ export default function CheckInButton() {
   if (data === undefined) return null; // first load — don't flash the wrong state
 
   const pill: React.CSSProperties = {
-    padding: '6px 14px', borderRadius: 99, fontSize: '0.78rem', fontWeight: 700,
+    padding: '6px 14px', borderRadius: 99, fontSize: '0.78rem', fontWeight: 600,
     fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', whiteSpace: 'nowrap',
   };
 

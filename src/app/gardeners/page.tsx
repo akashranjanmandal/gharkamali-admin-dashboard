@@ -149,7 +149,7 @@ export default function AdminGardenersPage() {
           <div style={{ position: 'relative', flex: 1 }}>
             <IconSearch size={18} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input type="text" placeholder="Search by name or phone…" value={searchInput} onChange={e => setSearchInput(e.target.value)}
-              style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'Poppins', fontSize: '0.875rem', outline: 'none' }} />
+              style={{ width: '100%', padding: '10px 14px 10px 40px', background: '#fff', border: '1.5px solid var(--border)', borderRadius: 12, fontFamily: 'inherit', fontSize: '0.875rem', outline: 'none' }} />
           </div>
           <button type="submit" className="btn btn-primary">Search</button>
         </form>
@@ -174,16 +174,16 @@ export default function AdminGardenersPage() {
                   <tr key={g.id} onClick={() => setSelectedId(g.id)} style={{ cursor: 'pointer' }}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--forest)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
+                        <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--forest)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600 }}>
                           {g.profile_image ? <img src={g.profile_image} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} /> : g.name?.[0]}
                         </div>
-                        <div style={{ fontWeight: 700 }}>{g.name}</div>
+                        <div style={{ fontWeight: 600 }}>{g.name}</div>
                       </div>
                     </td>
                     <td style={{ fontWeight: 500 }}>+91 {g.phone}</td>
                     <td style={{ fontSize: '0.82rem' }}>{g.gardenerProfile?.experience_years ?? 0} yrs</td>
                     <td style={{ fontWeight: 600 }}>{g.gardenerProfile?.completed_jobs ?? 0}</td>
-                    <td>{g.gardenerProfile?.rating ? <span style={{ fontWeight: 700 }}>{Number(g.gardenerProfile.rating).toFixed(1)} ★</span> : '—'}</td>
+                    <td>{g.gardenerProfile?.rating ? <span style={{ fontWeight: 600 }}>{Number(g.gardenerProfile.rating).toFixed(1)} ★</span> : '—'}</td>
                     <td>{statusBadge(g)}</td>
                     <td style={{ textAlign: 'right' }}><button className="btn btn-sm btn-ghost" onClick={(e) => { e.stopPropagation(); setSelectedId(g.id); }}>View</button></td>
                   </tr>
@@ -203,18 +203,18 @@ export default function AdminGardenersPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 700 }}>
             <div className="modal-header">
               <h3>Partner Profile</h3>
-              <button className="modal-close" onClick={() => setSelectedId(null)}><IconX size={20} /></button>
+              <button className="modal-close" aria-label="Close" onClick={() => setSelectedId(null)}><IconX size={20} /></button>
             </div>
             <div className="modal-body">
               {isDetailLoading ? <div className="skeleton" style={{ height: 400, width: '100%', borderRadius: 12 }} /> : gardenerDetail ? (
                 <div>
                   <div style={{ display: 'flex', gap: 24, marginBottom: 28, alignItems: 'center' }}>
-                    <div style={{ width: 90, height: 90, borderRadius: 28, background: 'var(--forest-light)', color: 'var(--forest)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.4rem', fontWeight: 800, overflow: 'hidden' }}>
+                    <div style={{ width: 90, height: 90, borderRadius: 28, background: 'var(--forest-light)', color: 'var(--forest)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.4rem', fontWeight: 600, overflow: 'hidden' }}>
                       {gardenerDetail.profile_image ? <img src={gardenerDetail.profile_image} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : gardenerDetail.name?.charAt(0)}
                     </div>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-                        <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>{gardenerDetail.name}</h2>
+                        <h2 style={{ fontSize: '1.6rem', fontWeight: 600 }}>{gardenerDetail.name}</h2>
                         {statusBadge(gardenerDetail)}
                       </div>
                       <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
@@ -227,26 +227,26 @@ export default function AdminGardenersPage() {
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 16, marginBottom: 28 }}>
                     <div className="card" style={{ padding: 16, textAlign: 'center', border: 'none', background: 'var(--bg)' }}>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Completed</div>
-                      <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{gardenerDetail.gardenerProfile?.completed_jobs ?? 0}</div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>Completed</div>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 600 }}>{gardenerDetail.gardenerProfile?.completed_jobs ?? 0}</div>
                     </div>
                     <div className="card" style={{ padding: 16, textAlign: 'center', border: 'none', background: 'var(--bg)' }}>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Rating</div>
-                      <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--gold-dark)' }}>{gardenerDetail.gardenerProfile?.rating ? Number(gardenerDetail.gardenerProfile.rating).toFixed(1) : '5.0'} ★</div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>Rating</div>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--gold-dark)' }}>{gardenerDetail.gardenerProfile?.rating ? Number(gardenerDetail.gardenerProfile.rating).toFixed(1) : '5.0'} ★</div>
                     </div>
                     <div className="card" style={{ padding: 16, textAlign: 'center', border: 'none', background: 'var(--bg)' }}>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Earnings</div>
-                      <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--forest)' }}>₹{(gardenerDetail.gardenerProfile?.total_earnings ?? 0).toLocaleString()}</div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>Earnings</div>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--forest)' }}>₹{(gardenerDetail.gardenerProfile?.total_earnings ?? 0).toLocaleString()}</div>
                     </div>
                     <div className="card" style={{ padding: 16, textAlign: 'center', border: 'none', background: 'var(--bg)' }}>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Available</div>
-                      <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{gardenerDetail.gardenerProfile?.is_available ? 'YES' : 'NO'}</div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>Available</div>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 600 }}>{gardenerDetail.gardenerProfile?.is_available ? 'YES' : 'NO'}</div>
                     </div>
                   </div>
 
                   <div className="stack-sm" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 32 }}>
                     <div>
-                      <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 14 }}>Biometric & Details</h4>
+                      <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 14 }}>Biometric & Details</h4>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 8, borderBottom: '1px solid var(--border)' }}>
                           <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Working City</span>
@@ -257,7 +257,7 @@ export default function AdminGardenersPage() {
                           <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{gardenerDetail.gardenerProfile?.zones?.map((z: any) => z.name).join(', ') || 'Global'}</span>
                         </div>
                         <div style={{ borderTop: '1px dashed var(--border)', marginTop: 10, paddingTop: 14 }}>
-                           <label style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--forest)', textTransform: 'uppercase', marginBottom: 8, display: 'block' }}>Assign Supervisor</label>
+                           <label style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--forest)', marginBottom: 8, display: 'block' }}>Assign Supervisor</label>
                            <div style={{ display: 'flex', gap: 8 }}>
                              <select className="input" style={{ flex: 1, height: 38, fontSize: '0.85rem' }} value={selectedSupervisorId} onChange={e => setSupervisorId(e.target.value)}>
                                <option value="">No Supervisor Assigned</option>
@@ -269,11 +269,11 @@ export default function AdminGardenersPage() {
                       </div>
                     </div>
                     <div>
-                      <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 14 }}>Financial info</h4>
+                      <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 14 }}>Financial info</h4>
                       <div style={{ background: '#f8fafc', padding: 16, borderRadius: 16, border: '1px solid #e2e8f0' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                           <IconBuildingBank size={18} style={{ color: 'var(--forest)' }} />
-                          <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>Bank Account Details</div>
+                          <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>Bank Account Details</div>
                         </div>
                         <div style={{ fontSize: '0.78rem', color: 'var(--text)', marginBottom: 4 }}>A/C: {gardenerDetail.gardenerProfile?.bank_account || 'XXXXXXXXXXXX'}</div>
                         <div style={{ fontSize: '0.78rem', color: 'var(--text)', marginBottom: 4 }}>IFSC: {gardenerDetail.gardenerProfile?.bank_ifsc || 'XXXX000XXXX'}</div>
@@ -283,7 +283,7 @@ export default function AdminGardenersPage() {
                   </div>
                   {/* KYC Documents */}
                   <div style={{ marginTop: 28 }}>
-                    <h4 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 14 }}>KYC Documents</h4>
+                    <h4 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 14 }}>KYC Documents</h4>
                     {docsLoading ? (
                       <div style={{ display: 'flex', gap: 12 }}>{[1,2,3,4].map(i => <div key={i} className="skeleton" style={{ width: 100, height: 90, borderRadius: 10 }} />)}</div>
                     ) : (
@@ -299,7 +299,7 @@ export default function AdminGardenersPage() {
                           const badge = sc[doc?.status ?? 'pending'];
                           return (
                             <div key={type} style={{ border: '1px solid var(--border)', borderRadius: 12, padding: 12, background: 'var(--bg)' }}>
-                              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 8 }}>{labels[type]}</div>
+                              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>{labels[type]}</div>
                               {doc ? (
                                 <>
                                   <img
@@ -309,7 +309,7 @@ export default function AdminGardenersPage() {
                                     style={{ width: '100%', height: 100, objectFit: 'cover', borderRadius: 8, cursor: 'zoom-in', border: '1px solid var(--border)', marginBottom: 8 }}
                                   />
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                                    <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: badge.bg, color: badge.color, textTransform: 'capitalize' }}>
+                                    <span style={{ fontSize: '0.7rem', fontWeight: 600, padding: '2px 8px', borderRadius: 99, background: badge.bg, color: badge.color, textTransform: 'capitalize' }}>
                                       {doc.status || 'pending'}
                                     </span>
                                     <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
@@ -327,18 +327,18 @@ export default function AdminGardenersPage() {
                                     <button
                                       onClick={() => updateDocStatus(doc.id, 'verified')}
                                       disabled={doc.status === 'verified'}
-                                      style={{ flex: 1, padding: '5px 0', borderRadius: 6, border: 'none', background: doc.status === 'verified' ? '#e2e8f0' : '#22c55e', color: doc.status === 'verified' ? '#94a3b8' : '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: doc.status === 'verified' ? 'default' : 'pointer' }}
+                                      style={{ flex: 1, padding: '5px 0', borderRadius: 6, border: 'none', background: doc.status === 'verified' ? '#e2e8f0' : '#22c55e', color: doc.status === 'verified' ? '#94a3b8' : '#fff', fontSize: '0.75rem', fontWeight: 600, cursor: doc.status === 'verified' ? 'default' : 'pointer' }}
                                     >✓ Verify</button>
                                     <button
                                       onClick={() => updateDocStatus(doc.id, 'rejected')}
                                       disabled={doc.status === 'rejected'}
-                                      style={{ flex: 1, padding: '5px 0', borderRadius: 6, border: 'none', background: doc.status === 'rejected' ? '#e2e8f0' : '#ef4444', color: doc.status === 'rejected' ? '#94a3b8' : '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: doc.status === 'rejected' ? 'default' : 'pointer' }}
+                                      style={{ flex: 1, padding: '5px 0', borderRadius: 6, border: 'none', background: doc.status === 'rejected' ? '#e2e8f0' : '#ef4444', color: doc.status === 'rejected' ? '#94a3b8' : '#fff', fontSize: '0.75rem', fontWeight: 600, cursor: doc.status === 'rejected' ? 'default' : 'pointer' }}
                                     >✗ Reject</button>
                                   </div>
                                 </>
                               ) : (
                                 <div style={{ height: 100, borderRadius: 8, border: '2px dashed var(--border)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--text-muted)' }}>
-                                  <span style={{ fontSize: '1.5rem' }}>📄</span>
+                                  
                                   <span style={{ fontSize: '0.72rem' }}>Not uploaded</span>
                                 </div>
                               )}
@@ -371,8 +371,8 @@ export default function AdminGardenersPage() {
         <div className="modal-overlay">
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 420 }}>
             <div className="modal-header">
-              <h3 style={{ color: '#dc2626' }}>⚠️ Delete Gardener</h3>
-              <button className="modal-close" onClick={() => setConfirmDelete(null)}>✕</button>
+              <h3 style={{ color: '#dc2626' }}>Delete Gardener</h3>
+              <button className="modal-close" aria-label="Close" onClick={() => setConfirmDelete(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.9rem', marginBottom: 16 }}>Are you sure you want to permanently delete <strong>{confirmDelete.name}</strong>?</p>

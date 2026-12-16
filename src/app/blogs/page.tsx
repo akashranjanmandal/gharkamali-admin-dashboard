@@ -120,7 +120,7 @@ export default function AdminBlogsPage() {
                 blogs.length === 0 ? <tr><td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px' }}>No blogs yet</td></tr> :
                 blogs.map((b: any) => (
                   <tr key={b.id}>
-                    <td><div style={{ fontWeight: 700, fontSize: '0.875rem', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.title}</div></td>
+                    <td><div style={{ fontWeight: 600, fontSize: '0.875rem', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.title}</div></td>
                     <td style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: 'var(--text-muted)' }}>{b.slug}</td>
                     <td style={{ fontSize: '0.82rem', textTransform: 'capitalize' }}>{b.category || '—'}</td>
                     <td style={{ fontWeight: 600 }}>{b.view_count || 0}</td>
@@ -144,7 +144,7 @@ export default function AdminBlogsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 820 }}>
             <div className="modal-header">
               <h3>{modal.new ? 'New Blog Post' : 'Edit Post'}</h3>
-              <button className="modal-close" onClick={() => setModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-group">
@@ -188,7 +188,7 @@ export default function AdminBlogsPage() {
               <TagsInput tags={form.tags || []} onChange={(t: string[]) => f('tags', t)} />
 
               {/* SEO Section */}
-              <Collapsible title="🔎 SEO Meta" defaultOpen>
+              <Collapsible title="SEO Meta" defaultOpen>
                 <div className="form-group">
                   <label>Meta Title <span style={{ fontWeight: 400, color: 'var(--text-muted)', fontSize: '0.72rem' }}>(defaults to post title)</span></label>
                   <input className="input" value={form.meta_title || ''} onChange={e => f('meta_title', e.target.value)} maxLength={70} />
@@ -205,7 +205,7 @@ export default function AdminBlogsPage() {
                 </div>
               </Collapsible>
 
-              <Collapsible title="🧬 Structured Data / Schema (JSON-LD)">
+              <Collapsible title="Structured Data / Schema (JSON-LD)">
                 <textarea
                   className="input"
                   rows={6}
@@ -217,7 +217,7 @@ export default function AdminBlogsPage() {
                 <button type="button"
                   onClick={() => f('schema_json', buildDefaultSchema(form))}
                   className="btn btn-sm btn-outline" style={{ marginTop: 6 }}>
-                  ✨ Generate from this post
+                  Generate from this post
                 </button>
               </Collapsible>
 
@@ -310,7 +310,7 @@ function Collapsible({ title, children, defaultOpen = false }: any) {
   return (
     <div style={{ border: '1px solid var(--border)', borderRadius: 10, marginBottom: 16, overflow: 'hidden' }}>
       <button type="button" onClick={() => setOpen(o => !o)}
-        style={{ width: '100%', padding: '10px 14px', background: 'var(--bg)', border: 'none', textAlign: 'left', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)', fontFamily: 'inherit' }}>
+        style={{ width: '100%', padding: '10px 14px', background: 'var(--bg)', border: 'none', textAlign: 'left', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)', fontFamily: 'inherit' }}>
         {title} <span style={{ transform: open ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s' }}>▾</span>
       </button>
       {open && <div style={{ padding: 14, background: '#fff', borderTop: '1px solid var(--border)' }}>{children}</div>}
@@ -364,7 +364,7 @@ function RichEditor({ value, onChange }: { value: string; onChange: (v: string) 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: 6, background: 'var(--bg)', borderBottom: '1px solid var(--border)' }}>
         {tools.map(t => (
           <button key={t.l} type="button" title={t.t} onClick={t.fn}
-            style={{ padding: '4px 9px', borderRadius: 6, background: '#fff', border: '1px solid var(--border)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, fontFamily: 'inherit', color: 'var(--text-2)' }}>
+            style={{ padding: '4px 9px', borderRadius: 6, background: '#fff', border: '1px solid var(--border)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600, fontFamily: 'inherit', color: 'var(--text-2)' }}>
             {t.l}
           </button>
         ))}
@@ -380,7 +380,7 @@ function RichEditor({ value, onChange }: { value: string; onChange: (v: string) 
       />
       {value && (
         <div style={{ padding: 12, borderTop: '1px solid var(--border)', background: '#fafafa' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Live preview</div>
+          <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>Live preview</div>
           <div style={{ fontSize: '0.88rem', color: 'var(--text)', lineHeight: 1.6 }} dangerouslySetInnerHTML={{ __html: value }} />
         </div>
       )}

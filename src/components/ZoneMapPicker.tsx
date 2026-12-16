@@ -67,7 +67,7 @@ export default function ZoneMapPicker({ lat, lng, onChange }: Props) {
         <div style={{
           position: 'absolute', bottom: 10, left: '50%', transform: 'translateX(-50%)',
           background: 'rgba(3,65,26,0.9)', color: '#fff', borderRadius: 99,
-          padding: '4px 12px', fontSize: '0.72rem', fontWeight: 600, fontFamily: 'Poppins',
+          padding: '4px 12px', fontSize: '0.72rem', fontWeight: 600, fontFamily: 'inherit',
           pointerEvents: 'none', whiteSpace: 'nowrap', backdropFilter: 'blur(4px)',
           zIndex: 1000,
         }}>

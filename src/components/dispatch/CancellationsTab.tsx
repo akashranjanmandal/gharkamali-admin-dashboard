@@ -116,7 +116,7 @@ export default function CancellationsTab() {
             ) : rows.map((r) => (
               <tr key={r.offer_id}>
                 <td><div style={{ fontWeight: 600 }}>{r.gardener?.name || '—'}</div><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{r.gardener?.phone}</div></td>
-                <td style={{ fontSize: '0.8rem' }}><span style={{ fontFamily: 'monospace', fontWeight: 700 }}>{r.booking?.booking_number}</span><div style={{ color: 'var(--text-muted)' }}>{fmtDate(r.booking?.scheduled_date)} {r.booking?.scheduled_time?.slice(0, 5)}</div></td>
+                <td style={{ fontSize: '0.8rem' }}><span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{r.booking?.booking_number}</span><div style={{ color: 'var(--text-muted)' }}>{fmtDate(r.booking?.scheduled_date)} {r.booking?.scheduled_time?.slice(0, 5)}</div></td>
                 <td style={{ fontSize: '0.8rem' }}>{fmtDT(r.cancelled_at)}</td>
                 <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)', maxWidth: 240 }}>{r.reason || '—'}</td>
                 <td>

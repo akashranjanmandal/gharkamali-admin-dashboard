@@ -227,8 +227,8 @@ export default function AssetsPage() {
 
   const statCard = (label: string, value: any, accent?: string) => (
     <div className="card" style={{ padding: '14px 20px', minWidth: 130 }}>
-      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</div>
-      <div style={{ fontWeight: 800, fontSize: '1.4rem', color: accent }}>{value ?? '—'}</div>
+      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{label}</div>
+      <div style={{ fontWeight: 600, fontSize: '1.4rem', color: accent }}>{value ?? '—'}</div>
     </div>
   );
 
@@ -344,7 +344,7 @@ export default function AssetsPage() {
               const canAllocate = a.is_consumable || (!al && ['available', 'damaged'].includes(a.status));
               return (
                 <tr key={a.id}>
-                  <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{a.asset_code}</td>
+                  <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{a.asset_code}</td>
                   <td>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                       {a.photo_url && (
@@ -408,7 +408,7 @@ export default function AssetsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
             <div className="modal-header">
               <h3>Add Asset</h3>
-              <button className="modal-close" onClick={() => setAddModal(false)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setAddModal(false)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
@@ -469,7 +469,7 @@ export default function AssetsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
             <div className="modal-header">
               <h3>Edit {editModal.asset_code}</h3>
-              <button className="modal-close" onClick={() => setEditModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setEditModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-group">
@@ -529,7 +529,7 @@ export default function AssetsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
             <div className="modal-header">
               <h3>Allocate {allocModal.asset_code} — {allocModal.name}</h3>
-              <button className="modal-close" onClick={() => setAllocModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setAllocModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-group">
@@ -570,7 +570,7 @@ export default function AssetsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <div className="modal-header">
               <h3>Return {returnModal.asset_code} — {returnModal.name}</h3>
-              <button className="modal-close" onClick={() => setReturnModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setReturnModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
@@ -601,7 +601,7 @@ export default function AssetsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <div className="modal-header">
               <h3>Transfer {transferModal.asset_code} — {transferModal.name}</h3>
-              <button className="modal-close" onClick={() => setTransferModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setTransferModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
@@ -632,7 +632,7 @@ export default function AssetsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
             <div className="modal-header">
               <h3>Replace {replaceModal.asset_code} — {replaceModal.name}</h3>
-              <button className="modal-close" onClick={() => setReplaceModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setReplaceModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
@@ -675,7 +675,7 @@ export default function AssetsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
             <div className="modal-header">
               <h3>Maintenance — {maintModal.asset_code} {maintModal.name}</h3>
-              <button className="modal-close" onClick={() => setMaintModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setMaintModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-row">
@@ -735,7 +735,7 @@ export default function AssetsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 680, width: '94%', maxHeight: '85vh', overflow: 'auto' }}>
             <div className="modal-header">
               <h3>History — {historyModal.asset_code} {historyModal.name}</h3>
-              <button className="modal-close" onClick={() => setHistoryModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setHistoryModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               {historyLoading || !hist ? (
@@ -780,11 +780,11 @@ export default function AssetsPage() {
                             <td>{al.returned_at ? dt(al.returned_at) : '—'}</td>
                             <td><span className={`badge ${al.status === 'issued' ? 'badge-blue' : al.status === 'lost' ? 'badge-red' : 'badge-gray'}`}>{titleCase(al.status)}</span></td>
                             <td>{titleCase(al.condition_at_issue) || '—'} / {al.condition_at_return ? titleCase(al.condition_at_return) : '—'}</td>
-                            <td style={{ display: 'flex', gap: 8 }}>
+                            <td><div style={{ display: 'flex', gap: 8 }}>
                               {photoLink(al.issue_photo_url, 'Issue')}
                               {photoLink(al.return_photo_url, 'Return')}
-                              {!al.issue_photo_url && !al.return_photo_url && '—'}
-                            </td>
+                              {!al.issue_photo_url && !al.return_photo_url && '—'}</div>
+                    </td>
                           </tr>
                         ))}
                       </tbody>
@@ -825,7 +825,7 @@ export default function AssetsPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560, width: '94%' }}>
             <div className="modal-header">
               <h3>Outstanding tools — {gardenerModal.name || `#${gardenerModal.id}`}</h3>
-              <button className="modal-close" onClick={() => setGardenerModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setGardenerModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               {holdingsLoading ? (
@@ -841,7 +841,7 @@ export default function AssetsPage() {
                       <tbody>
                         {holdings.map((al: any) => (
                           <tr key={al.id}>
-                            <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{al.asset?.asset_code}</td>
+                            <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{al.asset?.asset_code}</td>
                             <td>{al.asset?.name}</td>
                             <td>{al.quantity}</td>
                             <td>{dt(al.issued_at)}</td>

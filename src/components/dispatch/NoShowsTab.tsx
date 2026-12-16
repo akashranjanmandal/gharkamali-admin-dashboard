@@ -95,7 +95,7 @@ export default function NoShowsTab() {
             ) : rows.map((r) => (
               <tr key={r.id}>
                 <td><div style={{ fontWeight: 600 }}>{r.gardener?.name || `#${r.gardener_id}`}</div><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{r.gardener?.phone}</div></td>
-                <td style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.8rem' }}>{r.booking?.booking_number || `#${r.booking_id}`}</td>
+                <td style={{ fontFamily: 'monospace', fontWeight: 600, fontSize: '0.8rem' }}>{r.booking?.booking_number || `#${r.booking_id}`}</td>
                 <td style={{ fontSize: '0.8rem' }}>{fmtDT(r.scheduled_start)}</td>
                 <td style={{ fontSize: '0.8rem' }}>{titleCase(r.detected_by)}<div style={{ color: 'var(--text-muted)' }}>{fmtDT(r.created_at)}</div></td>
                 <td><span className={`badge ${r.status === 'counted' ? 'badge-red' : 'badge-gray'}`}>{titleCase(r.status)}</span></td>

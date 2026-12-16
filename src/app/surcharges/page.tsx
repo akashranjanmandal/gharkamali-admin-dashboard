@@ -97,7 +97,7 @@ export default function SurchargesPage() {
         </div>
       </div>
 
-      <div style={{ background: 'linear-gradient(135deg, #f0fdf4, #dcfce7)', border: '1.5px solid #86efac', borderRadius: 14, padding: '12px 16px', marginBottom: 20, fontSize: '0.82rem', color: '#166534', lineHeight: 1.6 }}>
+      <div style={{ background: 'var(--bg-subtle)', border: '1.5px solid #86efac', borderRadius: 14, padding: '12px 16px', marginBottom: 20, fontSize: '0.82rem', color: '#166534', lineHeight: 1.6 }}>
         While a surcharge is <strong>on</strong>, every new one-time booking in its zones gets it as a <strong>separate line</strong> on the website, app,
         checkout and invoice — never hidden in the service price. A percentage is taken on the gardening service charge. The date range is matched against the
         visit date. Bookings already made keep whatever they were charged.
@@ -114,8 +114,8 @@ export default function SurchargesPage() {
               {!isLoading && !rows.length && <tr><td colSpan={6} style={{ color: 'var(--text-muted)', padding: 24, textAlign: 'center' }}>No surcharges yet. Bookings are charged the normal zone price.</td></tr>}
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td><div style={{ fontWeight: 700 }}>{r.name}</div>{r.reason && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{r.reason}</div>}</td>
-                  <td style={{ fontWeight: 700 }}>{r.type === 'percentage' ? `${Number(r.value)}% of service` : inr(r.value, Number(r.value) % 1 ? 2 : 0)}</td>
+                  <td><div style={{ fontWeight: 600 }}>{r.name}</div>{r.reason && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{r.reason}</div>}</td>
+                  <td style={{ fontWeight: 600 }}>{r.type === 'percentage' ? `${Number(r.value)}% of service` : inr(r.value, Number(r.value) % 1 ? 2 : 0)}</td>
                   <td style={{ fontSize: '0.8rem' }}>{r.zone_scope === 'all' ? 'All zones' : (r.zone_ids || []).map(zoneName).join(', ')}</td>
                   <td style={{ fontSize: '0.8rem' }}>
                     {!r.starts_on && !r.ends_on ? 'Any date' : `${r.starts_on ? fmtDate(r.starts_on) : 'Now'} – ${r.ends_on ? fmtDate(r.ends_on) : 'no end'}`}
@@ -138,7 +138,7 @@ export default function SurchargesPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620, width: '95vw' }}>
             <div className="modal-header">
               <h3>{modal.new ? 'New Surcharge' : `Edit: ${modal.name}`}</h3>
-              <button className="modal-close" onClick={close}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={close}>✕</button>
             </div>
             <div className="modal-body">
               <div className="form-row">
@@ -194,7 +194,7 @@ export default function SurchargesPage() {
                 <input type="checkbox" checked={form.is_active} onChange={(e) => f('is_active', e.target.checked)} style={{ width: 16, height: 16, accentColor: 'var(--forest)' }} />
                 Surcharge on
               </label>
-              {formError && <div style={{ fontSize: '0.8rem', color: 'var(--error)', marginTop: 10 }}>⚠ {formError}</div>}
+              {formError && <div style={{ fontSize: '0.8rem', color: 'var(--error)', marginTop: 10 }}>{formError}</div>}
             </div>
             <div className="modal-footer">
               <button className="btn btn-ghost" onClick={close}>Cancel</button>
@@ -211,7 +211,7 @@ export default function SurchargesPage() {
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 680, width: '95vw' }}>
             <div className="modal-header">
               <h3>Surcharge history</h3>
-              <button className="modal-close" onClick={() => setHistoryOpen(false)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setHistoryOpen(false)}>✕</button>
             </div>
             <div className="modal-body" style={{ maxHeight: '65vh', overflowY: 'auto' }}>
               {!audit && <div style={{ color: 'var(--text-muted)' }}>Loading…</div>}

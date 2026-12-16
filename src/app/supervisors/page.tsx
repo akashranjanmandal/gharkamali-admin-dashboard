@@ -154,7 +154,7 @@ export default function SupervisorsPage() {
                 : rows.length === 0 ? <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px' }}>{supervisors.length === 0 ? 'No supervisors yet' : 'No supervisors match the current filters'}</td></tr>
                 : rows.map((s: any) => (
                   <tr key={s.id}>
-                    <td><div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{s.name}</div><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{s.email || '—'}</div></td>
+                    <td><div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{s.name}</div><div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{s.email || '—'}</div></td>
                     <td>+91 {s.phone}</td>
                     <td>{s.city || '—'}</td>
                     <td style={{ fontSize: '0.82rem' }}>{s.team?.map((t: any) => allGardeners.find((g: any) => g.id === t.user_id)?.name).filter(Boolean).join(', ') || '—'}</td>
@@ -177,12 +177,12 @@ export default function SupervisorsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 720 }}>
             <div className="modal-header">
               <h3>{modal.new ? 'New Supervisor' : 'Edit Supervisor'}</h3>
-              <button className="modal-close" onClick={() => setModal(null)}>✕</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setModal(null)}>✕</button>
             </div>
             <div className="modal-body">
               <div style={{ padding: '0 4px' }}>
                 {/* Basic Info */}
-                <h4 style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12, letterSpacing: '0.05em' }}>Login Credentials</h4>
+                <h4 style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12 }}>Login Credentials</h4>
                 <div className="form-row">
                   <div className="form-group">
                     <label>Full Name *</label>
@@ -218,7 +218,7 @@ export default function SupervisorsPage() {
                 </div>
 
                 {/* Address */}
-                <h4 style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginTop: 22, marginBottom: 12, letterSpacing: '0.05em' }}>Address (optional)</h4>
+                <h4 style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', marginTop: 22, marginBottom: 12 }}>Address (optional)</h4>
                 <div className="form-group">
                   <label>Street Address</label>
                   <input className="input" placeholder="House/flat, building, area" value={form.address} onChange={e => setForm((p: any) => ({ ...p, address: e.target.value }))} />
@@ -248,7 +248,7 @@ export default function SupervisorsPage() {
                 </div>
 
                 {/* Team */}
-                <h4 style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginTop: 22, marginBottom: 12, letterSpacing: '0.05em' }}>Assign Gardeners {modal.new && <span style={{ fontWeight: 400, textTransform: 'none' }}>(optional — can be done later)</span>}</h4>
+                <h4 style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', marginTop: 22, marginBottom: 12 }}>Assign Gardeners {modal.new && <span style={{ fontWeight: 400, textTransform: 'none' }}>(optional — can be done later)</span>}</h4>
                 <div style={{ maxHeight: 200, overflowY: 'auto', border: '1.5px solid var(--border)', borderRadius: 12, padding: 8 }}>
                   {allGardeners.length === 0
                     ? <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', padding: 12 }}>No active gardeners found.</p>
@@ -256,7 +256,7 @@ export default function SupervisorsPage() {
                       <div key={g.id} onClick={() => toggleGardener(g.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', cursor: 'pointer', background: form.gardener_ids?.includes(g.id) ? 'var(--forest-light, rgba(3,65,26,0.08))' : 'transparent', borderRadius: 8, marginBottom: 4, transition: 'all 0.2s' }}>
                         <input type="checkbox" checked={form.gardener_ids?.includes(g.id)} readOnly style={{ cursor: 'pointer' }} />
                         <div>
-                          <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>{g.name}</div>
+                          <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{g.name}</div>
                           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>+91 {g.phone}{g.city ? ` · ${g.city}` : ''}</div>
                         </div>
                       </div>

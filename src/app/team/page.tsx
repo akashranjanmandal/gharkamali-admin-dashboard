@@ -143,7 +143,7 @@ export default function TeamPage() {
         {tab === 'matrix' && <button className="btn btn-primary" onClick={() => saveMatrixMut.mutate()} disabled={saveMatrixMut.isPending || !matrix}>Save permissions</button>}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
         <button className={`btn btn-sm ${tab === 'users' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setTab('users')}>Staff accounts ({users.length})</button>
         <button className={`btn btn-sm ${tab === 'roles' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setTab('roles')}>Roles ({roles.length})</button>
         <button className={`btn btn-sm ${tab === 'matrix' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setTab('matrix')}>Role permissions</button>
@@ -160,7 +160,7 @@ export default function TeamPage() {
                     const st = u.account_status || (u.is_active ? 'active' : 'inactive');
                     return (
                       <tr key={u.id} style={{ opacity: st === 'inactive' ? 0.55 : 1 }}>
-                        <td style={{ fontWeight: 700 }}>{u.name}{u.email ? <div style={{ fontWeight: 500, fontSize: '0.74rem', color: 'var(--text-muted)' }}>{u.email}</div> : null}</td>
+                        <td style={{ fontWeight: 600 }}>{u.name}{u.email ? <div style={{ fontWeight: 500, fontSize: '0.74rem', color: 'var(--text-muted)' }}>{u.email}</div> : null}</td>
                         <td style={{ whiteSpace: 'nowrap' }}>{u.phone}</td>
                         <td><span className="badge badge-outline">{roleLabel(u.role)}</span></td>
                         <td>
@@ -198,7 +198,7 @@ export default function TeamPage() {
               <tbody>
                 {roles.map((r) => (
                   <tr key={r.key} style={{ opacity: r.is_active ? 1 : 0.55 }}>
-                    <td style={{ fontWeight: 700 }}>{r.label}</td>
+                    <td style={{ fontWeight: 600 }}>{r.label}</td>
                     <td style={{ fontFamily: 'monospace', fontSize: '0.78rem' }}>{r.key}</td>
                     <td style={{ fontSize: '0.78rem', color: 'var(--text-2)' }}>{r.description || ROLE_DESC[r.key] || '—'}</td>
                     <td style={{ fontSize: '0.75rem' }}>{r.matrix ? 'Set in the matrix' : 'Fixed (built in)'}</td>
@@ -225,15 +225,15 @@ export default function TeamPage() {
           {matrix && matrixRoles.map((role) => (
             <div key={role} className="card" style={{ padding: 18, marginBottom: 16 }}>
               <div style={{ marginBottom: 10 }}>
-                <span className="badge badge-outline" style={{ fontWeight: 800 }}>{roleLabel(role)}</span>
+                <span className="badge badge-outline" style={{ fontWeight: 600 }}>{roleLabel(role)}</span>
                 <span style={{ marginLeft: 10, fontSize: '0.78rem', color: 'var(--text-muted)' }}>{roles.find((r) => r.key === role)?.description || ROLE_DESC[role] || ''}</span>
               </div>
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ borderCollapse: 'collapse', fontSize: '0.8rem', minWidth: 640 }}>
                   <thead>
                     <tr>
-                      <th style={{ textAlign: 'left', padding: '6px 10px', fontSize: '0.66rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Section</th>
-                      {actions.map((a) => <th key={a} style={{ padding: '6px 10px', fontSize: '0.66rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{ACTION_LABEL[a] || a}</th>)}
+                      <th style={{ textAlign: 'left', padding: '6px 10px', fontSize: '0.66rem', color: 'var(--text-muted)' }}>Section</th>
+                      {actions.map((a) => <th key={a} style={{ padding: '6px 10px', fontSize: '0.66rem', color: 'var(--text-muted)' }}>{ACTION_LABEL[a] || a}</th>)}
                     </tr>
                   </thead>
                   <tbody>
@@ -261,7 +261,7 @@ export default function TeamPage() {
       {modal && (
         <div className="modal-overlay" onClick={() => setModal(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
-            <div className="modal-header"><h3>{editing ? `Edit ${editing.name}` : 'Invite a staff member'}</h3><button className="modal-close" onClick={() => setModal(null)}>✕</button></div>
+            <div className="modal-header"><h3>{editing ? `Edit ${editing.name}` : 'Invite a staff member'}</h3><button className="modal-close" aria-label="Close" onClick={() => setModal(null)}>✕</button></div>
             <div className="modal-body">
               <div className="form-group"><label>Name *</label><input className="input" value={form.name || ''} onChange={(e) => f('name', e.target.value)} /></div>
               {!editing && <div className="form-group"><label>Mobile number (login ID) *</label><input className="input" inputMode="numeric" maxLength={10} value={form.phone || ''} onChange={(e) => f('phone', e.target.value.replace(/\D/g, '').slice(0, 10))} /></div>}
@@ -301,7 +301,7 @@ export default function TeamPage() {
       {inviteLink && (
         <div className="modal-overlay" onClick={() => setInviteLink(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
-            <div className="modal-header"><h3>Invite link for {inviteLink.name}</h3><button className="modal-close" onClick={() => setInviteLink(null)}>✕</button></div>
+            <div className="modal-header"><h3>Invite link for {inviteLink.name}</h3><button className="modal-close" aria-label="Close" onClick={() => setInviteLink(null)}>✕</button></div>
             <div className="modal-body">
               <p style={{ fontSize: '0.82rem', marginBottom: 8 }}>Send this link to them privately. It works once{inviteLink.expires_at ? ` and expires ${fmtDT(inviteLink.expires_at)}` : ''}. It is not shown again.</p>
               <div style={{ fontFamily: 'monospace', fontSize: '0.78rem', background: 'var(--bg)', padding: 10, borderRadius: 10, wordBreak: 'break-all' }}>{inviteLink.url}</div>
@@ -319,7 +319,7 @@ export default function TeamPage() {
       {roleModal && (
         <div className="modal-overlay" onClick={() => setRoleModal(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
-            <div className="modal-header"><h3>{roleModal.isNew ? 'New role' : `Edit ${roleModal.label}`}</h3><button className="modal-close" onClick={() => setRoleModal(null)}>✕</button></div>
+            <div className="modal-header"><h3>{roleModal.isNew ? 'New role' : `Edit ${roleModal.label}`}</h3><button className="modal-close" aria-label="Close" onClick={() => setRoleModal(null)}>✕</button></div>
             <div className="modal-body">
               {roleModal.isNew && (
                 <div className="form-group">
@@ -347,7 +347,7 @@ function LoginHistory({ user, onClose }: { user: PanelUser; onClose: () => void 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, width: '95vw' }}>
-        <div className="modal-header"><h3>Sign-ins — {user.name}</h3><button className="modal-close" onClick={onClose}>✕</button></div>
+        <div className="modal-header"><h3>Sign-ins — {user.name}</h3><button className="modal-close" aria-label="Close" onClick={onClose}>✕</button></div>
         <div className="modal-body" style={{ maxHeight: '65vh', overflowY: 'auto' }}>
           <table className="admin-table" style={{ fontSize: '0.78rem' }}>
             <thead><tr><th>When</th><th>Result</th><th>IP</th><th>Device</th></tr></thead>
