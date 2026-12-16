@@ -7,7 +7,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
-import { inr } from '@/lib/oneTimePricing';
+
+const inr = (n: number, digits = 0) =>
+  `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 
 const EMPTY = {
   name: '', reason: '', type: 'fixed' as 'fixed' | 'percentage', value: '',
