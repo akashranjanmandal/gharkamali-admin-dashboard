@@ -51,6 +51,8 @@ const NAV = [
     { href: '/blocked-dates', icon: 'bookings', label: 'Blocked Dates' },
     { href: '/field-ops', icon: 'fieldops', label: 'Field Ops' },
     { href: '/assets', icon: 'tools', label: 'Tools & Assets' },
+    { href: '/ops-tasks', icon: 'fieldops', label: 'Ops Tasks' },
+    { href: '/gardener-safety', icon: 'supervisors', label: 'Gardener SOS & Grievances' },
     { href: '/create-invoice', icon: 'payments', label: 'Create Invoice' },
     { href: '/manual-invoices', icon: 'payments', label: 'Invoice History' },
     { href: '/tips', icon: 'payments', label: 'Tip Management' },
@@ -69,6 +71,7 @@ const NAV = [
   { section: 'People', items: [
     { href: '/customers', icon: 'customers', label: 'Customers' },
     { href: '/gardeners', icon: 'gardeners', label: 'Gardeners' },
+    { href: '/gardener-onboarding', icon: 'id', label: 'Gardener Onboarding' },
     { href: '/gardener-policy', icon: 'plans', label: 'Gardener Policy' },
     { href: '/payouts', icon: 'wallet', label: 'Gardener Payouts' },
     { href: '/rating-appeals', icon: 'star', label: 'Rating Appeals' },
@@ -91,7 +94,7 @@ const NAV = [
 
   { section: 'Finance', items: [
     { href: '/rewards', icon: 'rewards', label: 'Rewards' },
-    { href: '/withdrawals', icon: 'wallet', label: 'Payouts' },
+    { href: '/withdrawals', icon: 'wallet', label: 'Legacy Withdrawals' },
   ]},
   { section: 'Marketplace', items: [
     { href: '/shop-products', icon: 'shop', label: 'Products' },
