@@ -76,6 +76,7 @@ export const PAGE_MODULE: Record<string, ModuleKey> = {
   // Visit-report module pages: /admin/visits, /admin/customer-requests and
   // /admin/assets belong to 'operations'.
   '/visits': 'operations', '/customer-requests': 'operations', '/assets': 'operations',
+  '/ops-tasks': 'operations', '/gardener-safety': 'operations', '/gardener-onboarding': 'staff',
   '/create-invoice': 'invoices', '/manual-invoices': 'invoices',
   '/tips': 'payouts', '/rewards': 'payouts', '/withdrawals': 'payouts',
   '/wallet': 'wallet', '/payments': 'payments',
@@ -86,7 +87,7 @@ export const PAGE_MODULE: Record<string, ModuleKey> = {
   '/gardeners': 'staff', '/supervisors': 'staff', '/rating-appeals': 'staff',
   // Pay-sensitive pages moved out of 'staff' into 'payroll' (RBAC v2).
   '/gardener-policy': 'payroll', '/payouts': 'payroll', '/model-switches': 'payroll',
-  '/plans': 'pricing', '/monthly-matrix': 'pricing', '/geofencing': 'pricing', '/surcharges': 'pricing',
+  '/plans': 'pricing', '/surge-pricing': 'pricing', '/monthly-matrix': 'pricing', '/geofencing': 'pricing', '/surcharges': 'pricing',
   '/addons': 'pricing', '/coupons': 'pricing', '/zone-pincodes': 'pricing', '/hsn-master': 'pricing',
   '/reviews': 'marketing', '/blogs': 'marketing', '/city-pages': 'marketing',
   '/faqs': 'marketing', '/taglines': 'marketing', '/banners': 'marketing', '/notifications': 'marketing',
