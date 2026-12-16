@@ -565,11 +565,7 @@ export const AdminAPI = {
     req('/admin/operations-status', { method: 'PUT', body: JSON.stringify(b) }),
 
   // ─── Field Ops (gardener field-service) ─────────────────────────────────────
-  // Sales leads captured by gardeners on-site
-  fieldLeads: (p?: { status?: 'pending' | 'approved' | 'rejected' }) =>
-    req(`/admin/leads${qs(p)}`),
-  updateFieldLead: (id: number, status: 'approved' | 'rejected') =>
-    req(`/admin/leads/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }),
+  // Gardener on-site sales leads: OpsAPI.fieldLeads (/admin/field-leads).
 
   // On-site escalations raised by gardeners
   escalations: (p?: { status?: 'open' | 'resolved' }) =>
@@ -587,7 +583,7 @@ export const AdminAPI = {
 
   // Visit checklist templates per service type
   checklistTemplates: () => req('/admin/checklist-templates'),
-  updateChecklistTemplate: (service_type: 'ondemand' | 'subscription', items: { key: string; label: string; required: boolean }[]) =>
+  updateChecklistTemplate: (service_type: 'ondemand' | 'subscription', items: { key: string; label: string; required: boolean; options?: string[]; details?: boolean; material_type?: string }[]) =>
     req(`/admin/checklist-templates/${service_type}`, { method: 'PUT', body: JSON.stringify({ items }) }),
 
   // Full visit report for a booking (photos, health reports, materials, lead)
@@ -603,11 +599,8 @@ export const AdminAPI = {
   assetsDashboard: () => req('/admin/assets/dashboard'),
   assets: (p?: { status?: string; category?: string; q?: string; gardener_id?: string | number }) =>
     req(`/admin/assets${qs(p)}`),
-  createAsset: (b: any) => req('/admin/assets', { method: 'POST', body: JSON.stringify(b) }),
-  updateAsset: (id: number, b: any) => req(`/admin/assets/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
+  // create/update/allocate/return/replace (multipart, with photos): OpsAPI.*AssetForm
   assetHistory: (id: number) => req(`/admin/assets/${id}/history`),
-  allocateAsset: (id: number, b: any) => req(`/admin/assets/${id}/allocate`, { method: 'POST', body: JSON.stringify(b) }),
-  returnAsset: (id: number, b: any) => req(`/admin/assets/${id}/return`, { method: 'POST', body: JSON.stringify(b) }),
   transferAsset: (id: number, b: any) => req(`/admin/assets/${id}/transfer`, { method: 'POST', body: JSON.stringify(b) }),
   recordAssetMaintenance: (id: number, b: any) => req(`/admin/assets/${id}/maintenance`, { method: 'POST', body: JSON.stringify(b) }),
   gardenerAssets: (gardenerId: number) => req(`/admin/gardeners/${gardenerId}/assets`),
