@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-async function req<T = any>(path: string, opts: RequestInit & { auth?: boolean } = {}): Promise<T> {
+export async function req<T = any>(path: string, opts: RequestInit & { auth?: boolean } = {}): Promise<T> {
   const { auth = true, ...rest } = opts;
   const headers: Record<string, string> = { ...(rest.headers as any) };
   if (auth) { const t = getToken(); if (t) headers['Authorization'] = `Bearer ${t}`; }
@@ -594,14 +594,7 @@ export const AdminAPI = {
 
   // Full visit report for a booking (photos, health reports, materials, lead)
   visitReport: (bookingId: number) => req(`/admin/visits/${bookingId}/report`),
-
-  // ── Visit monitor (checklist responses + digital proof of service) ──────────
-  adminVisits: (p?: { date_from?: string; date_to?: string; gardener_id?: string | number; status?: string; missing?: string }) =>
-    req(`/admin/visits${qs(p)}`),
-  // Unified full report (visit-report module — checklist, photos, materials, requests)
-  visitFullReport: (bookingId: number) => req(`/visits/${bookingId}/report`),
-  reopenChecklist: (bookingId: number) =>
-    req(`/admin/visits/${bookingId}/reopen-checklist`, { method: 'POST', body: '{}' }),
+  // Visit monitor, report audit/reopen/edits live in OpsAPI (src/lib/opsApi.ts).
 
   // ── Customer requests (requested → acknowledged → quoted → approved/rejected → completed)
   customerRequests: (p?: { status?: string; category?: string }) => req(`/admin/customer-requests${qs(p)}`),
