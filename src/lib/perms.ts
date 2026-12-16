@@ -101,10 +101,8 @@ export const PAGE_MODULE: Record<string, ModuleKey> = {
 };
 
 // Pages only the Super Admin sees, whatever the matrix says: the backend
-// guards their mutations with a hard role check (superAdminOnly) or, for the
-// pricing master pages, has not mapped their /admin prefix into any RBAC
-// module yet (zone-pincodes, hsn-master → only role admin gets through).
-export const SUPER_ADMIN_PAGES = ['/team', '/zone-pincodes', '/hsn-master'];
+// guards their mutations with a hard role check (superAdminOnly).
+export const SUPER_ADMIN_PAGES = ['/team'];
 
 // Pages every signed-in staff member may open (self-service; the handlers
 // enforce their own rules — e.g. approvals lists only what you may decide or
