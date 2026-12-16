@@ -8,12 +8,14 @@ import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI, errData } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 import { inr, dt, dtT, titleCase, Badge, Modal, asList, todayIST } from './shared';
 
 type ModalState = { kind: 'date' | 'cancel' | 'settle' | 'view'; row: any } | null;
 
 export default function ExitsTab() {
   const qc = useQueryClient();
+  const pp = usePagePerms('staff');
   const [status, setStatus] = useState('');
   const [settlement, setSettlement] = useState('');
   const [modal, setModal] = useState<ModalState>(null);
@@ -109,9 +111,9 @@ export default function ExitsTab() {
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                     <button className="btn btn-xs btn-ghost" onClick={() => openModal('view', r)}>View</button>
-                    {r.status === 'scheduled' && <button className="btn btn-xs btn-outline" onClick={() => openModal('date', r)}>Change date</button>}
-                    {r.status === 'scheduled' && <button className="btn btn-xs btn-danger-ghost" onClick={() => openModal('cancel', r)}>Cancel</button>}
-                    {r.status === 'exited' && <button className="btn btn-xs btn-primary" onClick={() => openModal('settle', r)}>Settle</button>}
+                    {r.status === 'scheduled' && pp.edit && <button className="btn btn-xs btn-outline" onClick={() => openModal('date', r)}>Change date</button>}
+                    {r.status === 'scheduled' && pp.edit && <button className="btn btn-xs btn-danger-ghost" onClick={() => openModal('cancel', r)}>Cancel</button>}
+                    {r.status === 'exited' && pp.edit && <button className="btn btn-xs btn-primary" onClick={() => openModal('settle', r)}>Settle</button>}
                   </div>
                 </td>
               </tr>

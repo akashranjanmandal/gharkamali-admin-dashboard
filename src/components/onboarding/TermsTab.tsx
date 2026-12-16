@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 import { dtT, Badge, Section, asList } from './shared';
 
 type Doc = { title: string; sections: { heading: string; body: string }[] };
@@ -14,6 +15,7 @@ const VERSION_RE = /^[\w.\-]{1,20}$/;
 
 export default function TermsTab() {
   const qc = useQueryClient();
+  const pp = usePagePerms('staff');
   const [version, setVersion] = useState('');
   const [lang, setLang] = useState<'en' | 'hi'>('en');
   const [doc, setDoc] = useState<Doc | null>(null);
@@ -96,19 +98,20 @@ export default function TermsTab() {
             </select>
           </div>
           <button className="btn btn-sm btn-outline" disabled={!version || loadMut.isPending} onClick={() => loadMut.mutate({ v: version, l: lang })}>Open</button>
-          <button className="btn btn-sm btn-ghost" disabled={!version || saveMut.isPending} onClick={() => {
+          {pp.edit && <button className="btn btn-sm btn-ghost" disabled={!version || saveMut.isPending} onClick={() => {
             if (confirm(`Create/overwrite the ${lang === 'hi' ? 'Hindi' : 'English'} draft of ${version} from the built-in default text?`)) saveMut.mutate(true);
-          }}>Start from default text</button>
+          }}>Start from default text</button>}
           <span style={{ flex: 1 }} />
-          <button className="btn btn-sm btn-primary" disabled={!version || publishMut.isPending} onClick={() => {
+          {/* POST gardener-terms/:version/publish — the server reads an all-digit version as a record id (edit), anything else as create */}
+          {(/^\d+$/.test(version) ? pp.edit : pp.create) && <button className="btn btn-sm btn-primary" disabled={!version || publishMut.isPending} onClick={() => {
             if (confirm(`Publish ${version}? It becomes the current T&C (English and Hindi are both required). Every gardener must accept it before new offers once the grace date passes. Published text cannot be edited.`)) publishMut.mutate(version);
-          }}>Publish {version || 'version'}</button>
+          }}>Publish {version || 'version'}</button>}
         </div>
       </Section>
 
       {doc && (
         <Section title={`${version} · ${lang === 'hi' ? 'हिंदी' : 'English'}${meta?.status ? ` · ${meta.status}` : ''}${meta?.source === 'default' ? ' (built-in default, not stored yet)' : ''}`}
-          right={editable && <button className="btn btn-sm btn-primary" disabled={saveMut.isPending} onClick={() => saveMut.mutate(false)}>{saveMut.isPending ? 'Saving…' : 'Save draft'}</button>}>
+          right={editable && pp.edit && <button className="btn btn-sm btn-primary" disabled={saveMut.isPending} onClick={() => saveMut.mutate(false)}>{saveMut.isPending ? 'Saving…' : 'Save draft'}</button>}>
           {asList(t.placeholders).length > 0 && (
             <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: 10 }}>
               Placeholders filled from policy and settings: {t.placeholders.map((p: string) => `{{${p}}}`).join(' ')}

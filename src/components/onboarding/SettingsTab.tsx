@@ -6,12 +6,14 @@ import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 import { Section, asList } from './shared';
 
 type Settings = { grievance_officer: { name: string; email: string; phone: string }; ops_phone: string; kit_items: { item: string; qty: number }[] };
 
 export default function SettingsTab() {
   const qc = useQueryClient();
+  const pp = usePagePerms('staff');
   const { data, isLoading } = useQuery({ queryKey: ['gardener-onboarding-settings'], queryFn: OpsAPI.onboardingSettings });
   const [s, setS] = useState<Settings | null>(null);
 
@@ -45,7 +47,7 @@ export default function SettingsTab() {
 
   return (
     <>
-      <Section title="Grievance officer and ops contact" right={<button className="btn btn-sm btn-primary" disabled={mut.isPending} onClick={() => mut.mutate()}>{mut.isPending ? 'Saving…' : 'Save settings'}</button>}>
+      <Section title="Grievance officer and ops contact" right={pp.edit && <button className="btn btn-sm btn-primary" disabled={mut.isPending} onClick={() => mut.mutate()}>{mut.isPending ? 'Saving…' : 'Save settings'}</button>}>
         <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 10 }}>Shown to gardeners on the Help, SOS and Grievances screens. Grievances escalate from ops to the grievance officer.</p>
         <div className="form-row">
           <div className="form-group"><label>Officer name</label><input className="input" value={go.name} onChange={(e) => setS({ ...s, grievance_officer: { ...go, name: e.target.value } })} /></div>

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI, errCode, errData } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 import { titleCase, inr, dt, dtT, Badge, Modal, Section, asList, todayIST } from './shared';
 
 const REFUND_REASONS: Record<string, string> = {
@@ -17,6 +18,8 @@ const REFUND_REASONS: Record<string, string> = {
 
 export default function GardenerChecklist({ gardenerId }: { gardenerId: number }) {
   const qc = useQueryClient();
+  const pp = usePagePerms('staff');
+  const canEngage = pp.can('payroll', 'edit'); // PATCH gardeners/:id/engagement → payroll (server route rule)
   const [gate, setGate] = useState<any>(null);
   const [overrideReason, setOverrideReason] = useState('');
   const [kitOpen, setKitOpen] = useState(false);
@@ -110,12 +113,12 @@ export default function GardenerChecklist({ gardenerId }: { gardenerId: number }
     <>
       <Section title="Status" right={
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {c.engagement_status !== 'ACTIVE' && c.engagement_status !== 'EXITED' && (
+          {c.engagement_status !== 'ACTIVE' && c.engagement_status !== 'EXITED' && canEngage && (
             <button className="btn btn-sm btn-primary" disabled={activateMut.isPending} onClick={() => activateMut.mutate({ engagement_status: 'ACTIVE' })}>Activate</button>
           )}
-          {c.engagement_status === 'ACTIVE' && <button className="btn btn-sm btn-danger-ghost" disabled={statusMut.isPending} onClick={() => askStatus('SUSPENDED')}>Suspend</button>}
+          {c.engagement_status === 'ACTIVE' && canEngage && <button className="btn btn-sm btn-danger-ghost" disabled={statusMut.isPending} onClick={() => askStatus('SUSPENDED')}>Suspend</button>}
           {c.engagement_status === 'SUSPENDED' && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>No-show suspensions are decided by hearing on Dispatch → No-shows.</span>}
-          {c.engagement_status !== 'EXITED' && !openExit && <button className="btn btn-sm btn-outline" onClick={() => { setExitForm({ exit_type: 'company_exit', reason: '', hearing_notes: '', exit_date: '', waive_notice: false }); setExitOpen(true); }}>Start exit</button>}
+          {c.engagement_status !== 'EXITED' && !openExit && pp.edit && <button className="btn btn-sm btn-outline" onClick={() => { setExitForm({ exit_type: 'company_exit', reason: '', hearing_notes: '', exit_date: '', waive_notice: false }); setExitOpen(true); }}>Start exit</button>}
         </div>
       }>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12, fontSize: '0.84rem' }}>
@@ -162,8 +165,8 @@ export default function GardenerChecklist({ gardenerId }: { gardenerId: number }
 
       <Section title="Identity review" right={
         <div style={{ display: 'flex', gap: 6 }}>
-          {idr?.status === 'flagged' && <button className="btn btn-sm btn-primary" disabled={identityMut.isPending} onClick={() => askIdentity('clear')}>Clear flag</button>}
-          {idr?.status !== 'flagged' && <button className="btn btn-sm btn-ghost" disabled={identityMut.isPending} onClick={() => askIdentity('flag')}>Flag</button>}
+          {idr?.status === 'flagged' && pp.edit && <button className="btn btn-sm btn-primary" disabled={identityMut.isPending} onClick={() => askIdentity('clear')}>Clear flag</button>}
+          {idr?.status !== 'flagged' && pp.edit && <button className="btn btn-sm btn-ghost" disabled={identityMut.isPending} onClick={() => askIdentity('flag')}>Flag</button>}
         </div>
       }>
         {!idr ? <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>No duplicate-identity matches found at registration.</p> : (
@@ -176,7 +179,7 @@ export default function GardenerChecklist({ gardenerId }: { gardenerId: number }
         )}
       </Section>
 
-      <Section title="Registration kit" right={!c.kit && <button className="btn btn-sm btn-primary" onClick={openKit}>Record kit issue</button>}>
+      <Section title="Registration kit" right={!c.kit && pp.edit && <button className="btn btn-sm btn-primary" onClick={openKit}>Record kit issue</button>}>
         {!c.kit ? <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>Not issued yet. If the kit is not issued within the policy window the fee becomes refundable.</p> : (
           <div style={{ fontSize: '0.82rem' }}>
             Issued {dtT(c.kit.issued_at)} by {c.kit.issued_by_name || '—'} · {asList(c.kit.items).map((k: any) => `${k.item} ×${k.qty}`).join(', ')}
@@ -186,7 +189,7 @@ export default function GardenerChecklist({ gardenerId }: { gardenerId: number }
         )}
       </Section>
 
-      <Section title="Fee refunds" right={!asList(c.fee_refunds).some((r) => r.status === 'pending') && <button className="btn btn-sm btn-ghost" onClick={() => { setRefund({ reason_code: 'company_rejected', note: '' }); setRefundOpen(true); }}>Request refund</button>}>
+      <Section title="Fee refunds" right={!asList(c.fee_refunds).some((r) => r.status === 'pending') && pp.edit && <button className="btn btn-sm btn-ghost" onClick={() => { setRefund({ reason_code: 'company_rejected', note: '' }); setRefundOpen(true); }}>Request refund</button>}>
         {asList(c.fee_refunds).length === 0 ? <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>None.</p> : (
           <table className="admin-table" style={{ fontSize: '0.8rem' }}>
             <thead><tr><th>#</th><th>Reason</th><th>Eligible</th><th>Amount</th><th>Status</th><th>Decision</th></tr></thead>
@@ -249,8 +252,8 @@ export default function GardenerChecklist({ gardenerId }: { gardenerId: number }
             <label>Override reason (min 10 characters)</label>
             <textarea className="input" rows={2} value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} />
           </div>
-          <button className="btn btn-primary" disabled={activateMut.isPending || overrideReason.trim().length < 10}
-            onClick={() => activateMut.mutate({ ...gate.body, override: true, override_reason: overrideReason.trim() })}>Override and activate</button>
+          {canEngage && <button className="btn btn-primary" disabled={activateMut.isPending || overrideReason.trim().length < 10}
+            onClick={() => activateMut.mutate({ ...gate.body, override: true, override_reason: overrideReason.trim() })}>Override and activate</button>}
         </Modal>
       )}
 
