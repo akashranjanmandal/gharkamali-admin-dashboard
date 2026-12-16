@@ -464,7 +464,6 @@ export const AdminAPI = {
   gardenerPolicy: () => req('/admin/gardener-policy'),
   saveGardenerPolicy: (data: any) => req('/admin/gardener-policy', { method: 'PUT', body: JSON.stringify(data) }),
   gardenerEngagements: () => req('/admin/gardener-policy/engagements'),
-  updateGardenerEngagement: (id: number, data: any) => req(`/admin/gardeners/${id}/engagement`, { method: 'PATCH', body: JSON.stringify(data) }),
   gardenerFeeLedger: (id: number) => req(`/admin/gardeners/${id}/fee`),
   recordGardenerFee: (id: number, data: any) => req(`/admin/gardeners/${id}/fee`, { method: 'POST', body: JSON.stringify(data) }),
 
