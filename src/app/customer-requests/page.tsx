@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
 import { usePagePerms } from '@/lib/perms';
+import { OpsAPI } from '@/lib/opsApi';
 
 const CATEGORIES = ['flowers', 'pots_planters', 'plant_stands', 'new_plants', 'soil_compost',
   'repotting', 'pest_control', 'garden_lawn_work', 'balcony_terrace_setup', 'other'];
@@ -33,6 +34,8 @@ export default function CustomerRequestsPage() {
   const [quoteModal, setQuoteModal] = useState<any>(null); // the request being quoted
   const [quoteRupees, setQuoteRupees] = useState('');
   const [quoteNotes, setQuoteNotes] = useState('');
+  const [convertModal, setConvertModal] = useState<{ r: any; to: 'lead' | 'task' } | null>(null);
+  const [convForm, setConvForm] = useState({ note: '', due_date: '', assigned_to_name: '' });
 
   const { data, isLoading } = useQuery({
     queryKey: ['customer-requests', status, category],
@@ -49,6 +52,23 @@ export default function CustomerRequestsPage() {
     },
     onError: (e: any) => toast.error(e.message),
   });
+
+  // Hand the request to sales (lead) or ops (task); each target once only.
+  const convertMut = useMutation({
+    mutationFn: () => OpsAPI.convertCustomerRequest(convertModal!.r.id, {
+      to: convertModal!.to,
+      ...(convForm.note.trim() ? { note: convForm.note.trim() } : {}),
+      ...(convertModal!.to === 'task' && convForm.due_date ? { due_date: convForm.due_date } : {}),
+      ...(convertModal!.to === 'lead' && convForm.assigned_to_name.trim() ? { assigned_to_name: convForm.assigned_to_name.trim() } : {}),
+    }),
+    onSuccess: (d: any) => {
+      toast.success(d?.lead ? `Converted to lead #${d.lead.id}` : d?.task ? `Converted to task #${d.task.id}` : 'Converted');
+      setConvertModal(null);
+      qc.invalidateQueries({ queryKey: ['customer-requests'] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const openConvert = (r: any, to: 'lead' | 'task') => { setConvertModal({ r, to }); setConvForm({ note: '', due_date: '', assigned_to_name: '' }); };
 
   const act = (r: any, newStatus: string, confirmMsg: string, extra: any = {}) => {
     if (!confirm(confirmMsg)) return;
@@ -99,6 +119,16 @@ export default function CustomerRequestsPage() {
           onClick={(e) => { e.stopPropagation(); act(r, 'completed', `Mark request #${r.id} completed? The customer is notified.`); }}>
           Mark Completed
         </button>
+      );
+    }
+    if (!r.lead_id) {
+      btns.push(
+        <button key="lead" className="btn btn-xs btn-ghost" onClick={(e) => { e.stopPropagation(); openConvert(r, 'lead'); }}>To lead</button>
+      );
+    }
+    if (!r.task_id) {
+      btns.push(
+        <button key="task" className="btn btn-xs btn-ghost" onClick={(e) => { e.stopPropagation(); openConvert(r, 'task'); }}>To task</button>
       );
     }
     if (!['completed', 'rejected'].includes(r.status)) {
@@ -184,7 +214,14 @@ export default function CustomerRequestsPage() {
                     {r.details || '—'}
                   </td>
                   <td style={{ fontWeight: 700 }}>{r.quote_amount_paise ? inr(r.quote_amount_paise) : <span style={{ color: 'var(--text-faint)' }}>—</span>}</td>
-                  <td><span className={`badge ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{titleCase(r.status)}</span></td>
+                  <td>
+                    <span className={`badge ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{titleCase(r.status)}</span>
+                    {(r.lead_id || r.task_id) && (
+                      <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                        {[r.lead_id && `Lead #${r.lead_id}`, r.task_id && `Task #${r.task_id}`].filter(Boolean).join(' · ')}
+                      </div>
+                    )}
+                  </td>
                   <td style={{ fontSize: '0.78rem' }}>{dt(r.created_at)}</td>
                   <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>{actions(r)}</div>
@@ -260,6 +297,42 @@ export default function CustomerRequestsPage() {
               </div>
               <button className="btn btn-primary" disabled={updateMut.isPending} onClick={submitQuote}>
                 {updateMut.isPending ? 'Sending…' : 'Send quote'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {convertModal && (
+        <div className="modal-overlay" onClick={() => setConvertModal(null)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
+            <div className="modal-header">
+              <h3>Convert request #{convertModal.r.id} to {convertModal.to === 'lead' ? 'a sales lead' : 'an ops task'}</h3>
+              <button className="modal-close" onClick={() => setConvertModal(null)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 14 }}>
+                {convertModal.to === 'lead'
+                  ? 'Creates a lead in Leads with the customer’s contact and these details. Unassigned leads go through the normal assignment.'
+                  : 'Creates a customer-request task in Ops Tasks linked to this booking and customer.'}
+              </p>
+              <div className="form-group">
+                <label>Note (optional)</label>
+                <textarea className="input" rows={2} value={convForm.note} onChange={(e) => setConvForm({ ...convForm, note: e.target.value })} />
+              </div>
+              {convertModal.to === 'task' ? (
+                <div className="form-group">
+                  <label>Due date (optional)</label>
+                  <input type="date" className="input" value={convForm.due_date} onChange={(e) => setConvForm({ ...convForm, due_date: e.target.value })} />
+                </div>
+              ) : (
+                <div className="form-group">
+                  <label>Assign to (optional — sales person&apos;s name)</label>
+                  <input className="input" value={convForm.assigned_to_name} onChange={(e) => setConvForm({ ...convForm, assigned_to_name: e.target.value })} />
+                </div>
+              )}
+              <button className="btn btn-primary" disabled={convertMut.isPending} onClick={() => convertMut.mutate()}>
+                {convertMut.isPending ? 'Converting…' : 'Convert'}
               </button>
             </div>
           </div>

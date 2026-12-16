@@ -2,11 +2,20 @@
 // Live wave-dispatch monitor: every booking currently being offered to
 // gardeners (queued / offering / unassigned) plus ones resolved in the last
 // 24 h, with the full offer trail per booking. Auto-refreshes every 15 s.
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { OpsAPI } from '@/lib/opsApi';
+import CancellationsTab from '@/components/dispatch/CancellationsTab';
+import NoShowsTab from '@/components/dispatch/NoShowsTab';
+
+const PUSH_BADGE: Record<string, string> = { sent: 'badge-green', failed: 'badge-red', no_token: 'badge-orange' };
+const EMERGENCY_BADGE: Record<string, string> = { claimed: 'badge-gold', verified: 'badge-green', rejected: 'badge-red' };
+const humanize = (s?: string | null) => (s || '').replace(/_/g, ' ');
+// dispatch_alerts: { alert_key: ISO time } — escalations already sent for the booking.
+const alertList = (a: any): [string, string][] => (a && typeof a === 'object' && !Array.isArray(a) ? Object.entries(a) as [string, string][] : []);
 
 const STATE_BADGE: Record<string, { cls: string; label: string }> = {
   offering: { cls: 'badge-blue', label: 'Offering' },
@@ -42,6 +51,7 @@ function roundWave(offers: any[]): { round: number; wave: number } {
 
 export default function DispatchMonitorPage() {
   const qc = useQueryClient();
+  const [tab, setTab] = useState<'monitor' | 'cancellations' | 'no_shows'>('monitor');
   const [expanded, setExpanded] = useState<number | null>(null);
   const [assignModal, setAssignModal] = useState<any>(null);
   const [gardenerId, setGardenerId] = useState('');
@@ -50,7 +60,14 @@ export default function DispatchMonitorPage() {
   const { data, isLoading, dataUpdatedAt } = useQuery({
     queryKey: ['admin-dispatch'],
     queryFn: AdminAPI.dispatchMonitor,
-    refetchInterval: 15000,
+    refetchInterval: tab === 'monitor' ? 15000 : false,
+  });
+
+  // Gardener no-show (decision 7): conduct breach, re-dispatches the job.
+  const noShowMut = useMutation({
+    mutationFn: ({ id, note }: { id: number; note?: string }) => OpsAPI.markGardenerNoShow(id, note),
+    onSuccess: () => { toast.success('No-show recorded; job re-dispatched'); qc.invalidateQueries({ queryKey: ['admin-dispatch'] }); qc.invalidateQueries({ queryKey: ['dispatch-no-shows'] }); },
+    onError: (e: any) => toast.error(e.message),
   });
 
   const restartMut = useMutation({
@@ -107,15 +124,26 @@ export default function DispatchMonitorPage() {
             {dataUpdatedAt ? ` · updated ${fmtT(dataUpdatedAt)}` : ''}.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          {chip('Offering', counts.offering, '#2563eb')}
-          {chip('Queued', counts.queued, '#9ca3af')}
-          {chip('Unassigned', counts.unassigned, '#dc2626')}
-          {chip('Resolved 24h', counts.resolved, '#16a34a')}
-        </div>
+        {tab === 'monitor' && (
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            {chip('Offering', counts.offering, '#2563eb')}
+            {chip('Queued', counts.queued, '#9ca3af')}
+            {chip('Unassigned', counts.unassigned, '#dc2626')}
+            {chip('Resolved 24h', counts.resolved, '#16a34a')}
+          </div>
+        )}
       </div>
 
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+        {([['monitor', 'Live monitor'], ['cancellations', 'Cancellations'], ['no_shows', 'No-shows']] as const).map(([k, l]) => (
+          <button key={k} className={`btn btn-sm ${tab === k ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setTab(k)}>{l}</button>
+        ))}
+      </div>
+
+      {tab === 'cancellations' && <CancellationsTab />}
+      {tab === 'no_shows' && <NoShowsTab />}
+
+      {tab === 'monitor' && <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <table className="admin-table">
           <thead>
             <tr>
@@ -141,10 +169,19 @@ export default function DispatchMonitorPage() {
               const rw = roundWave(b.dispatchOffers);
               const badge = STATE_BADGE[b.dispatch_state] || { cls: 'badge-gray', label: b.dispatch_state || '—' };
               const isOpen = expanded === b.id;
+              const alerts = alertList(b.dispatch_alerts);
               return (
-                <>
-                  <tr key={b.id} onClick={() => setExpanded(isOpen ? null : b.id)} style={{ cursor: 'pointer' }}>
-                    <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{b.booking_number}</td>
+                <Fragment key={b.id}>
+                  <tr onClick={() => setExpanded(isOpen ? null : b.id)} style={{ cursor: 'pointer' }}>
+                    <td>
+                      <div style={{ fontFamily: 'monospace', fontWeight: 700 }}>{b.booking_number}</div>
+                      {b.booking_type && <span className="badge badge-outline" style={{ fontSize: '0.62rem' }}>{humanize(b.booking_type)}</span>}
+                      {alerts.length > 0 && (
+                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }} title={alerts.map(([k, at]) => `${humanize(k)} — ${fmtDT(at)}`).join('\n')}>
+                          {alerts.map(([k]) => <span key={k} className="badge badge-red" style={{ fontSize: '0.6rem' }}>{humanize(k)}</span>)}
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <div style={{ fontWeight: 600 }}>{b.customer?.name || '—'}</div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{b.customer?.phone}</div>
@@ -178,10 +215,17 @@ export default function DispatchMonitorPage() {
                       {b.status === 'pending' && !b.gardener_id && (
                         <button className="btn btn-xs btn-primary" onClick={(e) => { e.stopPropagation(); setAssignModal(b); }}>Assign</button>
                       )}
+                      {['assigned', 'en_route'].includes(b.status) && b.gardener_id && (
+                        <button className="btn btn-xs btn-danger-ghost" disabled={noShowMut.isPending} onClick={(e) => {
+                          e.stopPropagation();
+                          const note = window.prompt(`Mark ${b.gardener?.name || 'the gardener'} as a no-show on ${b.booking_number}? The job is re-dispatched and the conduct step applies (no pay deduction).\nNote (optional):`);
+                          if (note !== null) noShowMut.mutate({ id: b.id, note: note.trim() || undefined });
+                        }}>Gardener no-show</button>
+                      )}
                     </td>
                   </tr>
                   {isOpen && (
-                    <tr key={`${b.id}-trail`}>
+                    <tr>
                       <td colSpan={9} style={{ background: 'var(--bg)', padding: '12px 24px' }}>
                         {(b.dispatchOffers || []).length === 0 ? (
                           <div style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>No offers sent yet.</div>
@@ -193,14 +237,15 @@ export default function DispatchMonitorPage() {
                                 <th style={{ padding: '4px 8px' }}>Round · Wave</th>
                                 <th style={{ padding: '4px 8px' }}>Status</th>
                                 <th style={{ padding: '4px 8px' }}>Distance</th>
-                                <th style={{ padding: '4px 8px' }}>Score</th>
+                                <th style={{ padding: '4px 8px' }} title="Position in the wave's ranking (1 = offered first)">Rank</th>
+                                <th style={{ padding: '4px 8px' }}>Push / fallback</th>
                                 <th style={{ padding: '4px 8px' }}>Offered</th>
                                 <th style={{ padding: '4px 8px' }}>Responded / Expiry</th>
                               </tr>
                             </thead>
                             <tbody>
                               {[...b.dispatchOffers]
-                                .sort((a: any, y: any) => (y.round - a.round) || (y.wave - a.wave) || ((a.score ?? 0) < (y.score ?? 0) ? 1 : -1))
+                                .sort((a: any, y: any) => (y.round - a.round) || (y.wave - a.wave) || ((a.score ?? 1e9) - (y.score ?? 1e9)))
                                 .map((o: any) => (
                                   <tr key={o.id} style={{ borderTop: '1px solid var(--border)' }}>
                                     <td style={{ padding: '6px 8px', fontWeight: 600 }}>
@@ -208,9 +253,18 @@ export default function DispatchMonitorPage() {
                                       <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}> {o.gardener?.phone}</span>
                                     </td>
                                     <td style={{ padding: '6px 8px' }}>R{o.round} · W{o.wave}</td>
-                                    <td style={{ padding: '6px 8px' }}><span className={`badge ${OFFER_BADGE[o.status] || 'badge-gray'}`}>{o.status}</span></td>
+                                    <td style={{ padding: '6px 8px' }}>
+                                      <span className={`badge ${OFFER_BADGE[o.status] || 'badge-gray'}`}>{o.status}</span>
+                                      {o.emergency_status && <span className={`badge ${EMERGENCY_BADGE[o.emergency_status] || 'badge-gray'}`} style={{ marginLeft: 4 }}>emergency {o.emergency_status}</span>}
+                                      {o.cancel_exempt && <span className="badge badge-gray" style={{ marginLeft: 4 }}>exempt</span>}
+                                      {o.cancel_reason && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{o.cancel_reason}</div>}
+                                    </td>
                                     <td style={{ padding: '6px 8px' }}>{o.distance_km != null ? `${Number(o.distance_km).toFixed(1)} km` : '—'}</td>
-                                    <td style={{ padding: '6px 8px' }}>{o.score != null ? Number(o.score).toFixed(3) : '—'}</td>
+                                    <td style={{ padding: '6px 8px' }}>{o.score != null ? `#${Math.round(Number(o.score))}` : '—'}</td>
+                                    <td style={{ padding: '6px 8px' }} title={o.push_error || undefined}>
+                                      {o.push_status ? <span className={`badge ${PUSH_BADGE[o.push_status] || 'badge-gray'}`}>{humanize(o.push_status)}</span> : '—'}
+                                      {o.fallback_status && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>fallback: {humanize(o.fallback_status)}</div>}
+                                    </td>
                                     <td style={{ padding: '6px 8px' }}>{fmtT(o.offered_at)}</td>
                                     <td style={{ padding: '6px 8px' }}>
                                       {o.status === 'offered'
@@ -225,12 +279,12 @@ export default function DispatchMonitorPage() {
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               );
             })}
           </tbody>
         </table>
-      </div>
+      </div>}
 
       {/* Manual assign modal */}
       {assignModal && (

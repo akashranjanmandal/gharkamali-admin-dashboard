@@ -496,7 +496,6 @@ export const AdminAPI = {
   gardenerPolicy: () => req('/admin/gardener-policy'),
   saveGardenerPolicy: (data: any) => req('/admin/gardener-policy', { method: 'PUT', body: JSON.stringify(data) }),
   gardenerEngagements: () => req('/admin/gardener-policy/engagements'),
-  updateGardenerEngagement: (id: number, data: any) => req(`/admin/gardeners/${id}/engagement`, { method: 'PATCH', body: JSON.stringify(data) }),
   gardenerFeeLedger: (id: number) => req(`/admin/gardeners/${id}/fee`),
   recordGardenerFee: (id: number, data: any) => req(`/admin/gardeners/${id}/fee`, { method: 'POST', body: JSON.stringify(data) }),
 
@@ -504,9 +503,7 @@ export const AdminAPI = {
   payoutStatements: (period?: string, status?: string) => req(`/admin/payouts/statements${qs({ period, status })}`),
   generateStatements: (period?: string) => req('/admin/payouts/generate', { method: 'POST', body: JSON.stringify(period ? { period } : {}) }),
   markStatementPaid: (id: number, reference?: string) => req(`/admin/payouts/statements/${id}/pay`, { method: 'PATCH', body: JSON.stringify(reference ? { reference } : {}) }),
-  gardenerMonthEarnings: (id: number, period?: string) => req(`/admin/payouts/gardeners/${id}/earnings${qs({ period })}`),
   addPayoutAdjustment: (id: number, data: any) => req(`/admin/payouts/gardeners/${id}/adjustment`, { method: 'POST', body: JSON.stringify(data) }),
-  gardenerReferrals: () => req('/admin/gardener-referrals'),
   createGardenerReferral: (data: any) => req('/admin/gardener-referrals', { method: 'POST', body: JSON.stringify(data) }),
   cancelGardenerReferral: (id: number, reason?: string) => req(`/admin/gardener-referrals/${id}`, { method: 'DELETE', body: JSON.stringify(reason ? { reason } : {}) }),
 
@@ -599,11 +596,7 @@ export const AdminAPI = {
     req('/admin/operations-status', { method: 'PUT', body: JSON.stringify(b) }),
 
   // ─── Field Ops (gardener field-service) ─────────────────────────────────────
-  // Sales leads captured by gardeners on-site
-  fieldLeads: (p?: { status?: 'pending' | 'approved' | 'rejected' }) =>
-    req(`/admin/leads${qs(p)}`),
-  updateFieldLead: (id: number, status: 'approved' | 'rejected') =>
-    req(`/admin/leads/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }),
+  // Gardener on-site sales leads: OpsAPI.fieldLeads (/admin/field-leads).
 
   // On-site escalations raised by gardeners
   escalations: (p?: { status?: 'open' | 'resolved' }) =>
@@ -621,19 +614,12 @@ export const AdminAPI = {
 
   // Visit checklist templates per service type
   checklistTemplates: () => req('/admin/checklist-templates'),
-  updateChecklistTemplate: (service_type: 'ondemand' | 'subscription', items: { key: string; label: string; required: boolean }[]) =>
+  updateChecklistTemplate: (service_type: 'ondemand' | 'subscription', items: { key: string; label: string; required: boolean; options?: string[]; details?: boolean; material_type?: string }[]) =>
     req(`/admin/checklist-templates/${service_type}`, { method: 'PUT', body: JSON.stringify({ items }) }),
 
   // Full visit report for a booking (photos, health reports, materials, lead)
   visitReport: (bookingId: number) => req(`/admin/visits/${bookingId}/report`),
-
-  // ── Visit monitor (checklist responses + digital proof of service) ──────────
-  adminVisits: (p?: { date_from?: string; date_to?: string; gardener_id?: string | number; status?: string; missing?: string }) =>
-    req(`/admin/visits${qs(p)}`),
-  // Unified full report (visit-report module — checklist, photos, materials, requests)
-  visitFullReport: (bookingId: number) => req(`/visits/${bookingId}/report`),
-  reopenChecklist: (bookingId: number) =>
-    req(`/admin/visits/${bookingId}/reopen-checklist`, { method: 'POST', body: '{}' }),
+  // Visit monitor, report audit/reopen/edits live in OpsAPI (src/lib/opsApi.ts).
 
   // ── Customer requests (requested → acknowledged → quoted → approved/rejected → completed)
   customerRequests: (p?: { status?: string; category?: string }) => req(`/admin/customer-requests${qs(p)}`),
@@ -644,11 +630,8 @@ export const AdminAPI = {
   assetsDashboard: () => req('/admin/assets/dashboard'),
   assets: (p?: { status?: string; category?: string; q?: string; gardener_id?: string | number }) =>
     req(`/admin/assets${qs(p)}`),
-  createAsset: (b: any) => req('/admin/assets', { method: 'POST', body: JSON.stringify(b) }),
-  updateAsset: (id: number, b: any) => req(`/admin/assets/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
+  // create/update/allocate/return/replace (multipart, with photos): OpsAPI.*AssetForm
   assetHistory: (id: number) => req(`/admin/assets/${id}/history`),
-  allocateAsset: (id: number, b: any) => req(`/admin/assets/${id}/allocate`, { method: 'POST', body: JSON.stringify(b) }),
-  returnAsset: (id: number, b: any) => req(`/admin/assets/${id}/return`, { method: 'POST', body: JSON.stringify(b) }),
   transferAsset: (id: number, b: any) => req(`/admin/assets/${id}/transfer`, { method: 'POST', body: JSON.stringify(b) }),
   recordAssetMaintenance: (id: number, b: any) => req(`/admin/assets/${id}/maintenance`, { method: 'POST', body: JSON.stringify(b) }),
   gardenerAssets: (gardenerId: number) => req(`/admin/gardeners/${gardenerId}/assets`),

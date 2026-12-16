@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { OpsAPI } from '@/lib/opsApi';
 import ExportButton from '@/components/ExportButton';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
 import { IconPhoto, IconPlus, IconTrash, IconDeviceFloppy } from '@tabler/icons-react';
@@ -100,7 +101,7 @@ function LeadsTab() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await AdminAPI.fieldLeads(statusFilter ? { status: statusFilter as any } : undefined);
+      const data = await OpsAPI.fieldLeads(statusFilter ? { status: statusFilter } : undefined);
       setLeads(Array.isArray(data) ? data : data?.leads || []);
     } catch { toast.error('Failed to load leads'); }
     setLoading(false);
@@ -112,7 +113,7 @@ function LeadsTab() {
     if (!confirm(`${status === 'approved' ? 'Approve' : 'Reject'} this ${humanize(lead.type)} lead from ${lead.gardener?.name}?`)) return;
     setProcessingId(lead.id);
     try {
-      await AdminAPI.updateFieldLead(lead.id, status);
+      await OpsAPI.updateFieldLead(lead.id, status);
       toast.success(`Lead ${status}`);
       fetchData();
     } catch (e: any) { toast.error(e?.message || 'Failed to update lead'); }
@@ -122,7 +123,7 @@ function LeadsTab() {
   const rows = ctl.process(leads);
 
   const fetchAllLeads = async () => {
-    const data = await AdminAPI.fieldLeads();
+    const data = await OpsAPI.fieldLeads();
     return Array.isArray(data) ? data : data?.leads || [];
   };
   const mapExportRow = (r: Lead) => ({
@@ -537,10 +538,21 @@ function LeavesTab() {
 
 // ─── Checklist config tab ─────────────────────────────────────────────────────
 
-type ChecklistItem = { key: string; label: string; required: boolean };
+type ChecklistItem = { key: string; label: string; required: boolean; options?: string[]; details?: boolean; material_type?: string };
 type ChecklistTemplate = { service_type: 'ondemand' | 'subscription'; items: ChecklistItem[] };
 
 const SERVICE_LABELS: Record<string, string> = { ondemand: 'On-Demand', subscription: 'Subscription' };
+// Server-side whitelists (field.controller adminUpdateChecklistTemplate).
+const ANSWER_OPTIONS: { value: string; label: string }[] = [
+  { value: 'done', label: 'Done' }, { value: 'no', label: 'No' },
+  { value: 'not_required', label: 'Not required' }, { value: 'recommended', label: 'Recommended' },
+];
+const MATERIAL_TYPES = ['compost', 'vermicompost', 'manure', 'fertilizer', 'pest_control', 'other'];
+// Pest items (ruling D4): inspection is on every visit at no charge and is
+// always added by the server; treatment is a paid add-on / standalone service
+// and is only expected on visits where it was paid for.
+const PEST_INSPECTION_KEY = 'pest_inspection';
+const PEST_TREATMENT_KEY = 'pest_control_treatment';
 
 function ChecklistCard({ template, onSaved }: { template: ChecklistTemplate; onSaved: () => void }) {
   const [items, setItems] = useState<ChecklistItem[]>(template.items || []);
@@ -562,11 +574,22 @@ function ChecklistCard({ template, onSaved }: { template: ChecklistTemplate; onS
     setNewLabel('');
   };
 
+  const toggleOption = (i: number, opt: string) => {
+    const cur = items[i].options || [];
+    updateItem(i, { options: cur.includes(opt) ? cur.filter((o) => o !== opt) : [...cur, opt] });
+  };
+
   const save = async () => {
+    if (!items.length) { toast.error('Add at least one checklist item'); return; }
     if (items.some((it) => !it.label.trim())) { toast.error('Item labels cannot be empty'); return; }
     setSaving(true);
     try {
-      await AdminAPI.updateChecklistTemplate(template.service_type, items.map((it) => ({ ...it, label: it.label.trim() })));
+      await AdminAPI.updateChecklistTemplate(template.service_type, items.map((it) => ({
+        key: it.key, label: it.label.trim(), required: it.required,
+        ...(it.options?.length ? { options: it.options } : {}),
+        ...(it.details ? { details: true } : {}),
+        ...(it.material_type ? { material_type: it.material_type } : {}),
+      })));
       toast.success(`${SERVICE_LABELS[template.service_type] || template.service_type} checklist saved`);
       onSaved();
     } catch (e: any) { toast.error(e?.message || 'Failed to save checklist'); }
@@ -583,26 +606,57 @@ function ChecklistCard({ template, onSaved }: { template: ChecklistTemplate; onS
       </div>
 
       {items.length === 0 && (
-        <div style={{ padding: '14px 0', color: 'var(--text-muted)', fontSize: '0.83rem' }}>No checklist items yet — add one below.</div>
+        <div style={{ padding: '14px 0', color: 'var(--text-muted)', fontSize: '0.83rem' }}>
+          No stored template yet. The server seeds the standard checklist the first time a gardener opens a visit of this type; or build one here.
+        </div>
       )}
       {items.map((it, i) => (
-        <div key={it.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: '1px solid var(--border-light, var(--border))' }}>
-          <input
-            value={it.label}
-            onChange={(e) => updateItem(i, { label: e.target.value })}
-            style={{ flex: 1, minWidth: 0, padding: '7px 10px', border: '1.5px solid var(--border)', borderRadius: 8, fontFamily: 'inherit', fontSize: '0.83rem' }}
-          />
-          <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-            <input type="checkbox" checked={it.required} onChange={(e) => updateItem(i, { required: e.target.checked })} />
-            Required
-          </label>
-          <button
-            onClick={() => setItems((prev) => prev.filter((_, idx) => idx !== i))}
-            title="Remove item"
-            style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--error)', display: 'flex', padding: 4 }}
-          >
-            <IconTrash size={16} />
-          </button>
+        <div key={it.key} style={{ padding: '9px 0', borderBottom: '1px solid var(--border-light, var(--border))' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <input
+              value={it.label}
+              onChange={(e) => updateItem(i, { label: e.target.value })}
+              style={{ flex: 1, minWidth: 0, padding: '7px 10px', border: '1.5px solid var(--border)', borderRadius: 8, fontFamily: 'inherit', fontSize: '0.83rem' }}
+            />
+            <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+              <input type="checkbox" checked={it.required} onChange={(e) => updateItem(i, { required: e.target.checked })} />
+              Required
+            </label>
+            <button
+              onClick={() => setItems((prev) => prev.filter((_, idx) => idx !== i))}
+              title="Remove item"
+              style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--error)', display: 'flex', padding: 4 }}
+            >
+              <IconTrash size={16} />
+            </button>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 6, fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontFamily: 'monospace' }}>{it.key}</span>
+            <span>Answers:</span>
+            {ANSWER_OPTIONS.map((o) => (
+              <label key={o.value} style={{ display: 'flex', alignItems: 'center', gap: 3, cursor: 'pointer' }}>
+                <input type="checkbox" checked={(it.options || []).includes(o.value)} onChange={() => toggleOption(i, o.value)} />
+                {o.label}
+              </label>
+            ))}
+            <label style={{ display: 'flex', alignItems: 'center', gap: 3, cursor: 'pointer' }}>
+              <input type="checkbox" checked={!!it.details} onChange={(e) => updateItem(i, { details: e.target.checked })} />
+              Collect material details
+            </label>
+            {it.details && (
+              <select value={it.material_type || ''} onChange={(e) => updateItem(i, { material_type: e.target.value || undefined })}
+                style={{ padding: '3px 6px', border: '1px solid var(--border)', borderRadius: 6, fontSize: '0.72rem', fontFamily: 'inherit' }}>
+                <option value="">Material type…</option>
+                {MATERIAL_TYPES.map((m) => <option key={m} value={m}>{humanize(m)}</option>)}
+              </select>
+            )}
+          </div>
+          {it.key === PEST_INSPECTION_KEY && (
+            <div style={{ fontSize: '0.7rem', color: 'var(--forest)', marginTop: 4 }}>Part of every visit at no charge. The server always adds this item, even if removed here.</div>
+          )}
+          {it.key === PEST_TREATMENT_KEY && (
+            <div style={{ fontSize: '0.7rem', color: '#b45309', marginTop: 4 }}>Paid treatment (add-on or standalone service). Shown and required only on visits where the customer paid for it.</div>
+          )}
         </div>
       ))}
 
@@ -649,7 +703,9 @@ function ChecklistTab() {
   return (
     <div>
       <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', marginBottom: 16 }}>
-        Items every gardener must tick off during a visit. Required items block visit completion in the gardener app.
+        Items every gardener answers during a visit. Required items must be answered (&ldquo;Not required&rdquo; counts) before completion when the checklist gate is on.
+        &ldquo;Answers&rdquo; are the choices the app offers; &ldquo;Recommended&rdquo; flags work to suggest to the customer.
+        Pest inspection is part of every visit at no charge; pest treatment is a paid add-on or standalone service.
       </p>
       <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         {templates.map((t) => <ChecklistCard key={t.service_type} template={t} onSaved={fetchData} />)}

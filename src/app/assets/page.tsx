@@ -8,14 +8,27 @@ import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
 import { usePagePerms } from '@/lib/perms';
+import { OpsAPI, toForm } from '@/lib/opsApi';
+import AssetRequestsPanel from '@/components/assets/AssetRequestsPanel';
 
-const STATUSES = ['available', 'allocated', 'maintenance', 'damaged', 'lost', 'retired'];
+const STATUSES = ['available', 'allocated', 'in_use', 'maintenance', 'damaged', 'lost', 'retired'];
 const CONDITIONS = ['new', 'good', 'fair', 'damaged', 'broken', 'missing'];
 
 const STATUS_BADGE: Record<string, string> = {
-  available: 'badge-green', allocated: 'badge-blue', maintenance: 'badge-gold',
+  available: 'badge-green', allocated: 'badge-blue', in_use: 'badge-blue', maintenance: 'badge-gold',
   damaged: 'badge-orange', lost: 'badge-red', retired: 'badge-gray',
 };
+
+// Photo picker for the multipart asset endpoints (photo / issue_photo / return_photo).
+const PhotoInput = ({ label, onChange }: { label: string; onChange: (f: File | null) => void }) => (
+  <div className="form-group">
+    <label>{label}</label>
+    <input type="file" accept="image/*" className="input" onChange={(e) => onChange(e.target.files?.[0] || null)} />
+  </div>
+);
+const photoLink = (url?: string | null, text = 'Photo') => (url
+  ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>{text}</a>
+  : null);
 
 const titleCase = (s?: string) => (s || '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 const inr = (paise?: number | null) => (paise == null ? '—' : '₹' + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 }));
@@ -24,7 +37,8 @@ const dtT = (v?: string | null) => (v ? new Date(v).toLocaleString('en-IN', { da
 
 const openAlloc = (a: any) => (a.allocations || []).find((al: any) => al.status === 'issued');
 
-const blankAsset = { name: '', category: '', is_consumable: false, condition: 'new', purchase_rupees: '', purchase_date: '', notes: '' };
+const blankAsset = { name: '', category: '', is_consumable: false, condition: 'new', purchase_rupees: '', purchase_date: '', operating_hours: '', notes: '', photo: null as File | null };
+const blankMaint = () => ({ service_date: new Date().toISOString().slice(0, 10), next_due_date: '', cost_rupees: '', vendor: '', notes: '', service_type: 'service', operating_hours: '', back_in_service: true });
 
 export default function AssetsPage() {
   const qc = useQueryClient();
@@ -41,13 +55,15 @@ export default function AssetsPage() {
   const [editModal, setEditModal] = useState<any>(null);      // asset
   const [editForm, setEditForm] = useState<any>({});
   const [allocModal, setAllocModal] = useState<any>(null);    // asset
-  const [allocForm, setAllocForm] = useState<any>({ gardener_id: '', condition: '', quantity: '1', expected_return_date: '' });
+  const [allocForm, setAllocForm] = useState<any>({ gardener_id: '', condition: '', quantity: '1', expected_return_date: '', issue_photo: null });
   const [returnModal, setReturnModal] = useState<any>(null);  // asset
-  const [returnForm, setReturnForm] = useState<any>({ condition: 'good', note: '' });
+  const [returnForm, setReturnForm] = useState<any>({ condition: 'good', note: '', return_photo: null });
   const [transferModal, setTransferModal] = useState<any>(null); // asset
   const [transferForm, setTransferForm] = useState<any>({ to_gardener_id: '', condition: '' });
+  const [replaceModal, setReplaceModal] = useState<any>(null); // asset (with an open allocation)
+  const [replaceForm, setReplaceForm] = useState<any>({ replacement_asset_id: '', condition: 'damaged', note: '', issue_photo: null, return_photo: null });
   const [maintModal, setMaintModal] = useState<any>(null);    // asset
-  const [maintForm, setMaintForm] = useState<any>({ service_date: new Date().toISOString().slice(0, 10), next_due_date: '', cost_rupees: '', vendor: '', notes: '' });
+  const [maintForm, setMaintForm] = useState<any>(blankMaint());
   const [historyModal, setHistoryModal] = useState<any>(null); // asset
   const [gardenerModal, setGardenerModal] = useState<any>(null); // { id, name } from by_gardener card
   const [showByGardener, setShowByGardener] = useState(false);
@@ -95,15 +111,17 @@ export default function AssetsPage() {
       if (!addForm.name.trim()) throw new Error('Name is required');
       if (!addForm.category.trim()) throw new Error('Category is required');
       const rupees = Number(addForm.purchase_rupees);
-      return AdminAPI.createAsset({
+      return OpsAPI.createAssetForm(toForm({
         name: addForm.name.trim(),
         category: addForm.category.trim(),
-        is_consumable: !!addForm.is_consumable,
+        is_consumable: addForm.is_consumable ? 'true' : 'false',
         condition: addForm.condition || undefined,
-        ...(addForm.purchase_rupees !== '' && Number.isFinite(rupees) ? { purchase_cost_paise: Math.round(rupees * 100) } : {}),
-        ...(addForm.purchase_date ? { purchase_date: addForm.purchase_date } : {}),
-        ...(addForm.notes.trim() ? { notes: addForm.notes.trim() } : {}),
-      });
+        purchase_cost_paise: addForm.purchase_rupees !== '' && Number.isFinite(rupees) ? Math.round(rupees * 100) : undefined,
+        purchase_date: addForm.purchase_date || undefined,
+        operating_hours: addForm.operating_hours || undefined,
+        notes: addForm.notes.trim() || undefined,
+        photo: addForm.photo,
+      }));
     },
     onSuccess: (r: any) => { toast.success(r?.message || 'Asset created'); setAddModal(false); setAddForm(blankAsset); invalidate(); },
     onError,
@@ -113,14 +131,20 @@ export default function AssetsPage() {
     mutationFn: () => {
       const b: any = {
         name: editForm.name, category: editForm.category,
-        condition: editForm.condition, notes: editForm.notes || null,
+        condition: editForm.condition, notes: editForm.notes,
+        operating_hours: editForm.operating_hours,
+        photo: editForm.photo,
       };
-      if (editForm.status && editForm.status !== editModal.status) b.status = editForm.status;
+      if (editForm.status && editForm.status !== editModal.status) {
+        if (!editForm.reason?.trim()) throw new Error('Give a reason for the status change');
+        b.status = editForm.status;
+        b.reason = editForm.reason.trim();
+      }
       if (editForm.purchase_rupees !== '' && editForm.purchase_rupees != null) {
         const n = Number(editForm.purchase_rupees);
         if (Number.isFinite(n)) b.purchase_cost_paise = Math.round(n * 100);
       }
-      return AdminAPI.updateAsset(editModal.id, b);
+      return OpsAPI.updateAssetForm(editModal.id, toForm(b));
     },
     onSuccess: (r: any) => { toast.success(r?.message || 'Asset updated'); setEditModal(null); invalidate(); },
     onError,
@@ -129,23 +153,40 @@ export default function AssetsPage() {
   const allocMut = useMutation({
     mutationFn: () => {
       if (!allocForm.gardener_id) throw new Error('Pick a gardener');
-      return AdminAPI.allocateAsset(allocModal.id, {
+      return OpsAPI.allocateAssetForm(allocModal.id, toForm({
         gardener_id: Number(allocForm.gardener_id),
-        ...(allocForm.condition ? { condition: allocForm.condition } : {}),
-        ...(allocModal.is_consumable ? { quantity: Math.max(1, Math.round(Number(allocForm.quantity)) || 1) } : {}),
-        ...(allocForm.expected_return_date ? { expected_return_date: allocForm.expected_return_date } : {}),
-      });
+        condition: allocForm.condition || undefined,
+        quantity: allocModal.is_consumable ? Math.max(1, Math.round(Number(allocForm.quantity)) || 1) : undefined,
+        expected_return_date: allocForm.expected_return_date || undefined,
+        issue_photo: allocForm.issue_photo,
+      }));
     },
     onSuccess: (r: any) => { toast.success(r?.message || 'Asset issued'); setAllocModal(null); invalidate(); },
     onError,
   });
 
   const returnMut = useMutation({
-    mutationFn: () => AdminAPI.returnAsset(returnModal.id, {
+    mutationFn: () => OpsAPI.returnAssetForm(returnModal.id, toForm({
       condition: returnForm.condition,
-      ...(returnForm.note.trim() ? { note: returnForm.note.trim() } : {}),
-    }),
+      note: returnForm.note.trim() || undefined,
+      return_photo: returnForm.return_photo,
+    })),
     onSuccess: (r: any) => { toast.success(r?.message || 'Asset returned'); setReturnModal(null); invalidate(); },
+    onError,
+  });
+
+  const replaceMut = useMutation({
+    mutationFn: () => {
+      if (!replaceForm.replacement_asset_id) throw new Error('Pick the replacement asset');
+      return OpsAPI.replaceAssetForm(replaceModal.id, toForm({
+        replacement_asset_id: replaceForm.replacement_asset_id,
+        condition: replaceForm.condition,
+        note: replaceForm.note.trim() || undefined,
+        issue_photo: replaceForm.issue_photo,
+        return_photo: replaceForm.return_photo,
+      }));
+    },
+    onSuccess: () => { toast.success('Asset replaced'); setReplaceModal(null); invalidate(); },
     onError,
   });
 
@@ -171,6 +212,9 @@ export default function AssetsPage() {
         ...(maintForm.cost_rupees !== '' && Number.isFinite(rupees) ? { cost_paise: Math.round(rupees * 100) } : {}),
         ...(maintForm.vendor.trim() ? { vendor: maintForm.vendor.trim() } : {}),
         ...(maintForm.notes.trim() ? { notes: maintForm.notes.trim() } : {}),
+        service_type: maintForm.service_type,
+        ...(maintForm.operating_hours !== '' && Number.isFinite(Number(maintForm.operating_hours)) ? { operating_hours: Number(maintForm.operating_hours) } : {}),
+        ...(maintModal.status === 'maintenance' ? { back_in_service: !!maintForm.back_in_service } : {}),
       });
     },
     onSuccess: (r: any) => { toast.success(r?.message || 'Maintenance recorded'); setMaintModal(null); invalidate(); },
@@ -248,6 +292,8 @@ export default function AssetsPage() {
         </div>
       )}
 
+      <AssetRequestsPanel onChanged={invalidate} />
+
       {/* Filter bar */}
       <div className="card" style={{ padding: 16, marginBottom: 16, display: 'flex', alignItems: 'flex-end', gap: 14, flexWrap: 'wrap' }}>
         <div className="form-group" style={{ marginBottom: 0 }}>
@@ -300,8 +346,19 @@ export default function AssetsPage() {
                 <tr key={a.id}>
                   <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{a.asset_code}</td>
                   <td>
-                    <div style={{ fontWeight: 600 }}>{a.name}</div>
-                    {a.is_consumable && <span className="badge badge-outline" style={{ marginTop: 2 }}>Consumable</span>}
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      {a.photo_url && (
+                        <a href={a.photo_url} target="_blank" rel="noopener noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={a.photo_url} alt={a.name} style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: 6, border: '1px solid var(--border)' }} />
+                        </a>
+                      )}
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{a.name}</div>
+                        {a.is_consumable && <span className="badge badge-outline" style={{ marginTop: 2 }}>Consumable</span>}
+                        {a.operating_hours != null && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{Number(a.operating_hours)} h run</div>}
+                      </div>
+                    </div>
                   </td>
                   <td>{titleCase(a.category)}</td>
                   <td><span className={`badge ${STATUS_BADGE[a.status] || 'badge-gray'}`}>{titleCase(a.status)}</span></td>
@@ -319,18 +376,21 @@ export default function AssetsPage() {
                   <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                       {canAllocate && pp.edit && (
-                        <button className="btn btn-xs btn-primary" onClick={() => { setAllocModal(a); setAllocForm({ gardener_id: '', condition: '', quantity: '1', expected_return_date: '' }); }}>Allocate</button>
+                        <button className="btn btn-xs btn-primary" onClick={() => { setAllocModal(a); setAllocForm({ gardener_id: '', condition: '', quantity: '1', expected_return_date: '', issue_photo: null }); }}>Allocate</button>
                       )}
                       {al && pp.edit && (
-                        <button className="btn btn-xs btn-outline" onClick={() => { setReturnModal(a); setReturnForm({ condition: 'good', note: '' }); }}>Return</button>
+                        <button className="btn btn-xs btn-outline" onClick={() => { setReturnModal(a); setReturnForm({ condition: 'good', note: '', return_photo: null }); }}>Return</button>
                       )}
                       {al && !a.is_consumable && pp.edit && (
                         <button className="btn btn-xs btn-outline" onClick={() => { setTransferModal(a); setTransferForm({ to_gardener_id: '', condition: '' }); }}>Transfer</button>
                       )}
-                      {pp.edit && <button className="btn btn-xs btn-ghost" onClick={() => { setMaintModal(a); setMaintForm({ service_date: new Date().toISOString().slice(0, 10), next_due_date: '', cost_rupees: '', vendor: '', notes: '' }); }}>Maintenance</button>}
+                      {al && !a.is_consumable && pp.edit && (
+                        <button className="btn btn-xs btn-outline" onClick={() => { setReplaceModal(a); setReplaceForm({ replacement_asset_id: '', condition: 'damaged', note: '', issue_photo: null, return_photo: null }); }}>Replace</button>
+                      )}
+                      {pp.edit && <button className="btn btn-xs btn-ghost" onClick={() => { setMaintModal(a); setMaintForm(blankMaint()); }}>Maintenance</button>}
                       {pp.edit && <button className="btn btn-xs btn-ghost" onClick={() => {
                         setEditModal(a);
-                        setEditForm({ name: a.name, category: a.category, condition: a.condition, status: a.status, purchase_rupees: a.purchase_cost_paise != null ? String(a.purchase_cost_paise / 100) : '', notes: a.notes || '' });
+                        setEditForm({ name: a.name, category: a.category, condition: a.condition, status: a.status, purchase_rupees: a.purchase_cost_paise != null ? String(a.purchase_cost_paise / 100) : '', notes: a.notes || '', operating_hours: a.operating_hours != null ? String(a.operating_hours) : '', photo: null, reason: '' });
                       }}>Edit</button>}
                       <button className="btn btn-xs btn-ghost" onClick={() => setHistoryModal(a)}>History</button>
                     </div>
@@ -384,6 +444,13 @@ export default function AssetsPage() {
                   <input type="date" className="input" value={addForm.purchase_date} onChange={(e) => setAddForm({ ...addForm, purchase_date: e.target.value })} />
                 </div>
               </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Operating hours (machines, optional)</label>
+                  <input type="number" min={0} className="input" value={addForm.operating_hours} onChange={(e) => setAddForm({ ...addForm, operating_hours: e.target.value })} />
+                </div>
+                <PhotoInput label="Photo (optional)" onChange={(f) => setAddForm({ ...addForm, photo: f })} />
+              </div>
               <div className="form-group">
                 <label>Notes (optional)</label>
                 <input className="input" value={addForm.notes} onChange={(e) => setAddForm({ ...addForm, notes: e.target.value })} />
@@ -427,10 +494,23 @@ export default function AssetsPage() {
                   </select>
                 </div>
               </div>
-              <div className="form-group">
-                <label>Purchase cost (₹)</label>
-                <input type="number" className="input" value={editForm.purchase_rupees} onChange={(e) => setEditForm({ ...editForm, purchase_rupees: e.target.value })} />
+              {editForm.status !== editModal.status && (
+                <div className="form-group">
+                  <label>Reason for the status change (audited)</label>
+                  <input className="input" value={editForm.reason} onChange={(e) => setEditForm({ ...editForm, reason: e.target.value })} />
+                </div>
+              )}
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Purchase cost (₹)</label>
+                  <input type="number" className="input" value={editForm.purchase_rupees} onChange={(e) => setEditForm({ ...editForm, purchase_rupees: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label>Operating hours</label>
+                  <input type="number" min={0} className="input" value={editForm.operating_hours} onChange={(e) => setEditForm({ ...editForm, operating_hours: e.target.value })} />
+                </div>
               </div>
+              <PhotoInput label={editModal.photo_url ? 'Replace photo (optional)' : 'Photo (optional)'} onChange={(f) => setEditForm({ ...editForm, photo: f })} />
               <div className="form-group">
                 <label>Notes</label>
                 <input className="input" value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} />
@@ -475,6 +555,7 @@ export default function AssetsPage() {
                   <input type="date" className="input" value={allocForm.expected_return_date} onChange={(e) => setAllocForm({ ...allocForm, expected_return_date: e.target.value })} />
                 </div>
               </div>
+              <PhotoInput label="Issue photo (required for high-value tools)" onChange={(f) => setAllocForm({ ...allocForm, issue_photo: f })} />
               <button className="btn btn-primary" disabled={allocMut.isPending} onClick={() => allocMut.mutate()}>
                 {allocMut.isPending ? 'Issuing…' : 'Issue tool'}
               </button>
@@ -505,6 +586,7 @@ export default function AssetsPage() {
                 <label>Note (optional)</label>
                 <input className="input" value={returnForm.note} onChange={(e) => setReturnForm({ ...returnForm, note: e.target.value })} />
               </div>
+              <PhotoInput label="Return photo (optional)" onChange={(f) => setReturnForm({ ...returnForm, return_photo: f })} />
               <button className="btn btn-primary" disabled={returnMut.isPending} onClick={() => returnMut.mutate()}>
                 {returnMut.isPending ? 'Recording…' : 'Record return'}
               </button>
@@ -544,6 +626,49 @@ export default function AssetsPage() {
         </div>
       )}
 
+      {/* Replace (damaged/lost tool swapped for another, same gardener) */}
+      {replaceModal && (
+        <div className="modal-overlay" onClick={() => setReplaceModal(null)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
+            <div className="modal-header">
+              <h3>Replace {replaceModal.asset_code} — {replaceModal.name}</h3>
+              <button className="modal-close" onClick={() => setReplaceModal(null)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
+                Closes {openAlloc(replaceModal)?.gardener?.name || 'the holder'}&apos;s allocation as replaced and issues the replacement to them.
+              </p>
+              <div className="form-group">
+                <label>Replacement asset</label>
+                <select className="input" value={replaceForm.replacement_asset_id} onChange={(e) => setReplaceForm({ ...replaceForm, replacement_asset_id: e.target.value })}>
+                  <option value="">Select…</option>
+                  {rows.filter((x: any) => x.id !== replaceModal.id && !x.is_consumable && x.status === 'available' && !openAlloc(x))
+                    .map((x: any) => <option key={x.id} value={x.id}>{x.asset_code} · {x.name}</option>)}
+                </select>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-faint)', marginTop: 4 }}>Lists available assets in the current filter.</div>
+              </div>
+              <div className="form-group">
+                <label>Condition of the old tool</label>
+                <select className="input" value={replaceForm.condition} onChange={(e) => setReplaceForm({ ...replaceForm, condition: e.target.value })}>
+                  {CONDITIONS.map(c => <option key={c} value={c}>{titleCase(c)}</option>)}
+                </select>
+              </div>
+              <div className="form-row">
+                <PhotoInput label="Old tool photo" onChange={(f) => setReplaceForm({ ...replaceForm, return_photo: f })} />
+                <PhotoInput label="Issue photo (high-value)" onChange={(f) => setReplaceForm({ ...replaceForm, issue_photo: f })} />
+              </div>
+              <div className="form-group">
+                <label>Note (optional)</label>
+                <input className="input" value={replaceForm.note} onChange={(e) => setReplaceForm({ ...replaceForm, note: e.target.value })} />
+              </div>
+              <button className="btn btn-primary" disabled={replaceMut.isPending} onClick={() => replaceMut.mutate()}>
+                {replaceMut.isPending ? 'Replacing…' : 'Replace tool'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Maintenance */}
       {maintModal && (
         <div className="modal-overlay" onClick={() => setMaintModal(null)}>
@@ -573,10 +698,29 @@ export default function AssetsPage() {
                   <input className="input" value={maintForm.vendor} onChange={(e) => setMaintForm({ ...maintForm, vendor: e.target.value })} />
                 </div>
               </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Type</label>
+                  <select className="input" value={maintForm.service_type} onChange={(e) => setMaintForm({ ...maintForm, service_type: e.target.value })}>
+                    <option value="service">Routine service</option>
+                    <option value="repair">Repair</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Operating hours now (optional)</label>
+                  <input type="number" min={0} className="input" value={maintForm.operating_hours} onChange={(e) => setMaintForm({ ...maintForm, operating_hours: e.target.value })} />
+                </div>
+              </div>
               <div className="form-group">
                 <label>Notes (optional)</label>
                 <input className="input" value={maintForm.notes} onChange={(e) => setMaintForm({ ...maintForm, notes: e.target.value })} />
               </div>
+              {maintModal.status === 'maintenance' && (
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', marginBottom: 12 }}>
+                  <input type="checkbox" checked={maintForm.back_in_service} onChange={(e) => setMaintForm({ ...maintForm, back_in_service: e.target.checked })} />
+                  Back in service (mark available)
+                </label>
+              )}
               <button className="btn btn-primary" disabled={maintMut.isPending} onClick={() => maintMut.mutate()}>
                 {maintMut.isPending ? 'Recording…' : 'Record maintenance'}
               </button>
@@ -627,7 +771,7 @@ export default function AssetsPage() {
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 16 }}>Never allocated.</p>
                   ) : (
                     <table className="admin-table" style={{ fontSize: '0.8rem', marginBottom: 18 }}>
-                      <thead><tr><th>Gardener</th><th>Issued</th><th>Returned</th><th>Status</th><th>Condition (out / in)</th></tr></thead>
+                      <thead><tr><th>Gardener</th><th>Issued</th><th>Returned</th><th>Status</th><th>Condition (out / in)</th><th>Photos</th></tr></thead>
                       <tbody>
                         {(hist.allocations || []).map((al: any) => (
                           <tr key={al.id}>
@@ -636,6 +780,11 @@ export default function AssetsPage() {
                             <td>{al.returned_at ? dt(al.returned_at) : '—'}</td>
                             <td><span className={`badge ${al.status === 'issued' ? 'badge-blue' : al.status === 'lost' ? 'badge-red' : 'badge-gray'}`}>{titleCase(al.status)}</span></td>
                             <td>{titleCase(al.condition_at_issue) || '—'} / {al.condition_at_return ? titleCase(al.condition_at_return) : '—'}</td>
+                            <td style={{ display: 'flex', gap: 8 }}>
+                              {photoLink(al.issue_photo_url, 'Issue')}
+                              {photoLink(al.return_photo_url, 'Return')}
+                              {!al.issue_photo_url && !al.return_photo_url && '—'}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -647,11 +796,13 @@ export default function AssetsPage() {
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>No maintenance recorded.</p>
                   ) : (
                     <table className="admin-table" style={{ fontSize: '0.8rem' }}>
-                      <thead><tr><th>Serviced</th><th>Next due</th><th>Cost</th><th>Vendor</th><th>Notes</th></tr></thead>
+                      <thead><tr><th>Serviced</th><th>Type</th><th>Hours</th><th>Next due</th><th>Cost</th><th>Vendor</th><th>Notes</th></tr></thead>
                       <tbody>
                         {(hist.maintenance || []).map((m: any) => (
                           <tr key={m.id}>
                             <td>{dt(m.service_date)}</td>
+                            <td>{m.service_type ? titleCase(m.service_type) : '—'}</td>
+                            <td>{m.operating_hours != null ? Number(m.operating_hours) : '—'}</td>
                             <td>{m.next_due_date ? dt(m.next_due_date) : '—'}</td>
                             <td>{inr(m.cost_paise)}</td>
                             <td>{m.vendor || '—'}</td>
