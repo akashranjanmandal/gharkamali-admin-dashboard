@@ -3,7 +3,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useRef, useEffect } from 'react';
 import { useAdmin } from '@/store/admin';
-import { usePerms, moduleForPath } from '@/lib/perms';
+import { usePerms, moduleForPath, SUPER_ADMIN_PAGES, SELF_PAGES } from '@/lib/perms';
 
 // Premium SVG Icons - no emojis
 const icons: Record<string, JSX.Element> = {
@@ -86,6 +86,8 @@ const NAV = [
     { href: '/geofencing', icon: 'geofencing', label: 'Geofencing' },
     { href: '/surcharges', icon: 'payments', label: 'Surcharges' },
     { href: '/addons', icon: 'addons', label: 'Add-Ons' },
+    { href: '/zone-pincodes', icon: 'zones', label: 'Zone Pincodes' },
+    { href: '/hsn-master', icon: 'plans', label: 'HSN / SAC Master' },
     { href: '/blogs', icon: 'blogs', label: 'Blogs' },
     { href: '/faqs', icon: 'bookings', label: 'FAQs' },
     { href: '/taglines', icon: 'shop', label: 'Taglines' },
@@ -95,6 +97,8 @@ const NAV = [
   { section: 'Finance', items: [
     { href: '/rewards', icon: 'rewards', label: 'Rewards' },
     { href: '/withdrawals', icon: 'wallet', label: 'Legacy Withdrawals' },
+    { href: '/expenses', icon: 'payments', label: 'Expenses & Bills' },
+    { href: '/approvals', icon: 'fieldops', label: 'Approvals' },
   ]},
   { section: 'Marketplace', items: [
     { href: '/shop-products', icon: 'shop', label: 'Products' },
@@ -156,14 +160,15 @@ export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: (
       <nav ref={navRef} className="sidebar-nav">
         {NAV.map(group => ({
           ...group,
-          // Role-gated pages: Team & Roles shows for the Super Admin and for
-          // matrix roles explicitly granted the users module (never business
-          // managers — their API read access is only for lead reassignment);
+          // Role-gated pages: Team & Roles and the pricing master pages are
+          // Super Admin only (SUPER_ADMIN_PAGES); Approvals is self-service
+          // (it lists what you may decide or raised yourself);
           // Sales Performance is Super Admin + Business Manager + any role
           // granted export on leads, e.g. HR (sales people have the leads
           // module but must not see each other's numbers).
           items: group.items.filter(item => {
-            if (item.href === '/team') return role === 'admin' || (role !== 'business' && canView('users'));
+            if (SUPER_ADMIN_PAGES.includes(item.href)) return role === 'admin';
+            if (SELF_PAGES.includes(item.href)) return true;
             if (item.href === '/sales-performance') return role === 'admin' || role === 'business' || (role !== 'sales' && canExport('leads'));
             return canView(moduleForPath(item.href));
           }),
@@ -193,6 +198,10 @@ export default function Sidebar({ open, onClose }: { open?: boolean; onClose?: (
             <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>{user?.role ?? 'admin'}</div>
           </div>
         </div>
+        <Link href="/account" onClick={onClose} className={`sidebar-link ${pathname === '/account' ? 'active' : ''}`} style={{ marginBottom: 8 }}>
+          <span className="sidebar-icon">{icons.settings}</span>
+          <span>My account &amp; security</span>
+        </Link>
         <button onClick={logout}
           style={{ width: '100%', padding: '8px 12px', borderRadius: 10, background: 'rgba(220,38,38,0.06)', color: 'var(--error)', border: '1px solid rgba(220,38,38,0.12)', fontFamily: 'var(--font)', fontWeight: 600, fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, transition: 'all 0.2s' }}
           onMouseEnter={e => { (e.currentTarget as any).style.background = 'rgba(220,38,38,0.12)'; }}

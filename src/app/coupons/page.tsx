@@ -6,6 +6,7 @@ import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
 import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period, inPeriod } from '@/components/PeriodFilter';
+import { usePagePerms } from '@/lib/perms';
 
 const blankForm = () => ({
   code: '', description: '', discount_type: 'percentage', discount_value: '',
@@ -27,6 +28,7 @@ const fmtDate = (v: any) => (v ? new Date(v).toLocaleDateString('en-IN', { day: 
 
 export default function AdminCouponsPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('pricing');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<any>(blankForm());
   const [period, setPeriod] = useState<Period>(null);
@@ -54,7 +56,12 @@ export default function AdminCouponsPage() {
 
   const saveMut = useMutation({
     mutationFn: () => modal.id ? AdminAPI.updateCoupon(modal.id, buildPayload()) : AdminAPI.createCoupon(buildPayload()),
-    onSuccess: () => { toast.success('Saved!'); setModal(null); qc.invalidateQueries({ queryKey: ['admin-coupons'] }); },
+    onSuccess: (r: any) => {
+      // A coupon above the approval limit is parked for a second person.
+      if (r?.pending_approval) toast(r.message || 'Sent for approval — see Approvals', { icon: '⏳' });
+      else toast.success('Saved!');
+      setModal(null); qc.invalidateQueries({ queryKey: ['admin-coupons'] });
+    },
     onError: (e: any) => toast.error(e.message),
   });
   const deleteMut = useMutation({
@@ -111,8 +118,8 @@ export default function AdminCouponsPage() {
         </div>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <PeriodFilter onChange={p => setPeriod(p)} />
-          <ExportButton filename="Coupons" fetchAll={fetchAllCoupons} mapRow={mapExportRow} />
-          <button onClick={openNew} className="btn btn-primary">+ New Coupon</button>
+          <ExportButton filename="Coupons" fetchAll={fetchAllCoupons} mapRow={mapExportRow} module="pricing" />
+          {pp.create && <button onClick={openNew} className="btn btn-primary">+ New Coupon</button>}
         </div>
       </div>
 
@@ -150,8 +157,8 @@ export default function AdminCouponsPage() {
                 )}
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={() => openEdit(c)} className="btn btn-sm btn-outline" style={{ flex: 1 }}>Edit</button>
-                <button onClick={() => window.confirm(`Delete coupon ${c.code}?`) && deleteMut.mutate(c.id)} className="btn btn-sm btn-danger">Del</button>
+                {pp.edit && <button onClick={() => openEdit(c)} className="btn btn-sm btn-outline" style={{ flex: 1 }}>Edit</button>}
+                {pp.del && <button onClick={() => window.confirm(`Delete coupon ${c.code}?`) && deleteMut.mutate(c.id)} className="btn btn-sm btn-danger">Del</button>}
               </div>
             </div>
           );

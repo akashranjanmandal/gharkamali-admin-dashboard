@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 type Visit = { id: number; visited_on: string; note?: string | null };
 type Plan = {
@@ -48,6 +49,7 @@ const EMPTY: Partial<Plan> = { status: 'active' };
 
 export default function MonthlyPlansPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('subscriptions');
   const { data, isLoading } = useQuery({ queryKey: ['manual-plans'], queryFn: AdminAPI.manualPlans, refetchInterval: 60000 });
   const plans: Plan[] = useMemo(() => (Array.isArray(data) ? data : (data as any)?.data || []), [data]);
 
@@ -158,7 +160,7 @@ export default function MonthlyPlansPage() {
             Offline monthly customers — visits, next dates and renewals, managed by the team.
           </p>
         </div>
-        <button className="btn btn-primary" onClick={openNew}>+ Add plan</button>
+        {pp.create && <button className="btn btn-primary" onClick={openNew}>+ Add plan</button>}
       </div>
 
       {/* KPIs */}
@@ -292,7 +294,7 @@ export default function MonthlyPlansPage() {
             {/* Body */}
             <div style={{ padding: '18px 22px', overflowY: 'auto', flex: 1, minHeight: 0 }}>
               {/* Record a visit — first thing the team needs day-to-day */}
-              {!isNew && (
+              {!isNew && pp.edit && (
                 <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 14, padding: '14px 16px', marginBottom: 18 }}>
                   <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#15803d', marginBottom: 8 }}>Record a visit</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -407,8 +409,8 @@ export default function MonthlyPlansPage() {
                         {vs.map(v => (
                           <span key={v.id} title={v.note || ''} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', border: '1px solid var(--border)', borderRadius: 999, padding: '4px 6px 4px 11px', fontSize: '0.78rem', fontWeight: 600 }}>
                             {fmtDate(v.visited_on)}{v.note ? ' *' : ''}
-                            <button onClick={() => visitDelMut.mutate({ id: selected.id, visitId: v.id })} title="Remove this visit"
-                              style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.72rem', padding: '0 4px', lineHeight: 1 }}>✕</button>
+                            {pp.del && <button onClick={() => visitDelMut.mutate({ id: selected.id, visitId: v.id })} title="Remove this visit"
+                              style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.72rem', padding: '0 4px', lineHeight: 1 }}>✕</button>}
                           </span>
                         ))}
                       </div>
@@ -420,16 +422,16 @@ export default function MonthlyPlansPage() {
 
             {/* Footer */}
             <div style={{ padding: '14px 22px', borderTop: '1px solid var(--border)', display: 'flex', gap: 10, background: '#fff', alignItems: 'center' }}>
-              {!isNew && (
+              {!isNew && pp.del && (
                 <button className="btn btn-ghost" style={{ color: '#b91c1c' }}
                   onClick={() => { if (confirm(`Delete ${selected.customer_name}'s plan and all its visit history?`)) deleteMut.mutate(selected.id); }}>
                   Delete
                 </button>
               )}
               <button className="btn btn-ghost" style={{ marginLeft: 'auto' }} onClick={() => setSelected(null)}>Close</button>
-              <button className="btn btn-primary" disabled={saveMut.isPending} onClick={savePlan}>
+              {(isNew ? pp.create : pp.edit) && <button className="btn btn-primary" disabled={saveMut.isPending} onClick={savePlan}>
                 {saveMut.isPending ? 'Saving…' : isNew ? 'Create plan' : 'Save'}
-              </button>
+              </button>}
             </div>
           </div>
         </div>

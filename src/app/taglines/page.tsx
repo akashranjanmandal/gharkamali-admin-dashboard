@@ -4,9 +4,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 export default function AdminTaglinesPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('marketing');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<any>({});
 
@@ -42,7 +44,7 @@ export default function AdminTaglinesPage() {
           <h1 className="page-title" style={{ marginBottom: 4 }}>Taglines & Content</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Manage marketing taglines and hero text</p>
         </div>
-        <button onClick={() => { setForm({ text: '', display_order: 0, is_active: true }); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Add Tagline</button>
+        {pp.create && <button onClick={() => { setForm({ text: '', display_order: 0, is_active: true }); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Add Tagline</button>}
       </div>
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
@@ -81,10 +83,10 @@ export default function AdminTaglinesPage() {
                 <td><span className={`badge ${t.is_active ? 'badge-forest' : 'badge-gold'}`}>{t.is_active ? 'Active' : 'Inactive'}</span></td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                    <button onClick={() => { setForm({ ...t }); setModal(t); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>
-                    <button onClick={() => window.confirm('Delete tagline?') && deleteMut.mutate(t.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>
+                    {pp.edit && <button onClick={() => { setForm({ ...t }); setModal(t); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>}
+                    {pp.del && <button onClick={() => window.confirm('Delete tagline?') && deleteMut.mutate(t.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>
                       Delete
-                    </button>
+                    </button>}
                   </div>
                 </td>
               </tr>

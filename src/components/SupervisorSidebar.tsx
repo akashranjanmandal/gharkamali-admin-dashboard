@@ -22,6 +22,21 @@ const NAV = [
   { href: '/supervisor/rewards',      icon: 'rewards',    label: 'Rewards & Penalties' },
 ];
 
+// Admin pages a supervisor may open (perms.ts SUPERVISOR_PAGES). The backend
+// scopes every list to this supervisor's own team and zones.
+const OPS_NAV = [
+  { href: '/bookings',          icon: 'bookings',   label: 'Team Bookings' },
+  { href: '/dispatch',          icon: 'dashboard',  label: 'Dispatch' },
+  { href: '/visits',            icon: 'bookings',   label: 'Visit Monitor' },
+  { href: '/field-ops',         icon: 'gardeners',  label: 'Field Ops & Leaves' },
+  { href: '/customer-requests', icon: 'complaints', label: 'Customer Requests' },
+  { href: '/assets',            icon: 'add',        label: 'Tools & Assets' },
+  { href: '/complaints',        icon: 'complaints', label: 'All Complaints' },
+  { href: '/sla',               icon: 'dashboard',  label: 'SLA Monitor' },
+  { href: '/monthly-plans',     icon: 'bookings',   label: 'Monthly Plans' },
+  { href: '/account',           icon: 'gardeners',  label: 'My Account & Security' },
+];
+
 export default function SupervisorSidebar({ open, onClose }: { open?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
   const { user, logout } = useAdmin();
@@ -47,16 +62,21 @@ export default function SupervisorSidebar({ open, onClose }: { open?: boolean; o
 
       <nav className="sidebar-nav">
         <div className="sidebar-section">Supervisor</div>
-        {NAV.map(item => {
-          const active = pathname === item.href || pathname.startsWith(item.href + '/');
-          return (
-            <Link key={item.href} href={item.href} className={`sidebar-link ${active ? 'active' : ''}`} onClick={onClose}>
-              <span className="sidebar-icon">{icons[item.icon]}</span>
-              <span>{item.label}</span>
-              {active && <span style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: '#c7b8ff', flexShrink: 0 }} />}
-            </Link>
-          );
-        })}
+        {[{ title: 'Supervisor', items: NAV }, { title: 'Operations', items: OPS_NAV }].map(group => (
+          <div key={group.title}>
+            {group.title !== 'Supervisor' && <div className="sidebar-section">{group.title}</div>}
+            {group.items.map(item => {
+              const active = pathname === item.href || pathname.startsWith(item.href + '/');
+              return (
+                <Link key={item.href} href={item.href} className={`sidebar-link ${active ? 'active' : ''}`} onClick={onClose}>
+                  <span className="sidebar-icon">{icons[item.icon]}</span>
+                  <span>{item.label}</span>
+                  {active && <span style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: '#c7b8ff', flexShrink: 0 }} />}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div style={{ padding: '14px 16px', borderTop: '1px solid var(--border)', marginTop: 'auto' }}>

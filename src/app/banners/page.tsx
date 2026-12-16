@@ -4,9 +4,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 export default function AdminBannersPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('marketing');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<any>({});
 
@@ -43,7 +45,7 @@ export default function AdminBannersPage() {
           <h1 className="page-title" style={{ marginBottom: 4 }}>App Banners</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Advertisement images on the app home screen. Wide images work best (about 1200 × 500 px).</p>
         </div>
-        <button onClick={() => { setForm({ title: '', display_order: 0, is_active: true }); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Upload Banner</button>
+        {pp.create && <button onClick={() => { setForm({ title: '', display_order: 0, is_active: true }); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Upload Banner</button>}
       </div>
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
@@ -78,10 +80,10 @@ export default function AdminBannersPage() {
                 <td><span className={`badge ${b.is_active ? 'badge-forest' : 'badge-gold'}`}>{b.is_active ? 'Live' : 'Hidden'}</span></td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                    <button onClick={() => { setForm({ ...b }); setModal(b); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>
-                    <button onClick={() => window.confirm('Remove this banner from the app?') && deleteMut.mutate(b.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>
+                    {pp.edit && <button onClick={() => { setForm({ ...b }); setModal(b); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>}
+                    {pp.del && <button onClick={() => window.confirm('Remove this banner from the app?') && deleteMut.mutate(b.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>
                       Remove
-                    </button>
+                    </button>}
                   </div>
                 </td>
               </tr>

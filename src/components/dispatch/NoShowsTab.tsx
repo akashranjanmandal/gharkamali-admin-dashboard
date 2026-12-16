@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 
 const fmtDT = (v: any) => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 const ACTION_BADGE: Record<string, string> = { warning: 'badge-gold', offers_paused: 'badge-orange', suspended: 'badge-red' };
@@ -14,6 +15,11 @@ const titleCase = (s?: string | null) => (s || '').split('_').map((w) => w.charA
 
 export default function NoShowsTab() {
   const qc = useQueryClient();
+  // Excuse (POST dispatch/no-shows/:id/excuse) → dispatch:edit; mark no-show
+  // (POST bookings/:id/gardener-no-show) → bookings:edit; hearing (POST gardeners/:id/hearing) → staff:edit.
+  const pp = usePagePerms('dispatch');
+  const canMark = pp.can('bookings', 'edit');
+  const canHearing = pp.can('staff', 'edit');
   const [status, setStatus] = useState('counted');
   const [bookingId, setBookingId] = useState('');
   const [note, setNote] = useState('');
@@ -60,6 +66,7 @@ export default function NoShowsTab() {
             <option value="counted">Counted</option><option value="excused">Excused</option><option value="">All</option>
           </select>
         </div>
+        {canMark && <>
         <div className="form-group" style={{ marginBottom: 0 }}>
           <label style={{ fontSize: '0.75rem' }}>Mark no-show on booking ID</label>
           <input type="number" className="input" style={{ width: 140 }} value={bookingId} onChange={(e) => setBookingId(e.target.value)} />
@@ -71,6 +78,7 @@ export default function NoShowsTab() {
         <button className="btn btn-sm btn-danger-ghost" disabled={markMut.isPending} onClick={() => {
           if (confirm(`Record a gardener no-show on booking #${bookingId}? The job is re-dispatched and the conduct step applies (no money is deducted).`)) markMut.mutate();
         }}>Mark no-show</button>
+        </>}
       </div>
       <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12 }}>
         Only an assigned or en-route booking can be marked. A no-show is a conduct breach — it never reduces pay.
@@ -96,13 +104,13 @@ export default function NoShowsTab() {
                 <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: 220 }}>{[r.note, r.review_note].filter(Boolean).join(' · ') || '—'}</td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                    {r.status === 'counted' && (
+                    {r.status === 'counted' && pp.edit && (
                       <button className="btn btn-xs btn-outline" disabled={excuseMut.isPending} onClick={() => {
                         const n = window.prompt('Excuse this no-show (it stops counting). Note (optional):');
                         if (n !== null) excuseMut.mutate({ id: r.id, n: n.trim() || undefined });
                       }}>Excuse</button>
                     )}
-                    {r.action === 'suspended' && !r.hearing_outcome && (
+                    {r.action === 'suspended' && !r.hearing_outcome && canHearing && (
                       <>
                         <button className="btn btn-xs btn-primary" disabled={hearingMut.isPending} onClick={() => hearing(r, 'reinstate')}>Reinstate</button>
                         <button className="btn btn-xs btn-danger-ghost" disabled={hearingMut.isPending} onClick={() => hearing(r, 'terminate')}>Terminate</button>

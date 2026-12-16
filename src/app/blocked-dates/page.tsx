@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 type BlockedDate = { date: string; reason?: string };
 
@@ -15,6 +16,8 @@ const fmt = (d: string) => {
 
 export default function BlockedDatesPage() {
   const qc = useQueryClient();
+  // The whole list is saved with one PUT /admin/blocked-dates → edit.
+  const pp = usePagePerms('pricing');
   const [newDate, setNewDate] = useState('');
   const [endDate, setEndDate] = useState(''); // optional — blocks the whole range
   const [newReason, setNewReason] = useState('');
@@ -70,7 +73,7 @@ export default function BlockedDatesPage() {
         </div>
 
         {/* Add a date */}
-        <div className="card" style={{ padding: 20, marginBottom: 20 }}>
+        {pp.edit && <div className="card" style={{ padding: 20, marginBottom: 20 }}>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-2)', marginBottom: 5 }}>From *</label>
@@ -86,7 +89,7 @@ export default function BlockedDatesPage() {
             </div>
             <button className="btn btn-primary" onClick={addDate} disabled={saveMut.isPending}>Block Date</button>
           </div>
-        </div>
+        </div>}
 
         {/* Upcoming blocked dates */}
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
@@ -103,9 +106,9 @@ export default function BlockedDatesPage() {
             <div key={d.date} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 20px', borderBottom: '1px solid var(--border)' }}>
               <span style={{ fontWeight: 700, fontSize: '0.88rem', minWidth: 180 }}>{fmt(d.date)}</span>
               <span style={{ flex: 1, color: 'var(--text-muted)', fontSize: '0.82rem' }}>{d.reason || '—'}</span>
-              <button className="btn btn-sm btn-outline" onClick={() => window.confirm(`Reopen bookings on ${fmt(d.date)}?`) && removeDate(d.date)} disabled={saveMut.isPending}>
+              {pp.edit && <button className="btn btn-sm btn-outline" onClick={() => window.confirm(`Reopen bookings on ${fmt(d.date)}?`) && removeDate(d.date)} disabled={saveMut.isPending}>
                 Unblock
-              </button>
+              </button>}
             </div>
           ))}
         </div>
@@ -120,7 +123,7 @@ export default function BlockedDatesPage() {
               <div key={d.date} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 20px', borderBottom: '1px solid var(--border)' }}>
                 <span style={{ fontWeight: 600, fontSize: '0.82rem', minWidth: 180, color: 'var(--text-muted)' }}>{fmt(d.date)}</span>
                 <span style={{ flex: 1, color: 'var(--text-faint)', fontSize: '0.8rem' }}>{d.reason || '—'}</span>
-                <button className="btn btn-sm btn-ghost" onClick={() => removeDate(d.date)} disabled={saveMut.isPending}>Remove</button>
+                {pp.edit && <button className="btn btn-sm btn-ghost" onClick={() => removeDate(d.date)} disabled={saveMut.isPending}>Remove</button>}
               </div>
             ))}
           </div>

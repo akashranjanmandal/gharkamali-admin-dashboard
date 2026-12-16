@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { adminLogin } from '@/lib/api';
 import { useAdmin } from '@/store/admin';
+import { landingFor, NON_STAFF_ROLES } from '@/lib/perms';
 
 type Role = 'admin' | 'supervisor';
 
@@ -15,12 +16,12 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
+  // Two-factor step: shown after the server answers TOTP_REQUIRED.
+  const [needTotp, setNeedTotp] = useState(false);
+  const [totp, setTotp] = useState('');
 
-  // Role-based landing pages: Super Admin & Business Manager → dashboard,
-  // Accounts → transactions, Sales → leads, HR → staff attendance,
-  // Supervisor → ops dashboard.
-  const landing = (r?: string) =>
-    r === 'supervisor' ? '/supervisor/dashboard' : r === 'accounts' ? '/payments' : r === 'sales' ? '/leads' : r === 'hr' ? '/staff-attendance' : '/dashboard';
+  // Role-based landing pages (perms.ts ROLE_LANDING; custom roles → dashboard).
+  const landing = landingFor;
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -28,13 +29,21 @@ export default function AdminLoginPage() {
     }
   }, [isAuthenticated, user]);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('expired')) {
+      toast.error('Your session ended (password, role or security settings changed). Please sign in again.', { id: 'session-expired' });
+    }
+  }, []);
+
   const handleLogin = async () => {
     if (!phone.trim() || !password) { toast.error('Enter phone and password'); return; }
+    if (needTotp && !/^\d{6}$/.test(totp.trim())) { toast.error('Enter the 6-digit code from your authenticator app'); return; }
     setLoading(true);
     try {
-      const res: any = await adminLogin(phone.trim(), password);
-      const staffRoles = ['admin', 'supervisor', 'accounts', 'sales', 'business', 'hr'];
-      if (!staffRoles.includes(res?.user?.role)) {
+      const res: any = await adminLogin(phone.trim(), password, needTotp ? totp.trim() : undefined);
+      // Built-in and custom panel roles (the Super Admin can add roles) — only
+      // customer and gardener accounts are refused here.
+      if (!res?.user?.role || NON_STAFF_ROLES.includes(res.user.role)) {
         toast.error('Access denied. Staff accounts only.');
         return;
       }
@@ -48,7 +57,21 @@ export default function AdminLoginPage() {
       login(res.user, res.token);
       toast.success('Welcome back!');
       router.replace(landing(res.user.role));
-    } catch (e: any) { toast.error(e.message || 'Invalid credentials'); }
+    } catch (e: any) {
+      const code = e?.data?.code;
+      if (code === 'TOTP_REQUIRED') {
+        setNeedTotp(true); setTotp('');
+        toast('Enter the 6-digit code from your authenticator app');
+        setTimeout(() => document.getElementById('totp-input')?.focus(), 50);
+      } else if (code === 'TOTP_INVALID') {
+        setNeedTotp(true); setTotp('');
+        toast.error('That code is wrong or expired. Check the time on your phone and try again.');
+      } else if (code === 'ACCOUNT_SUSPENDED') {
+        toast.error('This account is suspended. Contact the Super Admin.');
+      } else {
+        toast.error(e.message || 'Invalid credentials');
+      }
+    }
     finally { setLoading(false); }
   };
 
@@ -134,13 +157,25 @@ export default function AdminLoginPage() {
               </button>
             </div>
           </div>
+          {needTotp && (
+            <div className="form-group">
+              <label className="form-label">Authenticator code</label>
+              <input id="totp-input" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={totp}
+                onChange={e => setTotp(e.target.value.replace(/\D/g, '').slice(0, 6))} onKeyDown={e => e.key === 'Enter' && handleLogin()}
+                placeholder="6-digit code"
+                style={{ width: '100%', padding: '9px 12px', background: 'var(--bg)', border: '1.5px solid var(--border)', borderRadius: 10, fontFamily: 'Poppins', fontSize: '1.1rem', letterSpacing: '0.3em', outline: 'none' }} />
+              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 6 }}>
+                Two-factor login is on for this account. Lost your phone? Ask the Super Admin to reset it.
+              </p>
+            </div>
+          )}
           <button onClick={handleLogin} disabled={loading}
             style={{ width: '100%', padding: '12px', borderRadius: 99, background: accent, color: '#fff', border: 'none', fontFamily: 'Poppins', fontWeight: 700, fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8, opacity: loading ? 0.7 : 1, transition: 'background 0.3s' }}>
             {loading ? <><div style={{ width: 18, height: 18, borderRadius: '50%', border: '2.5px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', animation: 'spin 0.7s linear infinite' }} /> Signing in...</> : <>Sign in as {isSup ? 'Supervisor' : 'Admin'} →</>}
           </button>
           {!isSup ? (
             <div style={{ marginTop: 18, padding: '12px 14px', background: 'rgba(3,65,26,0.04)', borderRadius: 12, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              <strong>Dev credentials:</strong> Phone: 9999999999 / Password: Admin@123
+              New team member? Open the invite link the Super Admin sent you to set your password.
             </div>
           ) : (
             <div style={{ marginTop: 18, padding: '12px 14px', background: 'rgba(76,57,171,0.06)', borderRadius: 12, fontSize: '0.78rem', color: 'var(--text-muted)' }}>

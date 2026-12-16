@@ -7,6 +7,7 @@ import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
 import type { LatLng } from '@/components/GeofenceMapPicker';
 import OneTimePricingPanel from '@/components/OneTimePricingPanel';
+import { usePagePerms } from '@/lib/perms';
 
 const GeofenceMapPicker = dynamic(() => import('@/components/GeofenceMapPicker'), { ssr: false });
 
@@ -30,6 +31,7 @@ const EMPTY_FORM = {
 
 export default function GeofencingPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('pricing');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<typeof EMPTY_FORM>(EMPTY_FORM);
   const [previewId, setPreviewId] = useState<number | null>(null);
@@ -105,7 +107,7 @@ export default function GeofencingPage() {
             Draw polygon boundaries to define serviceable areas and pricing.
           </p>
         </div>
-        <button onClick={openNew} className="btn btn-primary">+ New Zone</button>
+        {pp.create && <button onClick={openNew} className="btn btn-primary">+ New Zone</button>}
       </div>
 
       {/* One-time service pricing — per zone (base price + progressive per-plant rates + vermicompost) */}
@@ -204,8 +206,8 @@ export default function GeofencingPage() {
                           {previewId === g.id ? 'Hide Map' : '🗺 Preview'}
                         </button>
                       )}
-                      <button onClick={() => openEdit(g)} className="btn btn-sm btn-outline" style={{ flex: 1 }}>Edit</button>
-                      <button onClick={() => window.confirm(`Delete zone "${g.name}"?`) && deleteMut.mutate(g.id)} className="btn btn-sm btn-danger">Delete</button>
+                      {pp.edit && <button onClick={() => openEdit(g)} className="btn btn-sm btn-outline" style={{ flex: 1 }}>Edit</button>}
+                      {pp.del && <button onClick={() => window.confirm(`Delete zone "${g.name}"?`) && deleteMut.mutate(g.id)} className="btn btn-sm btn-danger">Delete</button>}
                     </div>
                   </div>
                 );

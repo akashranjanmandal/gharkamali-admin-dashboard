@@ -8,12 +8,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 const inr = (paise: any) => `₹${(Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 const TYPE_BADGE: Record<string, string> = { cashback: 'badge-green', topup: 'badge-blue', admin: 'badge-yellow', refund: 'badge-gray', migration: 'badge-gray' };
 
 export default function WalletAdminPage() {
   const qc = useQueryClient();
+  // POST /admin/wallet/credit → create; PUT /admin/wallet/config → edit.
+  const pp = usePagePerms('wallet');
 
   const { data: summary } = useQuery({ queryKey: ['wallet-summary'], queryFn: AdminAPI.walletSummary });
   const s: any = summary || {};
@@ -57,7 +60,9 @@ export default function WalletAdminPage() {
         note: credit.note.trim(),
         validity_days: credit.validity_days ? Number(credit.validity_days) : null,
       });
-      toast.success(r?.message || 'Credited');
+      // Above the approval limit the credit is parked for a second person.
+      if (r?.pending_approval) toast(r.message || 'Sent for approval — see Approvals', { icon: '⏳' });
+      else toast.success(r?.message || 'Credited');
       setCredit({ phone: '', amount: '', note: '', validity_days: '' });
       qc.invalidateQueries({ queryKey: ['wallet-summary'] });
     } catch (e: any) { toast.error(e.message); }
@@ -118,13 +123,13 @@ export default function WalletAdminPage() {
             <input className="input" type="number" value={cfg.validity_days} onChange={(e) => setCfgEdit({ ...cfg, validity_days: e.target.value })} style={{ width: 80 }} />
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>days from the day it is added</span>
           </div>
-          <button className="btn btn-primary" disabled={!cfgEdit || saveCfgMut.isPending} onClick={() => saveCfgMut.mutate()}>
+          {pp.edit && <button className="btn btn-primary" disabled={!cfgEdit || saveCfgMut.isPending} onClick={() => saveCfgMut.mutate()}>
             {saveCfgMut.isPending ? 'Saving…' : 'Save Settings'}
-          </button>
+          </button>}
         </div>
 
         {/* Manual credit */}
-        <div className="card" style={{ padding: 20 }}>
+        {pp.create && <div className="card" style={{ padding: 20 }}>
           <h3 style={{ fontWeight: 800, marginBottom: 4 }}>Give Wallet Credit</h3>
           <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 14 }}>
             Goodwill / compensation credit to one customer. The note is kept on the ledger entry.
@@ -134,7 +139,7 @@ export default function WalletAdminPage() {
           <input className="input" placeholder="Note (required — e.g. refund for visit #123)" value={credit.note} onChange={(e) => setCredit({ ...credit, note: e.target.value })} style={{ width: '100%', marginBottom: 8 }} />
           <input className="input" type="number" placeholder="Validity days (empty = never expires)" value={credit.validity_days} onChange={(e) => setCredit({ ...credit, validity_days: e.target.value })} style={{ width: '100%', marginBottom: 12 }} />
           <button className="btn btn-primary" disabled={creditBusy} onClick={giveCredit}>{creditBusy ? 'Crediting…' : 'Credit Wallet'}</button>
-        </div>
+        </div>}
       </div>
 
       {/* Recent ledger credits */}

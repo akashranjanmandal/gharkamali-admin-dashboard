@@ -9,6 +9,8 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { IconDownload, IconChevronDown } from '@tabler/icons-react';
 import { exportToCSV, exportToXLSX } from '@/lib/utils';
+import { usePagePerms, type ModuleKey } from '@/lib/perms';
+import { ExportsAPI } from '@/lib/commerceApi';
 
 interface Props {
   /** Base file name, e.g. "Customers" → Customers_2026-07_2026-08-03.csv */
@@ -24,9 +26,15 @@ interface Props {
   /** Row field holding the record date (default created_at / createdAt). */
   dateField?: string;
   label?: string;
+  /** RBAC module whose `export` permission covers this file (default: the
+   *  page's module from the URL). The button is hidden without it, and every
+   *  export is logged on the server (POST /admin/exports/log) before the file
+   *  is built — a 403 there stops the download. */
+  module?: ModuleKey;
 }
 
-export default function ExportButton({ filename, fetchAll, mapRow, mapRows, dateField = 'created_at', label = 'Export CSV' }: Props) {
+export default function ExportButton({ filename, fetchAll, mapRow, mapRows, dateField = 'created_at', label = 'Export CSV', module }: Props) {
+  const pp = usePagePerms(module);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   // Excel by default (what the team opens these in); CSV still available.
@@ -63,6 +71,9 @@ export default function ExportButton({ filename, fetchAll, mapRow, mapRows, date
     try {
       const rows = (await fetchAll()).filter(r => filter(rowDate(r)));
       if (!rows.length) { toast.error('No records in the selected period', { id: t }); return; }
+      // Export audit: the server records who exported what, and refuses roles
+      // without export permission on the module.
+      if (pp.module) await ExportsAPI.log({ module: pp.module, filters: { period: suffix }, row_count: rows.length, format, label: filename });
       const sheet = mapRows ? mapRows(rows) : rows.map(mapRow!);
       (format === 'xlsx' ? exportToXLSX : exportToCSV)(sheet, `${filename}_${suffix}`);
       toast.success(`Exported ${rows.length} record${rows.length === 1 ? '' : 's'} (${sheet.length} row${sheet.length === 1 ? '' : 's'})`, { id: t });
@@ -109,6 +120,9 @@ export default function ExportButton({ filename, fetchAll, mapRow, mapRows, date
     display: 'block', width: '100%', textAlign: 'left', padding: '9px 14px', background: 'none',
     border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.83rem', fontWeight: 600, color: 'var(--text)',
   };
+
+  // Hidden for roles without export permission (once permissions are known).
+  if (pp.loaded && !pp.export) return null;
 
   return (
     <div ref={boxRef} style={{ position: 'relative', display: 'inline-block' }}>

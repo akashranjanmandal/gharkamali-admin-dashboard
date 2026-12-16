@@ -9,6 +9,7 @@ import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period } from '@/components/PeriodFilter';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
 import { IconSearch, IconDownload, IconX, IconCalendar, IconUser, IconPackage, IconCreditCard, IconTruck } from '@tabler/icons-react';
+import { usePagePerms } from '@/lib/perms';
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'badge-gold',
@@ -41,6 +42,7 @@ export default function AdminShopOrdersPage() {
   const [selected, setSelected] = useState<any>(null);
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
   const ctl = useTableControls(COLS);
+  const pp = usePagePerms('shop');
 
   const handleDownloadInvoice = async (id: number) => {
     setDownloadingInvoice(true);
@@ -113,7 +115,7 @@ export default function AdminShopOrdersPage() {
           <h1 className="page-title" style={{ marginBottom: 4 }}>Shop Orders</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>View and manage all customer purchases from the marketplace</p>
         </div>
-        <ExportButton filename="ShopOrders" fetchAll={fetchAllOrders} mapRow={mapExportRow} />
+        <ExportButton filename="ShopOrders" fetchAll={fetchAllOrders} mapRow={mapExportRow} module="shop" />
       </div>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' as any }}>
@@ -244,7 +246,7 @@ export default function AdminShopOrdersPage() {
 
                 <InvoiceBlock order={selected} />
 
-                <div className="form-group" style={{ padding: 16, background: 'var(--bg)', borderRadius: 12 }}>
+                {pp.edit && <div className="form-group" style={{ padding: 16, background: 'var(--bg)', borderRadius: 12 }}>
                   <label style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Update Order Status</label>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {STATUS_OPTIONS.map(s => (
@@ -252,7 +254,7 @@ export default function AdminShopOrdersPage() {
                         className={`btn btn-sm ${selected.status === s ? 'btn-forest' : 'btn-ghost'}`} style={{ textTransform: 'capitalize' }}>{s}</button>
                     ))}
                   </div>
-                </div>
+                </div>}
               </div>
 
               <div className="modal-side-panel">
@@ -302,9 +304,9 @@ export default function AdminShopOrdersPage() {
             </div>
             <div className="modal-footer">
               <button className="btn btn-ghost" onClick={() => setSelected(null)}>Close</button>
-              <button className="btn btn-outline" style={{ gap: 6 }} disabled={downloadingInvoice} onClick={() => handleDownloadInvoice(selected.id)}>
+              {pp.export && <button className="btn btn-outline" style={{ gap: 6 }} disabled={downloadingInvoice} onClick={() => handleDownloadInvoice(selected.id)}>
                 <IconDownload size={16} /> {downloadingInvoice ? 'Generating…' : 'Download Invoice'}
-              </button>
+              </button>}
             </div>
           </div>
         </div>

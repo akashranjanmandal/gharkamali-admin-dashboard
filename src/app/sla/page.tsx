@@ -8,6 +8,7 @@ import { fetchAllPages } from '@/lib/utils';
 import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period } from '@/components/PeriodFilter';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
+import { usePagePerms } from '@/lib/perms';
 
 import { IconSearch, IconX, IconTrendingDown, IconClock, IconAlertTriangle } from '@tabler/icons-react';
 
@@ -26,6 +27,7 @@ export default function SLAPage() {
   const [editConfig, setEditConfig] = useState(false);
   const [period, setPeriod] = useState<Period>(null);
   const ctl = useTableControls(COLS);
+  const pp = usePagePerms('support');
 
   const { data: configRaw } = useQuery({ queryKey: ['sla-config'], queryFn: AdminAPI.slaConfig });
   const { data: breachesRaw } = useQuery({ queryKey: ['sla-breaches', period], queryFn: () => AdminAPI.slaBreaches({ from_date: period?.from, to_date: period?.to }) });
@@ -58,11 +60,11 @@ export default function SLAPage() {
           <h1 className="page-title">SLA Monitor</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: 4 }}>Service Level Agreement configuration and breach tracking</p>
         </div>
-        <ExportButton filename="SLABreaches" fetchAll={fetchAllBreaches} mapRow={mapExportRow} dateField="occurred_at" />
+        <ExportButton filename="SLABreaches" fetchAll={fetchAllBreaches} mapRow={mapExportRow} dateField="occurred_at" module="support" />
       </div>
       <div className="stack-md" style={{display:'grid',gridTemplateColumns:'1fr 2fr',gap:20}}>
         <div className="card">
-          <div className="card-header"><h2 style={{fontWeight:700,fontSize:'0.95rem'}}>SLA Configuration</h2><button onClick={()=>{setConfig(configRaw||{});setEditConfig(e=>!e);}} className="btn btn-sm btn-outline">{editConfig?'Cancel':'Edit'}</button></div>
+          <div className="card-header"><h2 style={{fontWeight:700,fontSize:'0.95rem'}}>SLA Configuration</h2>{pp.edit && <button onClick={()=>{setConfig(configRaw||{});setEditConfig(e=>!e);}} className="btn btn-sm btn-outline">{editConfig?'Cancel':'Edit'}</button>}</div>
           <div className="card-body">
             {editConfig?(
               <>
@@ -97,7 +99,7 @@ export default function SLAPage() {
                       <td style={{fontSize:'0.82rem',textTransform:'capitalize'}}>{b.breach_type?.replace(/_/g,' ')}</td>
                       <td style={{fontSize:'0.78rem',color:'var(--text-muted)'}}>{b.occurred_at&&new Date(b.occurred_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
                       <td><span className={`badge ${b.resolved?'badge-green':'badge-red'}`}>{b.resolved?'Resolved':'Open'}</span></td>
-                      <td>{!b.resolved&&<button onClick={()=>resolveMut.mutate(b.id)} className="btn btn-sm btn-outline">Resolve</button>}</td>
+                      <td>{!b.resolved&&pp.edit&&<button onClick={()=>resolveMut.mutate(b.id)} className="btn btn-sm btn-outline">Resolve</button>}</td>
                     </tr>
                   ))}
               </tbody>

@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 import { OpsAPI } from '@/lib/opsApi';
 
 const CATEGORIES = ['flowers', 'pots_planters', 'plant_stands', 'new_plants', 'soil_compost',
@@ -25,6 +26,8 @@ const dtT = (v?: string | null) => (v ? new Date(v).toLocaleString('en-IN', { da
 
 export default function CustomerRequestsPage() {
   const qc = useQueryClient();
+  // Every action (acknowledge / quote / complete / reject) is PATCH → edit.
+  const pp = usePagePerms('operations');
   const [status, setStatus] = useState('');
   const [category, setCategory] = useState('');
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -93,6 +96,7 @@ export default function CustomerRequestsPage() {
 
   const actions = (r: any) => {
     const btns: JSX.Element[] = [];
+    if (!pp.edit) return btns;
     if (r.status === 'requested') {
       btns.push(
         <button key="ack" className="btn btn-xs btn-outline" disabled={updateMut.isPending}

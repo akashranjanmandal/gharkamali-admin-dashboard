@@ -10,6 +10,7 @@ import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period, inPeriod } from '@/components/PeriodFilter';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
 import * as XLSX from 'xlsx';
+import { usePagePerms } from '@/lib/perms';
 
 const PRODUCT_ICONS = ['soil', 'pest', 'pot', 'fert', 'plant', 'tool'];
 
@@ -104,6 +105,7 @@ export default function AdminShopProductsPage() {
   const [period, setPeriod] = useState<Period>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const ctl = useTableControls(COLS);
+  const pp = usePagePerms('shop');
 
   const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -266,9 +268,9 @@ export default function AdminShopProductsPage() {
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <PeriodFilter onChange={p => setPeriod(p)} />
           <Link href="/shop-categories" className="btn btn-outline" style={{ height: 44, display: 'flex', alignItems: 'center' }}>Manage Categories</Link>
-          <ExportButton filename="ShopProducts" fetchAll={fetchAllProducts} mapRow={mapExportRow} />
-          <button onClick={() => { setImportRows([]); setImportResult(null); setImportModal(true); }} className="btn btn-outline" style={{ height: 44 }}>⬆ Import Excel / CSV</button>
-          <button onClick={() => { setForm({ name: '', price: '', mrp: '', stock_quantity: 50, icon_key: 'plant', is_active: true, features: [], faqs: [], tags: [] }); setFeatInput(''); setFaqQ(''); setFaqA(''); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Add Product</button>
+          <ExportButton filename="ShopProducts" fetchAll={fetchAllProducts} mapRow={mapExportRow} module="shop" />
+          {pp.create && <button onClick={() => { setImportRows([]); setImportResult(null); setImportModal(true); }} className="btn btn-outline" style={{ height: 44 }}>⬆ Import Excel / CSV</button>}
+          {pp.create && <button onClick={() => { setForm({ name: '', price: '', mrp: '', stock_quantity: 50, icon_key: 'plant', is_active: true, features: [], faqs: [], tags: [] }); setFeatInput(''); setFaqQ(''); setFaqA(''); setModal({ new: true }); }} className="btn btn-primary" style={{ height: 44 }}>+ Add Product</button>}
         </div>
       </div>
 
@@ -340,10 +342,10 @@ export default function AdminShopProductsPage() {
                 <td><span className={`badge ${p.is_active ? 'badge-forest' : 'badge-gold'}`}>{p.is_active ? 'Active' : 'Inactive'}</span></td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                    <button onClick={() => { setForm({ ...p, category_id: p.category_id, features: toArr(p.features), faqs: toArr(p.faqs), tags: toArr(p.tags) }); setFeatInput(''); setFaqQ(''); setFaqA(''); setModal(p); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>
-                    <button onClick={() => window.confirm('Deactivate product?') && deleteMut.mutate(p.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>
+                    {pp.edit && <button onClick={() => { setForm({ ...p, category_id: p.category_id, features: toArr(p.features), faqs: toArr(p.faqs), tags: toArr(p.tags) }); setFeatInput(''); setFaqQ(''); setFaqA(''); setModal(p); }} className="btn btn-sm btn-ghost" style={{ padding: '6px 12px' }}>Edit</button>}
+                    {pp.del && <button onClick={() => window.confirm('Deactivate product?') && deleteMut.mutate(p.id)} className="btn btn-sm btn-danger-ghost" style={{ padding: '6px' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-                    </button>
+                    </button>}
                   </div>
                 </td>
               </tr>
@@ -401,6 +403,11 @@ export default function AdminShopProductsPage() {
                   <option value={28}>28% GST</option>
                 </select>
                 <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>Always added on top of the price at checkout and shown on the tax invoice. Within UP: split as SGST + CGST; other states: IGST. Orders remember the rate they were charged at — changing it here only affects future orders. <strong>If the product&apos;s category has a GST set (Shop Categories page), the category rate wins and this dropdown is ignored.</strong></p>
+              </div>
+              <div className="form-group">
+                <label>HSN code (for the tax invoice)</label>
+                <input className="input" inputMode="numeric" maxLength={8} value={form.hsn_code || ''} onChange={e => f('hsn_code', e.target.value.replace(/\D/g, ''))} placeholder="Blank = category HSN, else HSN master keyword match" style={{ fontFamily: 'monospace' }} />
+                {form.hsn_code && !/^\d{4,8}$/.test(form.hsn_code) && <p style={{ fontSize: '0.72rem', color: 'var(--error)', marginTop: 4 }}>HSN must be 4–8 digits</p>}
               </div>
               <div className="form-group"><label>Short Description</label><textarea className="input" rows={3} value={form.description || ''} onChange={e => f('description', e.target.value)} placeholder="Brief description shown on the product card and top of detail page..." /></div>
               <div className="form-group"><label>Long Description</label><textarea className="input" rows={5} value={form.long_description || ''} onChange={e => f('long_description', e.target.value)} placeholder="Full detailed description shown in the Description tab..." /></div>

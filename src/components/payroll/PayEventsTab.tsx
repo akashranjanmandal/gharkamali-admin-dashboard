@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
 import { inr, day, titleCase, Who, Modal, FilterBar, Field, EmptyRow, asList, useGardenerOptions, GardenerSelect, MODEL_LABELS } from './shared';
+import { usePagePerms } from '@/lib/perms';
 
 const KINDS: Record<string, string> = {
   refund: 'Customer refund (completed booking)',
@@ -21,6 +22,8 @@ const blank = { kind: 'refund', booking_id: '', gardener_id: '', sale_event_id: 
 
 export default function PayEventsTab() {
   const qc = useQueryClient();
+  // POST payouts/pay-events → payroll:create.
+  const pp = usePagePerms('payroll');
   const [kind, setKind] = useState('');
   const [gardenerId, setGardenerId] = useState('');
   const [modal, setModal] = useState(false);
@@ -75,7 +78,7 @@ export default function PayEventsTab() {
         </Field>
         <Field label="Gardener"><GardenerSelect value={gardenerId} onChange={setGardenerId} options={gardeners} allLabel="All gardeners" /></Field>
         <span style={{ flex: 1 }} />
-        <button className="btn btn-primary" onClick={() => { setF(blank); setModal(true); }}>Record pay event</button>
+        {pp.create && <button className="btn btn-primary" onClick={() => { setF(blank); setModal(true); }}>Record pay event</button>}
       </FilterBar>
       <div className="card" style={{ padding: 0, overflow: 'auto' }}>
         <table className="admin-table">

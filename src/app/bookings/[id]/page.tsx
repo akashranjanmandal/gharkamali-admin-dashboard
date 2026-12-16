@@ -1,5 +1,9 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import AdminLayout from '@/components/AdminLayout';
+import { BookingPricing, BookingSurcharges, VisitExtras, bookingStatusLabel } from '@/components/BookingPricing';
+import { usePerms } from '@/lib/perms';
 import { AdminAPI } from '@/lib/api';
 import { parseGardenerNotes } from '@/lib/gardenerNotes';
 import { useParams, useRouter } from 'next/navigation';
@@ -40,16 +44,26 @@ const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
   in_progress: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e' },
   completed: { bg: 'rgba(34,197,94,0.2)', color: '#16a34a' },
   cancelled: { bg: 'rgba(239,68,68,0.15)', color: '#ef4444' },
+  customer_no_show: { bg: 'rgba(217,119,6,0.15)', color: '#d97706' },
 };
 
 export default function BookingDetailPage() {
   const params = useParams();
   const router = useRouter();
   const bookingId = Number(params.id);
-  const [booking, setBooking] = useState<any>(null);
-  const [logs, setLogs] = useState<BookingLog[]>([]);
-  const [loading, setLoading] = useState(true);
+  const perms = usePerms();
   const [downloading, setDownloading] = useState(false);
+  const { data: booking, isLoading: loading } = useQuery<any>({
+    queryKey: ['admin-booking-page', bookingId],
+    queryFn: () => AdminAPI.bookingDetail(bookingId),
+    enabled: !!bookingId,
+  });
+  const { data: logsData } = useQuery({
+    queryKey: ['admin-booking-logs', bookingId],
+    queryFn: () => AdminAPI.bookingLogs(bookingId).catch(() => []),
+    enabled: !!bookingId,
+  });
+  const logs: BookingLog[] = Array.isArray(logsData) ? logsData : [];
 
   const handleDownloadInvoice = async () => {
     setDownloading(true);
@@ -61,29 +75,13 @@ export default function BookingDetailPage() {
     setDownloading(false);
   };
 
-  useEffect(() => {
-    if (!bookingId) return;
-    (async () => {
-      setLoading(true);
-      try {
-        const [b, l] = await Promise.all([
-          AdminAPI.bookingDetail(bookingId),
-          AdminAPI.bookingLogs(bookingId).catch(() => []),
-        ]);
-        setBooking(b);
-        setLogs(Array.isArray(l) ? l : []);
-      } catch { toast.error('Failed to load booking'); }
-      setLoading(false);
-    })();
-  }, [bookingId]);
-
-  if (loading) return <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>Loading booking...</div>;
-  if (!booking) return <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>Booking not found</div>;
+  if (loading) return <AdminLayout><div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>Loading booking...</div></AdminLayout>;
+  if (!booking) return <AdminLayout><div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>Booking not found</div></AdminLayout>;
 
   const sc = STATUS_COLORS[booking.status] || STATUS_COLORS.pending;
 
   return (
-    <div>
+    <AdminLayout>
       <button onClick={() => router.back()} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.85rem', marginBottom: '1rem', padding: 0 }}>
         ← Back to Bookings
       </button>
@@ -94,7 +92,7 @@ export default function BookingDetailPage() {
             Booking #{booking.booking_number || booking.id}
           </h1>
           <span style={{ display: 'inline-block', padding: '3px 12px', borderRadius: '12px', fontSize: '0.8rem', fontWeight: 600, background: sc.bg, color: sc.color, marginTop: '0.25rem' }}>
-            {booking.status?.toUpperCase()}
+            {bookingStatusLabel(booking.status).toUpperCase()}
           </span>
         </div>
         <button
@@ -139,27 +137,6 @@ export default function BookingDetailPage() {
             <span style={{ color: 'var(--text)', fontWeight: 500 }}>{booking.scheduled_time || 'Morning'}</span>
             <span style={{ color: 'var(--text-secondary)' }}>Plants:</span>
             <span style={{ color: 'var(--text)', fontWeight: 500 }}>{booking.plant_count || '—'}</span>
-            {booking.booking_type === 'ondemand' && Number(booking.base_amount) > 0 && (
-              <>
-                <span style={{ color: 'var(--text-secondary)' }}>Service charge:</span>
-                <span style={{ color: 'var(--text)', fontWeight: 500 }}>₹{Number(booking.base_amount).toLocaleString('en-IN')}</span>
-              </>
-            )}
-            {Number(booking.vermicompost_amount) > 0 && (
-              <>
-                <span style={{ color: 'var(--text-secondary)' }}>Vermicompost:</span>
-                <span style={{ color: 'var(--text)', fontWeight: 500 }}>{booking.vermicompost_kg} kg · ₹{Number(booking.vermicompost_amount).toLocaleString('en-IN')}</span>
-              </>
-            )}
-            {Number(booking.surcharge_amount) > 0 && (
-              <>
-                <span style={{ color: 'var(--text-secondary)' }}>Surcharge:</span>
-                <span style={{ color: 'var(--text)', fontWeight: 500 }}>
-                  {(() => { let s: any = booking.surcharge_details; if (typeof s === 'string') { try { s = JSON.parse(s); } catch { s = null; } }
-                    return Array.isArray(s) && s.length ? s.map((x: any) => `${x.name} ₹${Number(x.amount).toLocaleString('en-IN')}`).join(', ') : `₹${Number(booking.surcharge_amount).toLocaleString('en-IN')}`; })()}
-                </span>
-              </>
-            )}
             <span style={{ color: 'var(--text-secondary)' }}>Amount:</span>
             <span style={{ color: '#22c55e', fontWeight: 700 }}>₹{Number(booking.total_amount || 0).toLocaleString()}</span>
             <span style={{ color: 'var(--text-secondary)' }}>Payment:</span>
@@ -175,6 +152,13 @@ export default function BookingDetailPage() {
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginTop: '0.5rem', fontStyle: 'italic' }}>Note: {booking.customer_notes}</p>
           )}
         </div>
+      </div>
+
+      {/* Money: server-priced lines, add-ons, products, surcharges, visit extras */}
+      <div style={{ background: 'var(--card-bg)', borderRadius: '0.75rem', border: '1px solid var(--border)', padding: '0 1.25rem 1.25rem', marginBottom: '1.5rem' }}>
+        <BookingPricing booking={booking} />
+        <BookingSurcharges bookingId={booking.id} canEdit={perms.canEdit('bookings')} />
+        <VisitExtras extras={booking.extras} />
       </div>
 
       {/* Service Proof Section */}
@@ -291,6 +275,6 @@ export default function BookingDetailPage() {
           </div>
         )}
       </div>
-    </div>
+    </AdminLayout>
   );
 }

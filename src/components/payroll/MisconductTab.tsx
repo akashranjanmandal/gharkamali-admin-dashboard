@@ -7,11 +7,16 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
 import { day, dtT, titleCase, Badge, Who, Modal, FilterBar, Field, EmptyRow, asList, useGardenerOptions, GardenerSelect } from './shared';
+import { usePagePerms } from '@/lib/perms';
 
 const blank = { gardener_id: '', incident_date: '', booking_id: '', category: '', description: '' };
 
 export default function MisconductTab() {
   const qc = useQueryClient();
+  // Record (POST gardeners/:id/misconduct — record id in path) and withdraw
+  // (POST gardener-misconduct/:id/withdraw) are both staff:edit on the server.
+  const pp = usePagePerms('payroll');
+  const canMisconduct = pp.can('staff', 'edit');
   const [status, setStatus] = useState('upheld');
   const [gardenerId, setGardenerId] = useState('');
   const [modal, setModal] = useState(false);
@@ -57,7 +62,7 @@ export default function MisconductTab() {
         <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', flex: 1, minWidth: 240, margin: 0 }}>
           Record only misconduct that has been upheld after review. It affects successful days and referral months — never a pay deduction.
         </p>
-        <button className="btn btn-primary" onClick={() => { setF(blank); setModal(true); }}>Record misconduct</button>
+        {canMisconduct && <button className="btn btn-primary" onClick={() => { setF(blank); setModal(true); }}>Record misconduct</button>}
       </FilterBar>
       <div className="card" style={{ padding: 0, overflow: 'auto' }}>
         <table className="admin-table">
@@ -72,7 +77,7 @@ export default function MisconductTab() {
                 <td><Badge s={r.status} />{r.withdrawn_reason && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{r.withdrawn_reason}</div>}</td>
                 <td style={{ fontSize: '0.75rem' }}>{r.recorded_by_name || '—'}<div style={{ color: 'var(--text-faint)' }}>{dtT(r.created_at)}</div></td>
                 <td style={{ textAlign: 'right' }}>
-                  {r.status === 'upheld' && (
+                  {r.status === 'upheld' && canMisconduct && (
                     <button className="btn btn-sm btn-danger-ghost" disabled={wdMut.isPending} onClick={() => {
                       const reason = window.prompt('Withdraw this misconduct record? The day is re-evaluated.\nReason (required):');
                       if (reason === null) return;

@@ -8,6 +8,7 @@ import { fetchAllPages } from '@/lib/utils';
 import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period } from '@/components/PeriodFilter';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
+import { usePagePerms } from '@/lib/perms';
 
 // Column definitions for header sort/filter (accessors match the cell renders).
 const COLS: Col[] = [
@@ -25,6 +26,7 @@ export default function RewardsPage() {
   const [form, setForm] = useState({ gardener_id: '', type: 'reward', amount: '', reason: '', booking_id: '' });
   const [period, setPeriod] = useState<Period>(null);
   const ctl = useTableControls(COLS);
+  const pp = usePagePerms('payouts');
   const { data } = useQuery({ queryKey: ['admin-rewards', period], queryFn: () => AdminAPI.rewards({ from_date: period?.from, to_date: period?.to }) });
   const rewards: any[] = (data as any)?.items ?? Array.isArray((data as any)?.items) ? (data as any).items : Array.isArray(data as any) ? (data as any) : [];
 
@@ -55,7 +57,7 @@ export default function RewardsPage() {
 
   return (
     <AdminLayout>
-      <div style={{marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><h1 className="page-title">Rewards & Penalties</h1></div><div style={{display:'flex',gap:12,alignItems:'center'}}><PeriodFilter onChange={p=>setPeriod(p)} /><ExportButton filename="Rewards" fetchAll={fetchAllRewards} mapRow={mapExportRow} /><button onClick={()=>setModal(true)} className="btn btn-primary">+ Create Reward</button></div></div>
+      <div style={{marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><h1 className="page-title">Rewards & Penalties</h1></div><div style={{display:'flex',gap:12,alignItems:'center'}}><PeriodFilter onChange={p=>setPeriod(p)} /><ExportButton filename="Rewards" fetchAll={fetchAllRewards} mapRow={mapExportRow} module="payouts" />{pp.create && <button onClick={()=>setModal(true)} className="btn btn-primary">+ Create Reward</button>}</div></div>
       <div className="card">
         <div className="table-wrap">
           <table className="admin-table">

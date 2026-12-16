@@ -12,14 +12,33 @@ export class ApiError extends Error {
   }
 }
 
-export async function req<T = any>(path: string, opts: RequestInit & { auth?: boolean } = {}): Promise<T> {
-  const { auth = true, ...rest } = opts;
+// A revoked panel session (password change, suspension, role change, 2FA
+// change…) answers 401 SESSION_INVALID: drop the stored token and go to login.
+function endRevokedSession() {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem('gkm_admin_token');
+  localStorage.removeItem('gkm_admin_user');
+  if (!['/login', '/accept-invite'].includes(window.location.pathname)) window.location.href = '/login?expired=1';
+}
+
+// raw: return the whole JSON body (e.g. { data, meta }) instead of json.data.
+export async function req<T = any>(path: string, opts: RequestInit & { auth?: boolean; raw?: boolean } = {}): Promise<T> {
+  const { auth = true, raw = false, ...rest } = opts;
   const headers: Record<string, string> = { ...(rest.headers as any) };
   if (auth) { const t = getToken(); if (t) headers['Authorization'] = `Bearer ${t}`; }
   if (!(rest.body instanceof FormData)) headers['Content-Type'] = 'application/json';
   const res = await fetch(`${API_BASE}${path}`, { ...rest, headers });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(json?.message || `Error ${res.status}`, res.status, json);
+  if (!res.ok) {
+    if (auth && res.status === 401 && json?.code === 'SESSION_INVALID') endRevokedSession();
+    throw new ApiError(json?.message || `Error ${res.status}`, res.status, json);
+  }
+  // Maker-checker: an action above its approval threshold is parked (202) as
+  // an approval request instead of running. Callers check `pending_approval`.
+  if (res.status === 202 && json?.pending_approval) {
+    return { ...(json.data || {}), pending_approval: true, message: json.message } as T;
+  }
+  if (raw) return json as T;
   return (json?.data ?? json) as T;
 }
 
@@ -62,8 +81,10 @@ export const sendOtp = (phone: string) =>
 export const verifyOtp = (phone: string, otp: string, name?: string) =>
   req('/auth/verify-otp', { method: 'POST', auth: false, body: JSON.stringify({ phone, otp, ...(name ? { name } : {}) }) });
 
-export const adminLogin = (phone: string, password: string) =>
-  req('/auth/admin-login', { method: 'POST', auth: false, body: JSON.stringify({ phone, password }) });
+// 401 TOTP_REQUIRED / TOTP_INVALID → resend with the authenticator `totp`
+// code; 401 ACCOUNT_SUSPENDED → suspended by the Super Admin.
+export const adminLogin = (phone: string, password: string, totp?: string) =>
+  req('/auth/admin-login', { method: 'POST', auth: false, body: JSON.stringify({ phone, password, ...(totp ? { totp } : {}) }) });
 
 // Gardener login is OTP-based, NOT password-based
 export const gardenerOtpLogin = (phone: string, otp: string) =>
@@ -283,7 +304,9 @@ export const AdminAPI = {
   createManualInvoice: (b: any) => req('/admin/manual-invoice', { method: 'POST', body: JSON.stringify(b) }),
   manualInvoices: (p?: any) => req(`/admin/manual-invoices${qs(p)}`),
   downloadManualInvoice: (id: number) => downloadFile(`/admin/manual-invoices/${id}/invoice`, `invoice-${id}.pdf`),
-  deleteManualInvoice: (id: number) => req(`/admin/manual-invoices/${id}`, { method: 'DELETE' }),
+  // Invoices are never deleted: void keeps the number and drops it from totals.
+  voidManualInvoice: (id: number, reason: string) =>
+    req(`/admin/manual-invoices/${id}/void`, { method: 'POST', body: JSON.stringify({ reason }) }),
   // Corrections only (name/address/date/tax split) — amounts stay frozen.
   updateManualInvoice: (id: number, b: any) => req(`/admin/manual-invoices/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
   updatePlan: (id: number, b: any) => req(`/admin/plans/${id}`, { method: 'PUT', body: JSON.stringify(b) }),
@@ -296,12 +319,23 @@ export const AdminAPI = {
 
   addons: () => req('/admin/addons'),
   // Online tip management (gateway-verified tips + audited payouts)
-  tipSummary: () => req('/admin/tips/summary'),
+  // Filters: from_date, to_date, date_field (created|verified), status (comma
+  // list), payout_status (pending|in_payout|paid), gardener_id, customer_id,
+  // booking_id, booking_number, geofence_id, city, needs_review, reference, search
+  tipSummary: (p?: any) => req(`/admin/tips/summary${qs(p)}`),
   tips: (p?: any) => req(`/admin/tips${qs(p)}`),
   tipDetail: (id: number) => req(`/admin/tips/${id}`),
-  reverseTip: (id: number, reason: string) => req(`/admin/tips/${id}/reverse`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  // Real Razorpay refund (only before payout — D9). skip_gateway +
+  // refund_reference records a refund already made in the Razorpay dashboard.
+  refundTip: (id: number, b: { reason: string; skip_gateway?: boolean; refund_reference?: string }) =>
+    req(`/admin/tips/${id}/refund`, { method: 'POST', body: JSON.stringify(b) }),
+  tipReport: (p?: any) => req(`/admin/reports/tips${qs(p)}`),
+  // CSV: type = register | reconciliation | gardeners | payouts (same filters)
+  downloadTipExport: (type: string, p?: any) =>
+    downloadFile(`/admin/reports/tips/export${qs({ ...(p || {}), type })}`, `tips-${type}.csv`),
+  // Legacy ad-hoc tip payout batches (read + finish existing ones). Tips now
+  // go on the monthly statement, so new batches are refused by the server.
   tipPayouts: (p?: any) => req(`/admin/payouts${qs(p)}`),
-  createTipPayout: (gardener_id: number, tip_ids: number[]) => req('/admin/payouts', { method: 'POST', body: JSON.stringify({ gardener_id, tip_ids }) }),
   approveTipPayout: (id: number) => req(`/admin/payouts/${id}/approve`, { method: 'POST', body: '{}' }),
   confirmTipPayoutPaid: (id: number, b: any) => req(`/admin/payouts/${id}/confirm-paid`, { method: 'POST', body: JSON.stringify(b) }),
   cancelTipPayout: (id: number) => req(`/admin/payouts/${id}/cancel`, { method: 'POST', body: '{}' }),
@@ -321,14 +355,10 @@ export const AdminAPI = {
   createPanelUser: (b: { name: string; phone: string; email?: string; password: string; role: string }) =>
     req('/admin/panel-users', { method: 'POST', body: JSON.stringify(b) }),
   updatePanelUser: (id: number, b: any) => req(`/admin/panel-users/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
-  auditLogs: (params?: { module?: string; actor_id?: number; limit?: number }) => {
-    const q = new URLSearchParams();
-    if (params?.module) q.set('module', params.module);
-    if (params?.actor_id) q.set('actor_id', String(params.actor_id));
-    if (params?.limit) q.set('limit', String(params.limit));
-    const s = q.toString();
-    return req(`/admin/audit-logs${s ? `?${s}` : ''}`);
-  },
+  // Filters: module (auth = login history), actor_id, action, outcome,
+  // entity_type, entity_id, from, to (IST dates), limit (≤500)
+  auditLogs: (params?: { module?: string; actor_id?: number; action?: string; outcome?: string; entity_type?: string; entity_id?: string; from?: string; to?: string; limit?: number }) =>
+    req(`/admin/audit-logs${qs(params)}`),
   // Leads synced live from the marketing Google Sheet
   leads: () => req('/admin/leads'),
   syncLeads: () => req('/admin/leads?sync=1'),
@@ -366,10 +396,12 @@ export const AdminAPI = {
   blockedDates: () => req('/admin/blocked-dates'),
   saveBlockedDates: (dates: { date: string; reason?: string }[]) =>
     req('/admin/blocked-dates', { method: 'PUT', body: JSON.stringify({ dates }) }),
-  // One-time service pricing per zone (base price covers 10 plants; progressive
-  // per-plant interval rates on top; vermicompost add-on prices)
+  // One-time service pricing per zone: the plant-count slab table (D1;
+  // null/default = the approved default table) and vermicompost prices.
+  // `copied_from_zone_id` alone copies the source zone's whole table;
+  // `reset_to_default` goes back to the default slab table.
   oneTimePricingZones: () => req('/admin/pricing/one-time/zones'),
-  saveZonePricing: (id: number, b: { intervals: any[]; vermicompost: any[]; copied_from_zone_id?: number | null }) =>
+  saveZonePricing: (id: number, b: { slabs?: { min: number; max: number; price: number }[]; vermicompost?: { kg: number; price: number }[]; copied_from_zone_id?: number | null; reset_to_default?: boolean }) =>
     req(`/admin/pricing/one-time/zones/${id}`, { method: 'PUT', body: JSON.stringify(b) }),
   applyVermicompostAll: (vermicompost: any[], zone_ids?: number[]) =>
     req('/admin/pricing/one-time/vermicompost/apply-all', { method: 'POST', body: JSON.stringify({ vermicompost, zone_ids }) }),
@@ -648,13 +680,6 @@ export const submitContact = (b: { name: string; email?: string; phone?: string;
   req('/contact', { method: 'POST', auth: false, body: JSON.stringify(b) });
 export const getSetting = (key: string) => req(`/settings/${key}`, { auth: false });
 
-// Tip & Review (customer)
-export const tipGardener = (bookingId: number, amount: number) =>
-  req(`/bookings/${bookingId}/tip`, { method: 'POST', body: JSON.stringify({ amount }) });
+// Review (customer)
 export const submitReview = (bookingId: number, rating: number, comment?: string) =>
   req(`/bookings/${bookingId}/review`, { method: 'POST', body: JSON.stringify({ rating, comment }) });
-
-// Gardener Withdrawals
-export const requestWithdrawal = (amount: number) =>
-  req('/gardener/withdraw', { method: 'POST', body: JSON.stringify({ amount }) });
-export const getMyWithdrawals = () => req('/gardener/withdrawals');

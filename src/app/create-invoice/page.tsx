@@ -6,7 +6,7 @@ import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI, downloadFile, getServiceDetails } from '@/lib/api';
 import InvoicePreview from '@/components/InvoicePreview';
 import { inclusiveGstSplit, isUPAddress, inr, SELLER } from '@/lib/invoice';
-import { serviceCharge, surchargeLines, VERMICOMPOST_SIZES, MIN_PLANTS } from '@/lib/oneTimePricing';
+import { PricingAPI } from '@/lib/commerceApi';
 
 const PRODUCT_GST_RATES = [0, 5, 12, 18, 28]; // valid shop GST slabs
 const SERVICE_GST_RATES = [0, 5, 12, 18, 28]; // admin-choosable service slabs (0 = No GST)
@@ -86,22 +86,25 @@ export default function CreateInvoicePage() {
   const { data: productsData } = useQuery({ queryKey: ['admin-shop-products'], queryFn: AdminAPI.shopProducts, enabled: invoiceType === 'products' });
   const { data: addonsData } = useQuery({ queryKey: ['admin-addons'], queryFn: AdminAPI.addons, enabled: invoiceType === 'ondemand' });
   const addonList: any[] = (Array.isArray(addonsData) ? addonsData : ((addonsData as any)?.items || [])).filter((a: any) => a.is_active !== false);
-  // On-demand one-time pricing for the chosen zone: zone base (first 10
-  // plants) + progressive per-plant rates, vermicompost and active zone
-  // surcharges — mirrors the server, which recomputes on submit. Beyond the
-  // last range the server refuses without an override total.
+  // On-demand pricing for the chosen zone comes from the server quote (the
+  // same engine the manual-invoice POST uses): slab service charge,
+  // vermicompost (with its GST-master rate) and active zone surcharges.
+  // Beyond the slab table the server refuses without an override total.
+  const odPlants = parseInt(plantCount) || 0;
+  const { data: odQuoteData } = useQuery({
+    queryKey: ['od-invoice-quote', zoneId, odPlants, vermiKg, scheduledDate],
+    queryFn: () => PricingAPI.quote({
+      geofence_id: Number(zoneId), plant_count: odPlants,
+      ...(vermiKg ? { vermicompost_kg: vermiKg } : {}),
+      ...(scheduledDate ? { scheduled_date: scheduledDate } : {}),
+    }),
+    enabled: invoiceType === 'ondemand' && !!zoneId && odPlants > 0,
+    retry: false,
+  });
+  const odQuote: any = invoiceType === 'ondemand' && zoneId ? odQuoteData : null;
+  // The zone's vermicompost pack sizes + prices (for the picker only).
   const { data: pricingZonesData } = useQuery({ queryKey: ['one-time-pricing-zones'], queryFn: AdminAPI.oneTimePricingZones, enabled: invoiceType === 'ondemand', staleTime: 60_000 });
-  const { data: surchargeData } = useQuery({ queryKey: ['surcharges'], queryFn: AdminAPI.surcharges, enabled: invoiceType === 'ondemand', staleTime: 60_000 });
-  const zonePricing: any = ((pricingZonesData as any)?.zones || []).find((z: any) => String(z.id) === zoneId) || null;
-  const odQuote = useMemo(() => {
-    if (invoiceType !== 'ondemand' || !zonePricing) return null;
-    const svc = serviceCharge(parseInt(plantCount) || 0, Number(zonePricing.base_price), zonePricing.intervals || []);
-    if (!svc.ok) return { svc, vermi: null, surcharges: [] as ReturnType<typeof surchargeLines> };
-    const vRow = vermiKg ? (zonePricing.vermicompost || []).find((v: any) => v.kg === vermiKg) : null;
-    const rules = (Array.isArray(surchargeData) ? surchargeData : []).filter((s: any) =>
-      s.is_active && (s.zone_scope === 'all' || (s.zone_ids || []).map(Number).includes(Number(zonePricing.id))));
-    return { svc, vermi: vRow ? { kg: vRow.kg, amount: Number(vRow.price) } : null, surcharges: surchargeLines(rules, svc.amount, scheduledDate || undefined) };
-  }, [invoiceType, zonePricing, plantCount, vermiKg, surchargeData, scheduledDate]);
+  const zoneVermi: { kg: number; price: number }[] = (((pricingZonesData as any)?.zones || []).find((z: any) => String(z.id) === zoneId)?.vermicompost) || [];
   const shopProducts: any[] = (Array.isArray(productsData) ? productsData : []).filter((p: any) => p.is_active);
   // Green Makeover service picker — public content endpoint, fetched once and
   // cached (staleTime: Infinity) since it's static config on the backend.
@@ -158,28 +161,28 @@ export default function CreateInvoicePage() {
       lineName = `${selectedPlan.name} Plan${selectedPlan.visits_per_month ? ` — ${selectedPlan.visits_per_month} visits/month` : ''}`;
     } else {
       // On-demand: one line each for the visit, vermicompost, surcharges and add-ons.
-      const svc = odQuote?.svc;
       const addons = addonList.filter((a) => addonIds.includes(a.id));
-      if (svc?.ok) {
-        lines.push({ name: `On-Demand Gardener Visit (${svc.plants} plants)`, amount: svc.amount });
-        if (odQuote?.vermi) lines.push({ name: `Vermicompost (${odQuote.vermi.kg} kg)`, amount: odQuote.vermi.amount });
-        for (const s of odQuote?.surcharges || []) lines.push({ name: `Surcharge: ${s.name}${s.type === 'percentage' ? ` (${s.value}% of service)` : ''}`, amount: s.amount });
+      const ok = odQuote && !odQuote.custom_quote;
+      if (ok) {
+        lines.push({ name: `On-Demand Gardener Visit (${odQuote.plants} plants)`, amount: Number(odQuote.service?.amount) || 0 });
+        if (odQuote.vermicompost) lines.push({ name: `Vermicompost (${odQuote.vermicompost.kg} kg)`, amount: Number(odQuote.vermicompost.amount) || 0 });
+        for (const s of odQuote.surcharges || []) lines.push({ name: `Surcharge: ${s.name}${s.type === 'percentage' ? ` (${s.value}% of service)` : ''}`, amount: Number(s.amount) || 0 });
       }
       for (const a of addons) lines.push({ name: `Add-on: ${a.name}`, amount: Number(a.price) || 0 });
       baseSum = lines.reduce((s, l) => s + l.amount, 0);
-      lineName = !zonePricing ? 'Select the zone to price the visit…'
-        : svc && !svc.ok ? `On-Demand Gardener Visit (${svc.plants} plants — custom quote)`
-          : `On-Demand Gardener Visit (${svc?.plants || MIN_PLANTS} plants)`;
+      lineName = !zoneId ? 'Select the zone to price the visit…'
+        : odQuote?.custom_quote ? `On-Demand Gardener Visit (${odQuote.plants} plants — custom quote)`
+          : `On-Demand Gardener Visit (${odQuote?.plants || plantCount || '?'} plants)`;
     }
-    // Vermicompost is goods (fertilizer, HSN 3101) at 5% GST, not the service
-    // slab — mirror the backend: every other line gets the chosen slab.
-    const vermiAmt = invoiceType === 'ondemand' ? Number(odQuote?.vermi?.amount || 0) : 0;
-    const vermiRate = gstRate === 0 ? 0 : 5;
+    // Vermicompost is goods taxed at its GST-master rate (from the quote), not
+    // the service slab — mirrors the server; every other line gets the chosen slab.
+    const vermiAmt = invoiceType === 'ondemand' && odQuote && !odQuote.custom_quote ? Number(odQuote.vermicompost?.amount || 0) : 0;
+    const vermiRate = gstRate === 0 ? 0 : Number(odQuote?.vermicompost?.gst_rate ?? 0);
     const total = overrideTotal && Number(overrideTotal) > 0
       ? Math.round(Number(overrideTotal) * 100) / 100
       : Math.round(((baseSum - vermiAmt) * (1 + gstRate / 100) + vermiAmt * (1 + vermiRate / 100)) * 100) / 100;
     return { lineName, baseSum, total, lines };
-  }, [invoiceType, selectedPlan, plantCount, overrideTotal, makeoverLines, gstRate, addonIds, addonList, odQuote, zonePricing]);
+  }, [invoiceType, selectedPlan, plantCount, overrideTotal, makeoverLines, gstRate, addonIds, addonList, odQuote, zoneId]);
 
   const previewLine = { name: computed.lineName || 'Service', amount: inclusiveGstSplit(computed.total, gstRate).subtotal };
   // On-demand without an override: show each line (pre-GST) like the PDF will.
@@ -573,13 +576,13 @@ export default function CreateInvoicePage() {
                 </div>
                 <div>
                   <Label>Plants</Label>
-                  <input className="input" type="number" min={invoiceType === 'ondemand' ? MIN_PLANTS : undefined} placeholder={invoiceType === 'ondemand' ? `Min ${MIN_PLANTS}` : ''} value={plantCount} onChange={(e) => setPlantCount(e.target.value)} />
-                  {invoiceType === 'ondemand' && odQuote && !odQuote.svc.ok && (
-                    <div style={{ color: 'var(--error)', fontSize: '0.7rem', marginTop: 4 }}>Over {odQuote.svc.maxPlants} plants — custom quote: enter the agreed price as Override Total</div>
+                  <input className="input" type="number" min={invoiceType === 'ondemand' ? 1 : undefined} value={plantCount} onChange={(e) => setPlantCount(e.target.value)} />
+                  {invoiceType === 'ondemand' && odQuote?.custom_quote && (
+                    <div style={{ color: 'var(--error)', fontSize: '0.7rem', marginTop: 4 }}>Over {odQuote.max_plants} plants — custom quote: enter the agreed price as Override Total</div>
                   )}
-                  {invoiceType === 'ondemand' && odQuote?.svc.ok && (
+                  {invoiceType === 'ondemand' && odQuote && !odQuote.custom_quote && (
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.7rem', marginTop: 4 }}>
-                      Visit charge ₹{odQuote.svc.amount.toLocaleString('en-IN')}{(parseInt(plantCount) || 0) < MIN_PLANTS ? ` (minimum ${MIN_PLANTS} plants)` : ''}
+                      Visit charge ₹{Number(odQuote.service?.amount || 0).toLocaleString('en-IN')} (pre-GST, zone slab)
                     </div>
                   )}
                   {invoiceType === 'ondemand' && zoneId === '' && (
@@ -593,18 +596,15 @@ export default function CreateInvoicePage() {
                   <Label>Vermicompost (optional add-on, zone price)</Label>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     <button type="button" onClick={() => setVermiKg(0)} className={`btn btn-sm ${vermiKg === 0 ? 'btn-primary' : 'btn-outline'}`}>None</button>
-                    {VERMICOMPOST_SIZES.map((kg) => {
-                      const p = (zonePricing?.vermicompost || []).find((v: any) => v.kg === kg)?.price;
-                      return (
-                        <button key={kg} type="button" onClick={() => setVermiKg(kg)} className={`btn btn-sm ${vermiKg === kg ? 'btn-primary' : 'btn-outline'}`}>
-                          {kg} kg{p != null ? ` — ₹${Number(p).toLocaleString('en-IN')}` : ''}
-                        </button>
-                      );
-                    })}
+                    {zoneVermi.map(({ kg, price }) => (
+                      <button key={kg} type="button" onClick={() => setVermiKg(kg)} className={`btn btn-sm ${vermiKg === kg ? 'btn-primary' : 'btn-outline'}`}>
+                        {kg} kg — ₹{Number(price).toLocaleString('en-IN')}
+                      </button>
+                    ))}
                   </div>
                   {odQuote?.surcharges?.length ? (
                     <p style={{ fontSize: '0.72rem', color: '#92400e', marginTop: 6 }}>
-                      Active surcharge{odQuote.surcharges.length > 1 ? 's' : ''} for this zone: {odQuote.surcharges.map((s) => `${s.name} ₹${s.amount.toLocaleString('en-IN')}`).join(', ')} (added as separate lines)
+                      Active surcharge{odQuote.surcharges.length > 1 ? 's' : ''} for this zone: {odQuote.surcharges.map((s: any) => `${s.name} ₹${Number(s.amount).toLocaleString('en-IN')}`).join(', ')} (added as separate lines)
                     </p>
                   ) : null}
                 </div>

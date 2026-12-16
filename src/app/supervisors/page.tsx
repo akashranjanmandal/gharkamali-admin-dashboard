@@ -7,6 +7,7 @@ import { AdminAPI } from '@/lib/api';
 import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period, inPeriod } from '@/components/PeriodFilter';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
+import { usePagePerms } from '@/lib/perms';
 
 // Column definitions for header sort/filter (accessors match the cell renders).
 // Team names resolve against gardeners loaded in-component, so that column stays plain.
@@ -50,6 +51,7 @@ export default function SupervisorsPage() {
   const [showPass, setShowPass] = useState(false);
   const [period, setPeriod] = useState<Period>(null);
   const ctl = useTableControls(COLS);
+  const pp = usePagePerms('staff');
 
   const { data: supervisorsData, isLoading } = useQuery({ queryKey: ['admin-supervisors'], queryFn: AdminAPI.supervisors });
   const supervisors: any[] = Array.isArray(supervisorsData as any) ? (supervisorsData as any) : [];
@@ -138,8 +140,8 @@ export default function SupervisorsPage() {
         </div>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <PeriodFilter onChange={p => setPeriod(p)} />
-          <ExportButton filename="Supervisors" fetchAll={fetchAllSupervisors} mapRow={mapExportRow} />
-          <button onClick={openNew} className="btn btn-primary">+ New Supervisor</button>
+          <ExportButton filename="Supervisors" fetchAll={fetchAllSupervisors} mapRow={mapExportRow} module="staff" />
+          {pp.create && <button onClick={openNew} className="btn btn-primary">+ New Supervisor</button>}
         </div>
       </div>
 
@@ -159,8 +161,8 @@ export default function SupervisorsPage() {
                     <td><span className={`badge ${s.is_active ? 'badge-green' : 'badge-gray'}`}>{s.is_active ? 'Active' : 'Inactive'}</span></td>
                     <td>
                       <div style={{ display: 'flex', gap: 6 }}>
-                        <button onClick={() => openEdit(s)} className="btn btn-sm btn-outline">Edit</button>
-                        <button onClick={() => { if (confirm(`Delete supervisor "${s.name}"? Their team members will be unassigned.`)) deleteMut.mutate(s.id); }} className="btn btn-sm" style={{ background: 'rgba(220,38,38,0.08)', color: 'var(--error)', border: '1px solid rgba(220,38,38,0.15)' }}>Delete</button>
+                        {pp.edit && <button onClick={() => openEdit(s)} className="btn btn-sm btn-outline">Edit</button>}
+                        {pp.del && <button onClick={() => { if (confirm(`Delete supervisor "${s.name}"? Their team members will be unassigned.`)) deleteMut.mutate(s.id); }} className="btn btn-sm" style={{ background: 'rgba(220,38,38,0.08)', color: 'var(--error)', border: '1px solid rgba(220,38,38,0.15)' }}>Delete</button>}
                       </div>
                     </td>
                   </tr>

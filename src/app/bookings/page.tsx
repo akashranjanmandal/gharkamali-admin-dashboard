@@ -8,10 +8,9 @@ import { fetchAllPages } from '@/lib/utils';
 import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period } from '@/components/PeriodFilter';
 import { Th, useTableControls, type Col } from '@/components/TableHeader';
-import InvoicePreview from '@/components/InvoicePreview';
-import { bookingLines } from '@/lib/oneTimePricing';
-import { inclusiveGstSplit } from '@/lib/invoice';
-import { IconSearch, IconDownload, IconX, IconCalendar, IconMapPin, IconUser, IconLeaf, IconStar, IconMessageCircle } from '@tabler/icons-react';
+import { BookingPricing, BookingSurcharges, VisitExtras, BOOKING_STATUS_BADGE, bookingStatusLabel, CLOSED_BOOKING_STATUSES } from '@/components/BookingPricing';
+import { usePerms } from '@/lib/perms';
+import { IconSearch, IconDownload, IconX, IconCalendar, IconMapPin, IconUser, IconStar, IconMessageCircle } from '@tabler/icons-react';
 
 // "09:00:00" / "09:00" -> "9:00 AM". Returns input unchanged if unparseable.
 const fmtTime = (t?: string | null) => {
@@ -50,6 +49,10 @@ export default function AdminBookingsPage() {
   const [fixReason, setFixReason] = useState('');
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
   const ctl = useTableControls(COLS);
+  const perms = usePerms();
+  const canDispatch = perms.canEdit('dispatch');      // bookings/:id/reassign and /status → dispatch:edit
+  const canFixStatus = canDispatch;
+  const canEditBooking = perms.canEdit('bookings');   // booking-specific surcharges
 
   const handleDownloadInvoice = async (id: number) => {
     setDownloadingInvoice(true);
@@ -118,7 +121,7 @@ export default function AdminBookingsPage() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  const STATUS_OPTS = ['', 'pending', 'assigned', 'en_route', 'arrived', 'in_progress', 'completed', 'cancelled', 'failed'];
+  const STATUS_OPTS = ['', 'pending', 'assigned', 'en_route', 'arrived', 'in_progress', 'completed', 'customer_no_show', 'cancelled', 'failed'];
 
   // Export fetches EVERY booking (all pages), not just the visible 20.
   const fetchAllBookings = () => fetchAllPages(
@@ -145,7 +148,7 @@ export default function AdminBookingsPage() {
           <h1 className="page-title">Bookings</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: 4 }}>{total} total service bookings</p>
         </div>
-        <ExportButton filename="Bookings" fetchAll={fetchAllBookings} mapRow={mapExportRow} />
+        <ExportButton module="bookings" filename="Bookings" fetchAll={fetchAllBookings} mapRow={mapExportRow} />
       </div>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' as any }}>
@@ -156,7 +159,7 @@ export default function AdminBookingsPage() {
         </div>
         <PeriodFilter onChange={p => { setPeriod(p); setPage(1); }} />
         <select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }} className="input" style={{ width: 'auto', minWidth: 160 }}>
-          {STATUS_OPTS.map(s => <option key={s} value={s}>{s ? s.replace(/_/g, ' ') : 'All Statuses'}</option>)}
+          {STATUS_OPTS.map(s => <option key={s} value={s}>{s ? bookingStatusLabel(s) : 'All Statuses'}</option>)}
         </select>
       </div>
 
@@ -177,14 +180,14 @@ export default function AdminBookingsPage() {
                       {b.scheduled_date && new Date(b.scheduled_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                       {b.scheduled_time && <span style={{ color: 'var(--gold-deep)', fontWeight: 600 }}> at {b.scheduled_time}</span>}
                     </td>
-                    <td><span className={`badge badge-${b.status === 'completed' ? 'green' : b.status === 'cancelled' || b.status === 'failed' ? 'red' : b.status === 'pending' ? 'yellow' : 'blue'}`}>{b.status?.replace(/_/g, ' ')}</span></td>
+                    <td><span className={`badge ${BOOKING_STATUS_BADGE(b.status)}`}>{bookingStatusLabel(b.status)}</span></td>
                     <td style={{ fontWeight: 700 }}>₹{b.total_amount?.toLocaleString('en-IN')}</td>
                     <td style={{ display: 'flex', gap: 6 }}>
                       <button className="btn btn-xs btn-ghost" onClick={(e) => { e.stopPropagation(); setSelectedId(b.id); }}>View</button>
-                      {!['completed', 'cancelled', 'failed'].includes(b.status) && (
+                      {canDispatch && !CLOSED_BOOKING_STATUSES.includes(b.status) && (
                         <button onClick={(e) => { e.stopPropagation(); setReassignModal(b); }} className="btn btn-xs btn-outline">Reassign</button>
                       )}
-                      <button onClick={(e) => { e.stopPropagation(); setFixStatus(''); setFixReason(''); setFixModal(b); }} className="btn btn-xs btn-ghost" title="Correct a wrongly-set status">Fix Status</button>
+                      {canFixStatus && <button onClick={(e) => { e.stopPropagation(); setFixStatus(''); setFixReason(''); setFixModal(b); }} className="btn btn-xs btn-ghost" title="Correct a wrongly-set status">Fix Status</button>}
                     </td>
                   </tr>
                 ))}
@@ -208,7 +211,7 @@ export default function AdminBookingsPage() {
             </div>
             <div className="modal-body">
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: 12 }}>
-                Current status: <span className="badge badge-red">{String(fixModal.status).replace(/_/g, ' ')}</span>
+                Current status: <span className="badge badge-red">{bookingStatusLabel(fixModal.status)}</span>
                 {fixModal.gardener?.name && <> · Gardener: <strong>{fixModal.gardener.name}</strong></>}
               </p>
               <div className="form-group">
@@ -266,7 +269,7 @@ export default function AdminBookingsPage() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 16, marginBottom: 24 }}>
                     <div className="card" style={{ padding: 12, background: 'var(--bg)', border: 'none' }}>
                       <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>STATUS</div>
-                      <span className={`badge badge-${bookingDetail.status === 'completed' ? 'green' : (bookingDetail.status === 'cancelled' || bookingDetail.status === 'failed') ? 'red' : 'blue'}`}>{bookingDetail.status?.replace(/_/g, ' ')}</span>
+                      <span className={`badge ${BOOKING_STATUS_BADGE(bookingDetail.status)}`}>{bookingStatusLabel(bookingDetail.status)}</span>
                     </div>
                     <div className="card" style={{ padding: 12, background: 'var(--bg)', border: 'none' }}>
                       <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>SCHEDULED SLOT</div>
@@ -320,34 +323,24 @@ export default function AdminBookingsPage() {
                     </div>
                   </div>
 
-                  {(bookingDetail.addons?.length > 0 || bookingDetail.customer_notes) && (
+                  {bookingDetail.customer_notes && (
                     <div style={{ marginTop: 24, padding: 16, background: 'var(--bg)', borderRadius: 16 }}>
-                      {bookingDetail.addons?.length > 0 && (
-                        <div style={{ marginBottom: bookingDetail.customer_notes ? 16 : 0 }}>
-                          <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Included Addons</h5>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                            {bookingDetail.addons.map((a: any, i: number) => (
-                              <span key={i} className="badge badge-outline" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><IconLeaf size={12} /> {a.name} (x{a.pivot?.quantity || 1})</span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      {bookingDetail.customer_notes && (
-                        <div>
-                          <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Customer Notes</h5>
-                          <div style={{ display: 'flex', gap: 8, alignItems: 'start', color: 'var(--text)', fontSize: '0.85rem', fontStyle: 'italic' }}>
-                            <IconMessageCircle size={16} /> "{bookingDetail.customer_notes}"
-                          </div>
-                        </div>
-                      )}
+                      <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Customer Notes</h5>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'start', color: 'var(--text)', fontSize: '0.85rem', fontStyle: 'italic' }}>
+                        <IconMessageCircle size={16} /> &ldquo;{bookingDetail.customer_notes}&rdquo;
+                      </div>
                     </div>
                   )}
+
+                  <BookingPricing booking={bookingDetail} />
+                  <BookingSurcharges bookingId={bookingDetail.id} canEdit={canEditBooking} />
+                  <VisitExtras extras={bookingDetail.extras} />
 
                   {bookingDetail.status === 'cancelled' && (bookingDetail.cancellation_reason || bookingDetail.cancellationReason) && (
                     <div style={{ marginTop: 24, padding: 16, background: 'var(--bg)', borderRadius: 16 }}>
                       <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--error)', textTransform: 'uppercase', marginBottom: 8 }}>Cancellation Reason</h5>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'start', color: 'var(--text)', fontSize: '0.85rem', fontStyle: 'italic' }}>
-                        <IconMessageCircle size={16} /> "{bookingDetail.cancellation_reason || bookingDetail.cancellationReason}"
+                        <IconMessageCircle size={16} /> &ldquo;{bookingDetail.cancellation_reason || bookingDetail.cancellationReason}&rdquo;
                       </div>
                     </div>
                   )}
@@ -407,6 +400,7 @@ export default function AdminBookingsPage() {
                         { label: 'Customer Rated', time: bookingDetail.rated_at, status: 'rated' },
                         { label: 'Booking Cancelled', time: bookingDetail.status === 'cancelled' ? (bookingDetail.updated_at || bookingDetail.updatedAt) : null, status: 'cancelled' },
                         { label: 'Booking Failed', time: bookingDetail.status === 'failed' ? (bookingDetail.updated_at || bookingDetail.updatedAt) : null, status: 'failed' },
+                        { label: 'Customer not available (no-show)', time: bookingDetail.status === 'customer_no_show' ? (bookingDetail.updated_at || bookingDetail.updatedAt) : null, status: 'customer_no_show' },
                       ].filter(e => e.time).sort((a,b) => new Date(a.time).getTime() - new Date(b.time).getTime()).map((e, index) => (
                         <div key={index} style={{ marginBottom: 18, position: 'relative' }}>
                           <div style={{ position: 'absolute', left: -25, top: 4, width: 10, height: 10, borderRadius: '50%', background: 'var(--forest)', border: '2.5px solid #fff', boxShadow: '0 0 0 1px var(--forest)' }} />
@@ -427,20 +421,6 @@ export default function AdminBookingsPage() {
                     </div>
                   </div>
 
-                  <div style={{ marginTop: 24 }}>
-                    <InvoicePreview
-                      address={bookingDetail.service_address}
-                      total={Number(bookingDetail.total_amount) || 0}
-                      statusLabel={(bookingDetail.payment_status || 'PAID').toUpperCase()}
-                      lines={bookingDetail.booking_type === 'ondemand' && Number(bookingDetail.base_amount) > 0
-                        // One-time visit: service, vermicompost, surcharges and add-ons as separate lines
-                        ? bookingLines(bookingDetail)
-                        : [{
-                          name: `Gardener Visit${bookingDetail.subscription?.plan?.name ? ` — ${bookingDetail.subscription.plan.name}` : ''} (${bookingDetail.plant_count || 0} plants)`,
-                          amount: Number(bookingDetail.base_amount) || inclusiveGstSplit(Number(bookingDetail.total_amount) || 0).subtotal,
-                        }]}
-                    />
-                  </div>
                 </div>
               ) : <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>Booking data not found</div>}
             </div>
@@ -451,7 +431,7 @@ export default function AdminBookingsPage() {
                   <IconDownload size={16} /> {downloadingInvoice ? 'Generating…' : 'Download Invoice'}
                 </button>
               )}
-              {bookingDetail && !['completed', 'cancelled', 'failed'].includes(bookingDetail.status) && (
+              {bookingDetail && canDispatch && !CLOSED_BOOKING_STATUSES.includes(bookingDetail.status) && (
                 <button className="btn btn-primary" onClick={() => { setSelectedId(null); setReassignModal(bookingDetail); }}>Reassign Gardener</button>
               )}
             </div>

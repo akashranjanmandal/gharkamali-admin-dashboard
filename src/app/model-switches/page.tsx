@@ -60,8 +60,9 @@ const addDays = (ymd: string, n: number) => {
 
 export default function ModelSwitchesPage() {
   const qc = useQueryClient();
-  const { canManage } = usePerms();
-  const canDecide = canManage('staff');
+  const { canApprove } = usePerms();
+  // Model switches moved to the payroll module (RBAC v2); approve/reject = approve.
+  const canDecide = canApprove('payroll');
 
   const [tab, setTab] = useState<StatusTab>('pending');
   const [openId, setOpenId] = useState<number | null>(null);

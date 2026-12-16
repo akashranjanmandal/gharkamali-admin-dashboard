@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 type Row = {
   id: number; user_id: number; user_name: string | null; user_role: string | null;
@@ -38,6 +39,7 @@ const toLocalInput = (v?: string | null) => {
 
 export default function StaffAttendancePage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('team_attendance');
   const todayStr = iso(new Date());
   const [preset, setPreset] = useState<'today' | '7d' | 'month' | 'custom'>('today');
   const [fromCustom, setFromCustom] = useState(todayStr);
@@ -132,7 +134,7 @@ export default function StaffAttendancePage() {
             Check-ins from the panel header, one entry per person per day. You can correct an entry or add one for someone who forgot.
           </p>
         </div>
-        <button className="btn btn-primary" onClick={openAdd}>+ Add entry</button>
+        {pp.create && <button className="btn btn-primary" onClick={openAdd}>+ Add entry</button>}
       </div>
 
       {/* Range + filters */}
@@ -151,7 +153,7 @@ export default function StaffAttendancePage() {
           <option value="all">Everyone</option>
           {users.map(u => u.name && <option key={u.id} value={u.name}>{u.name}</option>)}
         </select>
-        <button className="btn btn-sm btn-outline" onClick={downloadCsv} disabled={filtered.length === 0}>⬇ Download CSV</button>
+        {pp.export && <button className="btn btn-sm btn-outline" onClick={downloadCsv} disabled={filtered.length === 0}>⬇ Download CSV</button>}
       </div>
 
       {/* Today at a glance */}
@@ -209,7 +211,7 @@ export default function StaffAttendancePage() {
                     {r.note || ''}{r.edited_by_name && <span style={{ marginLeft: 6, fontSize: '0.68rem', color: 'var(--text-muted)' }} title={`Corrected by ${r.edited_by_name}`}>✎ {r.edited_by_name}</span>}
                   </td>
                   <td style={{ padding: '10px 14px', textAlign: 'right' }}>
-                    <button className="btn btn-sm btn-outline" onClick={() => openEdit(r)}>Edit</button>
+                    {pp.edit && <button className="btn btn-sm btn-outline" onClick={() => openEdit(r)}>Edit</button>}
                   </td>
                 </tr>
               ))}

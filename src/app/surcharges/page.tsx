@@ -7,7 +7,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
-import { inr } from '@/lib/oneTimePricing';
+import { usePagePerms } from '@/lib/perms';
+
+const inr = (n: number, digits = 0) =>
+  `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 
 const EMPTY = {
   name: '', reason: '', type: 'fixed' as 'fixed' | 'percentage', value: '',
@@ -20,6 +23,7 @@ const fmtDate = (d?: string | null) => (d ? new Date(`${String(d).slice(0, 10)}T
 
 export default function SurchargesPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('pricing');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<typeof EMPTY>(EMPTY);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -89,7 +93,7 @@ export default function SurchargesPage() {
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn btn-ghost" onClick={() => setHistoryOpen(true)}>Change history</button>
-          <button className="btn btn-primary" onClick={() => { setForm(EMPTY); setModal({ new: true }); }}>+ New Surcharge</button>
+          {pp.create && <button className="btn btn-primary" onClick={() => { setForm(EMPTY); setModal({ new: true }); }}>+ New Surcharge</button>}
         </div>
       </div>
 
@@ -118,9 +122,9 @@ export default function SurchargesPage() {
                   </td>
                   <td><span className={`badge ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{r.status}</span></td>
                   <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                    <button className="btn btn-sm btn-ghost" onClick={() => toggleMut.mutate(r)} disabled={toggleMut.isPending}>{r.is_active ? 'Switch off' : 'Switch on'}</button>{' '}
-                    <button className="btn btn-sm btn-outline" onClick={() => openEdit(r)}>Edit</button>{' '}
-                    <button className="btn btn-sm btn-danger" onClick={() => window.confirm(`Remove surcharge "${r.name}"? New bookings stop getting it; existing bookings keep theirs.`) && deleteMut.mutate(r.id)}>Remove</button>
+                    {pp.edit && <><button className="btn btn-sm btn-ghost" onClick={() => toggleMut.mutate(r)} disabled={toggleMut.isPending}>{r.is_active ? 'Switch off' : 'Switch on'}</button>{' '}</>}
+                    {pp.edit && <><button className="btn btn-sm btn-outline" onClick={() => openEdit(r)}>Edit</button>{' '}</>}
+                    {pp.del && <button className="btn btn-sm btn-danger" onClick={() => window.confirm(`Remove surcharge "${r.name}"? New bookings stop getting it; existing bookings keep theirs.`) && deleteMut.mutate(r.id)}>Remove</button>}
                   </td>
                 </tr>
               ))}

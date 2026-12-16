@@ -4,9 +4,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
+import { usePagePerms } from '@/lib/perms';
 
 export default function TagsPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('marketing');
   const [modal, setModal] = useState<any>(null);
   const [form, setForm] = useState<any>({ name: '', description: '', color: '#22c55e', is_active: true });
   const { data: tagsData, isLoading } = useQuery({ queryKey: ['admin-tags'], queryFn: AdminAPI.tags });
@@ -30,7 +32,7 @@ export default function TagsPage() {
     <AdminLayout>
       <div style={{marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
         <div><h1 className="page-title">Tags</h1><p style={{color:'var(--text-muted)',fontSize:'0.875rem',marginTop:4}}>{tags.length} tags</p></div>
-        <button onClick={()=>{setForm({name:'',description:'',color:'#22c55e',is_active:true});setModal({new:true});}} className="btn btn-primary">+ New Tag</button>
+        {pp.create && <button onClick={()=>{setForm({name:'',description:'',color:'#22c55e',is_active:true});setModal({new:true});}} className="btn btn-primary">+ New Tag</button>}
       </div>
       <div className="card">
         <div className="table-wrap">
@@ -45,7 +47,7 @@ export default function TagsPage() {
                     <td style={{fontSize:'0.82rem',color:'var(--text-muted)'}}>{t.description||'—'}</td>
                     <td><div style={{display:'flex',alignItems:'center',gap:'0.5rem'}}><div style={{width:16,height:16,borderRadius:'50%',background:t.color}}></div>{t.color}</div></td>
                     <td><span className={`badge ${t.is_active?'badge-green':'badge-gray'}`}>{t.is_active?'Active':'Inactive'}</span></td>
-                    <td><button onClick={()=>{setForm({...t});setModal(t);}} className="btn btn-sm btn-outline">Edit</button></td>
+                    <td>{pp.edit && <button onClick={()=>{setForm({...t});setModal(t);}} className="btn btn-sm btn-outline">Edit</button>}</td>
                   </tr>
                 ))}
             </tbody>
