@@ -54,7 +54,12 @@ export default function AdminCouponsPage() {
 
   const saveMut = useMutation({
     mutationFn: () => modal.id ? AdminAPI.updateCoupon(modal.id, buildPayload()) : AdminAPI.createCoupon(buildPayload()),
-    onSuccess: () => { toast.success('Saved!'); setModal(null); qc.invalidateQueries({ queryKey: ['admin-coupons'] }); },
+    onSuccess: (r: any) => {
+      // A coupon above the approval limit is parked for a second person.
+      if (r?.pending_approval) toast(r.message || 'Sent for approval — see Approvals', { icon: '⏳' });
+      else toast.success('Saved!');
+      setModal(null); qc.invalidateQueries({ queryKey: ['admin-coupons'] });
+    },
     onError: (e: any) => toast.error(e.message),
   });
   const deleteMut = useMutation({

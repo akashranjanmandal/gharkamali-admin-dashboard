@@ -21,8 +21,9 @@ function endRevokedSession() {
   if (!['/login', '/accept-invite'].includes(window.location.pathname)) window.location.href = '/login?expired=1';
 }
 
-export async function req<T = any>(path: string, opts: RequestInit & { auth?: boolean } = {}): Promise<T> {
-  const { auth = true, ...rest } = opts;
+// raw: return the whole JSON body (e.g. { data, meta }) instead of json.data.
+export async function req<T = any>(path: string, opts: RequestInit & { auth?: boolean; raw?: boolean } = {}): Promise<T> {
+  const { auth = true, raw = false, ...rest } = opts;
   const headers: Record<string, string> = { ...(rest.headers as any) };
   if (auth) { const t = getToken(); if (t) headers['Authorization'] = `Bearer ${t}`; }
   if (!(rest.body instanceof FormData)) headers['Content-Type'] = 'application/json';
@@ -37,6 +38,7 @@ export async function req<T = any>(path: string, opts: RequestInit & { auth?: bo
   if (res.status === 202 && json?.pending_approval) {
     return { ...(json.data || {}), pending_approval: true, message: json.message } as T;
   }
+  if (raw) return json as T;
   return (json?.data ?? json) as T;
 }
 

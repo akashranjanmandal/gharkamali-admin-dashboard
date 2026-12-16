@@ -90,11 +90,12 @@ export const PricingAPI = {
   deleteZonePincode: (id: number) => req(`/admin/zone-pincodes/${id}`, { method: 'DELETE' }),
 
   // GST / HSN / SAC master. DELETE deactivates (codes stay on record).
-  hsnMaster: () => req('/admin/hsn-master'),
+  // Whole body: { data: rows, meta: { applies_to_keys, service_types } }.
+  hsnMaster: () => req<{ data: any[]; meta?: { applies_to_keys?: string[]; service_types?: string[] } }>('/admin/hsn-master', { raw: true }),
   createHsn: (b: any) => req('/admin/hsn-master', { method: 'POST', body: json(b) }),
   updateHsn: (id: number, b: any) => req(`/admin/hsn-master/${id}`, { method: 'PUT', body: json(b) }),
   deactivateHsn: (id: number) => req(`/admin/hsn-master/${id}`, { method: 'DELETE' }),
-  unmappedProducts: () => req('/admin/hsn-master/unmapped-products'),
+  unmappedProducts: () => req<any[]>('/admin/hsn-master/unmapped-products'),
 
   // Booking-specific surcharges: each change is a price revision the customer
   // must accept before paying. Returns the booking's surcharge state.

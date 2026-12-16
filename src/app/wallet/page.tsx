@@ -57,7 +57,9 @@ export default function WalletAdminPage() {
         note: credit.note.trim(),
         validity_days: credit.validity_days ? Number(credit.validity_days) : null,
       });
-      toast.success(r?.message || 'Credited');
+      // Above the approval limit the credit is parked for a second person.
+      if (r?.pending_approval) toast(r.message || 'Sent for approval — see Approvals', { icon: '⏳' });
+      else toast.success(r?.message || 'Credited');
       setCredit({ phone: '', amount: '', note: '', validity_days: '' });
       qc.invalidateQueries({ queryKey: ['wallet-summary'] });
     } catch (e: any) { toast.error(e.message); }
