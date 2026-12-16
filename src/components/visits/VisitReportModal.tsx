@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 import { gardenerNotesOf } from '@/lib/gardenerNotes';
 import {
   STATUS_BADGE, CHECK_BADGE, CHECK_STATUSES, PLANT_HEALTH_LABELS, PLANT_HEALTH_CATEGORIES, OPS_TASK_TYPES,
@@ -27,7 +28,7 @@ const askReason = (msg: string): string | null => {
   return r.trim();
 };
 
-function PhotoStrip({ title, photos, onToggle, busy }: { title: string; photos: any[]; onToggle: (p: any) => void; busy: boolean }) {
+function PhotoStrip({ title, photos, onToggle, busy }: { title: string; photos: any[]; onToggle?: (p: any) => void; busy: boolean }) {
   if (!photos?.length) return null;
   return (
     <div style={{ marginBottom: 10 }}>
@@ -43,9 +44,9 @@ function PhotoStrip({ title, photos, onToggle, busy }: { title: string; photos: 
               <img src={p.url} alt={`${title} photo`} style={{ width: 92, height: 92, objectFit: 'cover', borderRadius: 10, border: '1px solid var(--border)', opacity: p.hidden ? 0.35 : 1, filter: p.hidden ? 'grayscale(1)' : undefined }} />
             </a>
             {p.capture_source === 'gallery' && <div className="badge badge-orange" style={{ fontSize: '0.6rem', marginTop: 2 }}>Gallery</div>}
-            <button className="btn btn-xs btn-ghost" style={{ marginTop: 2, fontSize: '0.68rem' }} disabled={busy} onClick={() => onToggle(p)}>
+            {onToggle && <button className="btn btn-xs btn-ghost" style={{ marginTop: 2, fontSize: '0.68rem' }} disabled={busy} onClick={() => onToggle(p)}>
               {p.hidden ? 'Unhide' : 'Hide'}
-            </button>
+            </button>}
           </div>
         ))}
       </div>
@@ -55,6 +56,7 @@ function PhotoStrip({ title, photos, onToggle, busy }: { title: string; photos: 
 
 export default function VisitReportModal({ visit, onClose }: { visit: any; onClose: () => void }) {
   const qc = useQueryClient();
+  const pp = usePagePerms('operations');
   const bookingId: number = visit.id;
   const [view, setView] = useState<'report' | 'audit' | 'gps'>('report');
   const [editChecklist, setEditChecklist] = useState(false);
@@ -178,27 +180,27 @@ export default function VisitReportModal({ visit, onClose }: { visit: any; onClo
               <>
                 {rep.report_status && <span className="badge badge-outline">{titleCase(rep.report_status)}</span>}
                 {locked ? <span className="badge badge-gray">Locked</span> : completed ? <span className="badge badge-gold">Reopened</span> : null}
-                {summary.needs_review && (
+                {summary.needs_review && pp.edit && (
                   <button className="btn btn-xs btn-primary" disabled={busy} onClick={() => {
                     const note = window.prompt('Mark this visit as reviewed. Note (optional):');
                     if (note === null) return;
                     run(() => OpsAPI.markVisitReviewed(bookingId, note.trim() || undefined), 'Marked as reviewed');
                   }}>Mark reviewed</button>
                 )}
-                {locked && (
+                {locked && pp.edit && (
                   <button className="btn btn-xs btn-outline" disabled={busy} onClick={() => {
                     const r = askReason('Reopen this report so the gardener can edit it again. Reason:');
                     if (r) run(() => OpsAPI.reopenVisit(bookingId, r), 'Report reopened for gardener edits');
                   }}>Reopen</button>
                 )}
-                {!locked && completed && (
+                {!locked && completed && pp.edit && (
                   <button className="btn btn-xs btn-outline" disabled={busy} onClick={() => {
                     const r = askReason('Lock this report again. Reason:');
                     if (r) run(() => OpsAPI.lockVisit(bookingId, r), 'Report locked');
                   }}>Lock</button>
                 )}
-                <button className="btn btn-xs btn-outline" onClick={openSummary}>Edit summary</button>
-                <button className="btn btn-xs btn-outline" onClick={openTask}>Create ops task</button>
+                {pp.edit && <button className="btn btn-xs btn-outline" onClick={openSummary}>Edit summary</button>}
+                {pp.create && <button className="btn btn-xs btn-outline" onClick={openTask}>Create ops task</button>}
               </>
             )}
           </div>
@@ -486,7 +488,7 @@ export default function VisitReportModal({ visit, onClose }: { visit: any; onClo
               {/* Checklist */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <h4 style={{ fontSize: '0.85rem', margin: 0 }}>Checklist</h4>
-                {rep.checklist && !editChecklist && (
+                {rep.checklist && !editChecklist && pp.edit && (
                   <button className="btn btn-xs btn-outline" onClick={() => setEditChecklist(true)}>Edit answers</button>
                 )}
               </div>
@@ -612,9 +614,9 @@ export default function VisitReportModal({ visit, onClose }: { visit: any; onClo
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 18 }}>No photos uploaded.</p>
               ) : (
                 <div style={{ marginBottom: 18 }}>
-                  <PhotoStrip title="Before" photos={rep.photos.before} onToggle={togglePhoto} busy={busy} />
-                  <PhotoStrip title="After" photos={rep.photos.after} onToggle={togglePhoto} busy={busy} />
-                  <PhotoStrip title="Other" photos={rep.photos.other} onToggle={togglePhoto} busy={busy} />
+                  <PhotoStrip title="Before" photos={rep.photos.before} onToggle={pp.edit ? togglePhoto : undefined} busy={busy} />
+                  <PhotoStrip title="After" photos={rep.photos.after} onToggle={pp.edit ? togglePhoto : undefined} busy={busy} />
+                  <PhotoStrip title="Other" photos={rep.photos.other} onToggle={pp.edit ? togglePhoto : undefined} busy={busy} />
                 </div>
               )}
 

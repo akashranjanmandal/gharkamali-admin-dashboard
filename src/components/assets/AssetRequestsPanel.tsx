@@ -8,6 +8,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AdminAPI } from '@/lib/api';
 import { OpsAPI, toForm } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 
 const CONDITIONS = ['new', 'good', 'fair', 'damaged', 'broken', 'missing'];
 const REQ_BADGE: Record<string, string> = { pending: 'badge-gold', approved: 'badge-blue', rejected: 'badge-red', fulfilled: 'badge-green' };
@@ -16,6 +17,7 @@ const dtT = (v?: string | null) => (v ? new Date(v).toLocaleString('en-IN', { da
 
 export default function AssetRequestsPanel({ onChanged }: { onChanged: () => void }) {
   const qc = useQueryClient();
+  const pp = usePagePerms('operations');
   const [status, setStatus] = useState('pending');
   const [fulfil, setFulfil] = useState<any>(null);
   const [form, setForm] = useState<any>({ asset_id: '', quantity: '1', condition: '', note: '', old_condition: 'damaged', issue_photo: null as File | null, return_photo: null as File | null });
@@ -84,11 +86,11 @@ export default function AssetRequestsPanel({ onChanged }: { onChanged: () => voi
                 <td style={{ fontSize: '0.75rem' }}>{dtT(r.created_at || r.createdAt)}</td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                    {r.status === 'pending' && <button className="btn btn-xs btn-outline" disabled={reviewMut.isPending} onClick={() => review(r, 'approve')}>Approve</button>}
-                    {['pending', 'approved'].includes(r.status) && (
+                    {r.status === 'pending' && pp.approve && <button className="btn btn-xs btn-outline" disabled={reviewMut.isPending} onClick={() => review(r, 'approve')}>Approve</button>}
+                    {['pending', 'approved'].includes(r.status) && pp.edit && (
                       <button className="btn btn-xs btn-primary" onClick={() => { setFulfil(r); setForm({ asset_id: '', quantity: '1', condition: '', note: '', old_condition: 'damaged', issue_photo: null, return_photo: null }); }}>Fulfil</button>
                     )}
-                    {r.status === 'pending' && <button className="btn btn-xs btn-danger-ghost" disabled={reviewMut.isPending} onClick={() => review(r, 'reject')}>Reject</button>}
+                    {r.status === 'pending' && pp.approve && <button className="btn btn-xs btn-danger-ghost" disabled={reviewMut.isPending} onClick={() => review(r, 'reject')}>Reject</button>}
                   </div>
                 </td>
               </tr>
@@ -97,7 +99,7 @@ export default function AssetRequestsPanel({ onChanged }: { onChanged: () => voi
         </table>
       )}
 
-      {fulfil && (
+      {fulfil && pp.edit && (
         <div className="modal-overlay" onClick={() => setFulfil(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
             <div className="modal-header"><h3>Fulfil request #{fulfil.id} — {fulfil.gardener?.name}</h3><button className="modal-close" onClick={() => setFulfil(null)}>✕</button></div>

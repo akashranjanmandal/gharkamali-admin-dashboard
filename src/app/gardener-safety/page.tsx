@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { OpsAPI } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 import { dtT, titleCase, Badge, Modal, asList } from '@/components/onboarding/shared';
 
 const CATEGORIES = ['payment', 'jobs_dispatch', 'rating_deduction', 'customer_misbehaviour', 'harassment', 'unsafe_situation', 'supervisor_ops', 'kit_tools', 'app_technical', 'other'];
@@ -15,6 +16,7 @@ const openState = (s: string) => ['open', 'acknowledged', 'in_progress'].include
 
 function GrievancesTab() {
   const qc = useQueryClient();
+  const pp = usePagePerms('operations');
   const [filters, setFilters] = useState({ status: '', level: '', category: '', overdue: false });
   const [openId, setOpenId] = useState<number | null>(null);
   const [f, setF] = useState({ message: '', status: '', resolution: '' });
@@ -134,6 +136,7 @@ function GrievancesTab() {
               );
             })}
           </div>
+          {pp.edit && <>
           <div className="form-group"><label>Reply to the gardener</label><textarea className="input" rows={3} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
           <div className="form-row">
             <div className="form-group">
@@ -146,6 +149,7 @@ function GrievancesTab() {
           </div>
           <div className="form-group"><label>Resolution{['resolved', 'closed'].includes(f.status) ? ' (required)' : ''}</label><textarea className="input" rows={2} value={f.resolution} onChange={(e) => setF({ ...f, resolution: e.target.value })} /></div>
           <button className="btn btn-primary" disabled={mut.isPending} onClick={() => mut.mutate()}>{mut.isPending ? 'Saving…' : 'Send update'}</button>
+          </>}
         </Modal>
       )}
     </>
@@ -154,6 +158,7 @@ function GrievancesTab() {
 
 function SosTab() {
   const qc = useQueryClient();
+  const pp = usePagePerms('operations');
   const [status, setStatus] = useState('');
   const [resolve, setResolve] = useState<any>(null);
   const [note, setNote] = useState('');
@@ -204,8 +209,8 @@ function SosTab() {
                 <td><Badge s={a.status} /></td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                    {a.status === 'open' && <button className="btn btn-xs btn-primary" disabled={ackMut.isPending} onClick={() => ackMut.mutate(a.id)}>Acknowledge</button>}
-                    {a.status !== 'resolved' && <button className="btn btn-xs btn-outline" onClick={() => { setResolve(a); setNote(''); }}>Resolve</button>}
+                    {a.status === 'open' && pp.edit && <button className="btn btn-xs btn-primary" disabled={ackMut.isPending} onClick={() => ackMut.mutate(a.id)}>Acknowledge</button>}
+                    {a.status !== 'resolved' && pp.edit && <button className="btn btn-xs btn-outline" onClick={() => { setResolve(a); setNote(''); }}>Resolve</button>}
                   </div>
                 </td>
               </tr>

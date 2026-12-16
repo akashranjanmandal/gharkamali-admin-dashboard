@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { OpsAPI } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 import { inr, dtT, Badge, Modal, asList } from './shared';
 
 const REASONS: Record<string, string> = {
@@ -16,6 +17,7 @@ const REASONS: Record<string, string> = {
 
 export default function FeeRefundsTab() {
   const qc = useQueryClient();
+  const pp = usePagePerms('payroll');
   const [status, setStatus] = useState('pending');
   const [modal, setModal] = useState<{ row: any; action: 'approve' | 'reject' } | null>(null);
   const [f, setF] = useState({ note: '', method: 'upi', reference: '', override_reason: '' });
@@ -77,7 +79,7 @@ export default function FeeRefundsTab() {
                 <td style={{ fontSize: '0.76rem' }}>{dtT(r.created_at || r.createdAt)}<div style={{ color: 'var(--text-muted)' }}>{r.requested_role}</div></td>
                 <td style={{ fontSize: '0.76rem', color: 'var(--text-muted)', maxWidth: 220 }}>{r.decision_note || '—'}</td>
                 <td style={{ textAlign: 'right' }}>
-                  {r.status === 'pending' && (
+                  {r.status === 'pending' && pp.approve && (
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                       <button className="btn btn-xs btn-primary" onClick={() => { setModal({ row: r, action: 'approve' }); setF({ note: '', method: 'upi', reference: '', override_reason: '' }); }}>Approve</button>
                       <button className="btn btn-xs btn-danger-ghost" onClick={() => { setModal({ row: r, action: 'reject' }); setF({ note: '', method: 'upi', reference: '', override_reason: '' }); }}>Reject</button>

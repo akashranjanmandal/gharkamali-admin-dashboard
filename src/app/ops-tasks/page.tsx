@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import VisitReportModal from '@/components/visits/VisitReportModal';
 import { OpsAPI } from '@/lib/opsApi';
+import { usePagePerms } from '@/lib/perms';
 import { OPS_TASK_TYPES, OPS_TASK_STATUSES, titleCase, dt, fmtIST } from '@/components/visits/shared';
 
 const STATUS_CLS: Record<string, string> = { open: 'badge-gold', in_progress: 'badge-blue', done: 'badge-green', cancelled: 'badge-gray' };
@@ -15,6 +16,7 @@ const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10
 
 export default function OpsTasksPage() {
   const qc = useQueryClient();
+  const pp = usePagePerms('operations');
   const [status, setStatus] = useState('open,in_progress');
   const [type, setType] = useState('');
   const [viewer, setViewer] = useState<any>(null);
@@ -55,7 +57,7 @@ export default function OpsTasksPage() {
           <h1 className="page-title" style={{ marginBottom: 4 }}>Ops Tasks</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Follow-ups from low ratings, disputed or flagged visits, missing checkouts and customer requests.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => { setForm(blank); setCreateOpen(true); }}>New task</button>
+        {pp.create && <button className="btn btn-primary" onClick={() => { setForm(blank); setCreateOpen(true); }}>New task</button>}
       </div>
 
       <div className="card" style={{ padding: 16, marginBottom: 16, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
@@ -110,8 +112,8 @@ export default function OpsTasksPage() {
                   <td style={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}>{fmtIST(t.created_at || t.createdAt)}</td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                      {t.status === 'open' && <button className="btn btn-xs btn-ghost" disabled={updMut.isPending} onClick={() => updMut.mutate({ id: t.id, body: { status: 'in_progress' } })}>Start</button>}
-                      <button className="btn btn-xs btn-outline" onClick={() => setEdit({ id: t.id, title: t.title, status: t.status, due_date: t.due_date ? String(t.due_date).slice(0, 10) : '', resolution_note: t.resolution_note || '' })}>Update</button>
+                      {t.status === 'open' && pp.edit && <button className="btn btn-xs btn-ghost" disabled={updMut.isPending} onClick={() => updMut.mutate({ id: t.id, body: { status: 'in_progress' } })}>Start</button>}
+                      {pp.edit && <button className="btn btn-xs btn-outline" onClick={() => setEdit({ id: t.id, title: t.title, status: t.status, due_date: t.due_date ? String(t.due_date).slice(0, 10) : '', resolution_note: t.resolution_note || '' })}>Update</button>}
                     </div>
                   </td>
                 </tr>
@@ -121,7 +123,7 @@ export default function OpsTasksPage() {
         </table>
       </div>
 
-      {createOpen && (
+      {createOpen && pp.create && (
         <div className="modal-overlay" onClick={() => setCreateOpen(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 500 }}>
             <div className="modal-header"><h3>New ops task</h3><button className="modal-close" onClick={() => setCreateOpen(false)}>✕</button></div>
@@ -144,7 +146,7 @@ export default function OpsTasksPage() {
         </div>
       )}
 
-      {edit && (
+      {edit && pp.edit && (
         <div className="modal-overlay" onClick={() => setEdit(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
             <div className="modal-header"><h3>Update task #{edit.id}</h3><button className="modal-close" onClick={() => setEdit(null)}>✕</button></div>
