@@ -8,7 +8,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/components/AdminLayout';
 import { ApprovalsAPI, ApprovalThresholds } from '@/lib/commerceApi';
-import { usePerms, MODULES } from '@/lib/perms';
+import { usePerms, moduleLabel } from '@/lib/perms';
 import { useAdmin } from '@/store/admin';
 
 const inr = (paise: any) => (paise == null ? '—' : `₹${(Number(paise) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`);
@@ -78,7 +78,7 @@ export default function ApprovalsPage() {
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-2)' }}>{r.summary}</div>
                           {r.reason && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Reason: {r.reason}</div>}
                         </td>
-                        <td style={{ fontSize: '0.78rem' }}>{(MODULES as any)[r.module] || r.module}</td>
+                        <td style={{ fontSize: '0.78rem' }}>{moduleLabel(r.module)}</td>
                         <td style={{ fontWeight: 800 }}>{r.amount_paise != null ? inr(r.amount_paise) : r.value_percent != null ? `${Number(r.value_percent)}%` : '—'}</td>
                         <td style={{ fontSize: '0.78rem' }}>{r.requested_by_name || `#${r.requested_by}`}<div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{fmtDT(r.created_at || r.createdAt)}</div></td>
                         <td><span className={`badge badge-sm ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{r.status}</span></td>

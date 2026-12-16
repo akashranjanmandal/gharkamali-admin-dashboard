@@ -327,7 +327,7 @@ export default function AdminBookingsPage() {
                     <div style={{ marginTop: 24, padding: 16, background: 'var(--bg)', borderRadius: 16 }}>
                       <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Customer Notes</h5>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'start', color: 'var(--text)', fontSize: '0.85rem', fontStyle: 'italic' }}>
-                        <IconMessageCircle size={16} /> "{bookingDetail.customer_notes}"
+                        <IconMessageCircle size={16} /> &ldquo;{bookingDetail.customer_notes}&rdquo;
                       </div>
                     </div>
                   )}
@@ -340,7 +340,7 @@ export default function AdminBookingsPage() {
                     <div style={{ marginTop: 24, padding: 16, background: 'var(--bg)', borderRadius: 16 }}>
                       <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--error)', textTransform: 'uppercase', marginBottom: 8 }}>Cancellation Reason</h5>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'start', color: 'var(--text)', fontSize: '0.85rem', fontStyle: 'italic' }}>
-                        <IconMessageCircle size={16} /> "{bookingDetail.cancellation_reason || bookingDetail.cancellationReason}"
+                        <IconMessageCircle size={16} /> &ldquo;{bookingDetail.cancellation_reason || bookingDetail.cancellationReason}&rdquo;
                       </div>
                     </div>
                   )}

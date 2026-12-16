@@ -58,6 +58,7 @@ export const MODULES = [
   { key: 'audit', label: 'Audit Logs' },
 ] as const;
 export type ModuleKey = typeof MODULES[number]['key'];
+export const moduleLabel = (key?: string | null) => MODULES.find((m) => m.key === key)?.label || key || '';
 
 // What a supervisor's role reaches (backend SUPERVISOR_MODULES). Informational:
 // the live answer for a signed-in supervisor still comes from /admin/rbac/me.
@@ -182,19 +183,19 @@ export function usePerms() {
 export function usePagePerms(moduleOverride?: ModuleKey) {
   const pathname = usePathname();
   const p = usePerms();
-  const module = moduleOverride || moduleForPath(pathname || '');
+  const mod = moduleOverride || moduleForPath(pathname || '');
   // Unmapped pages are Super Admin territory on the backend (no module = 403
   // for everyone else), so only admin gets write buttons there.
-  const unmapped = !module;
-  const w = (a: Action) => (unmapped ? p.isSuperAdmin : p.can(module, a));
+  const unmapped = !mod;
+  const w = (a: Action) => (unmapped ? p.isSuperAdmin : p.can(mod as ModuleKey, a));
   return {
     ...p,
-    module,
+    module: mod,
     create: w('create'),
     edit: w('edit'),
     del: w('delete'),
     approve: w('approve'),
     export: w('export'),
-    anyWrite: unmapped ? p.isSuperAdmin : p.canManage(module),
+    anyWrite: unmapped ? p.isSuperAdmin : p.canManage(mod as ModuleKey),
   };
 }

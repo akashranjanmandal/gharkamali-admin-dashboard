@@ -6,7 +6,7 @@ import { Fragment, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import AdminLayout from '@/components/AdminLayout';
 import { AdminAPI } from '@/lib/api';
-import { MODULES } from '@/lib/perms';
+import { MODULES, moduleLabel } from '@/lib/perms';
 
 type Log = {
   id: number; actor_id?: number; actor_name?: string; actor_role?: string;
@@ -40,7 +40,7 @@ export default function AuditPage() {
     refetchInterval: 60_000,
   });
   const logs: Log[] = Array.isArray(data) ? (data as any) : [];
-  const moduleKeys = Array.from(new Set(['auth', ...Object.keys(MODULES), ...logs.map((l) => l.module).filter(Boolean)])).sort();
+  const moduleKeys = Array.from(new Set(['auth', ...MODULES.map((m) => m.key), ...logs.map((l) => l.module).filter(Boolean)])).sort();
 
   return (
     <AdminLayout>
@@ -62,7 +62,7 @@ export default function AuditPage() {
       <div className="card" style={{ padding: 12, marginBottom: 14, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <select className="input" style={{ width: 170 }} value={f.module} onChange={(e) => set('module', e.target.value)}>
           <option value="">All sections</option>
-          {moduleKeys.map((m) => <option key={m} value={m}>{m === 'auth' ? 'Sign-ins (auth)' : (MODULES as any)[m] || m}</option>)}
+          {moduleKeys.map((m) => <option key={m} value={m}>{m === 'auth' ? 'Sign-ins (auth)' : moduleLabel(m)}</option>)}
         </select>
         <select className="input" style={{ width: 130 }} value={f.action} onChange={(e) => set('action', e.target.value)}>
           {ACTIONS.map((a) => <option key={a} value={a}>{a || 'All actions'}</option>)}
@@ -95,7 +95,7 @@ export default function AuditPage() {
                         <td style={{ whiteSpace: 'nowrap' }}><strong>{l.actor_name || (l.actor_id ? `#${l.actor_id}` : '—')}</strong><span style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}> · {l.actor_role}</span></td>
                         <td><span className={`badge badge-sm ${l.action === 'export' ? 'badge-blue' : l.method === 'DELETE' ? 'badge-red' : 'badge-gray'}`}>{l.action}</span> <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{l.method}</span></td>
                         <td>{l.outcome ? <span className={`badge badge-sm ${l.outcome === 'success' ? 'badge-green' : l.outcome === 'pending_approval' ? 'badge-yellow' : 'badge-red'}`}>{l.outcome.replace('_', ' ')}</span> : '—'}{l.status_code ? <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}> {l.status_code}</span> : null}</td>
-                        <td>{(MODULES as any)[l.module] || l.module}</td>
+                        <td>{moduleLabel(l.module)}</td>
                         <td style={{ fontSize: '0.75rem' }}>{l.entity_type ? `${l.entity_type} #${l.entity_id ?? ''}` : '—'}</td>
                         <td style={{ maxWidth: 360 }}><div style={{ fontFamily: 'monospace', fontSize: '0.72rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.path}</div></td>
                         <td style={{ whiteSpace: 'nowrap', color: 'var(--text-muted)', fontSize: '0.72rem' }}>{l.ip || '—'}</td>
