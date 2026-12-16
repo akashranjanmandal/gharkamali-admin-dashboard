@@ -8,6 +8,7 @@ import { fetchAllPages } from '@/lib/utils';
 import ExportButton from '@/components/ExportButton';
 import PeriodFilter, { Period } from '@/components/PeriodFilter';
 import { IconSearch, IconDownload, IconTrash, IconPencil } from '@tabler/icons-react';
+import { usePagePerms } from '@/lib/perms';
 
 // Permanent register of every manually generated invoice — the record the
 // accounts/CA reconciliation works from. The OFFICIAL number is the GKM
@@ -21,6 +22,7 @@ export default function ManualInvoicesPage() {
   const [editModal, setEditModal] = useState<any>(null); // invoice being corrected
   const [editForm, setEditForm] = useState<any>({});
   const [saving, setSaving] = useState(false);
+  const pp = usePagePerms();
 
   // Period filtering is SERVER-SIDE (on invoice_date, falling back to the
   // creation date) so it spans all pages — filtering just the loaded 20 rows
@@ -44,22 +46,24 @@ export default function ManualInvoicesPage() {
     setDownloading(null);
   };
 
-  // Permanently removes the invoice AND its GKM number. Deleting the latest
-  // invoice frees its number for the next one; deleting an older one leaves a
-  // gap in the series. Any booking/subscription created with it is kept.
+  // Invoices are never deleted (security report): voiding keeps the GKM
+  // number in the series, records the reason and drops the invoice from
+  // dashboard / analytics totals. A booking or subscription made with it stays.
   const remove = async (m: any) => {
     const label = m.gkm_invoice_number || m.invoice_number;
-    if (!window.confirm(
-      `Delete invoice ${label} for ${m.customer_name} (₹${Number(m.total_amount ?? 0).toLocaleString('en-IN')})?\n\n` +
-      'This permanently removes the invoice and its GKM number. A booking or subscription created with it is NOT deleted.'
-    )) return;
+    const reason = window.prompt(
+      `Void invoice ${label} for ${m.customer_name} (₹${Number(m.total_amount ?? 0).toLocaleString('en-IN')})?\n\n` +
+      'Its number is kept and it stops counting in totals. Enter the reason (required, audited):'
+    );
+    if (reason === null) return;
+    if (reason.trim().length < 3) { toast.error('A reason of at least 3 characters is required'); return; }
     setDeleting(m.id);
     try {
-      const res: any = await AdminAPI.deleteManualInvoice(m.id);
-      toast.success(res?.message || 'Invoice deleted');
+      const res: any = await AdminAPI.voidManualInvoice(m.id, reason.trim());
+      toast.success(res?.message || 'Invoice voided');
       refetch();
     } catch (e: any) {
-      toast.error(e.message || 'Failed to delete invoice');
+      toast.error(e.message || 'Failed to void invoice');
     }
     setDeleting(null);
   };
@@ -241,12 +245,17 @@ export default function ManualInvoicesPage() {
                         <button className="btn btn-xs btn-outline" disabled={downloading === m.id} onClick={() => download(m)} style={{ gap: 4 }}>
                           <IconDownload size={13} /> {downloading === m.id ? '…' : 'Invoice'}
                         </button>
-                        <button className="btn btn-xs btn-ghost" onClick={() => openEdit(m)} style={{ gap: 4 }} title="Correct name / address / date">
-                          <IconPencil size={13} /> Edit
-                        </button>
-                        <button className="btn btn-xs btn-danger" disabled={deleting === m.id} onClick={() => remove(m)} style={{ gap: 4 }} title="Delete invoice">
-                          <IconTrash size={13} /> {deleting === m.id ? '…' : 'Delete'}
-                        </button>
+                        {pp.edit && !m.is_void && (
+                          <button className="btn btn-xs btn-ghost" onClick={() => openEdit(m)} style={{ gap: 4 }} title="Correct name / address / date">
+                            <IconPencil size={13} /> Edit
+                          </button>
+                        )}
+                        {pp.edit && !m.is_void && (
+                          <button className="btn btn-xs btn-danger" disabled={deleting === m.id} onClick={() => remove(m)} style={{ gap: 4 }} title="Void invoice (number kept)">
+                            <IconTrash size={13} /> {deleting === m.id ? '…' : 'Void'}
+                          </button>
+                        )}
+                        {m.is_void && <span className="badge badge-sm badge-red" title={m.void_reason || ''}>VOID</span>}
                       </div>
                     </td>
                   </tr>

@@ -61,9 +61,10 @@ const daysLeft = (due?: string | null) => (due ? Math.ceil((new Date(due).getTim
 
 export default function RatingAppealsPage() {
   const qc = useQueryClient();
-  const { canManage } = usePerms();
+  const { canApprove } = usePerms();
   const { user } = useAdmin();
-  const canDecide = canManage('staff');
+  // POST /admin/rating-appeals/:id/decide resolves to staff:approve.
+  const canDecide = canApprove('staff');
 
   const [view, setView] = useState<'appeals' | 'warnings'>('appeals');
   const [tab, setTab] = useState<StatusTab>('pending');

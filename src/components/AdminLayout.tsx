@@ -8,7 +8,8 @@ import AdminNotificationListener from './AdminNotificationListener';
 import NotificationBell from './NotificationBell';
 import CheckInButton from './CheckInButton';
 import toast from 'react-hot-toast';
-import { usePerms, moduleForPath, ROLE_LANDING } from '@/lib/perms';
+import { usePerms, moduleForPath, landingFor, isSupervisorPage, basePath, SUPER_ADMIN_PAGES } from '@/lib/perms';
+import SupervisorLayout from './SupervisorLayout';
 
 // Matches the server default shown to customers when no custom message is set.
 const DEFAULT_PAUSE_MESSAGE = "We're not serviceable right now — we'll be back very soon!";
@@ -68,8 +69,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (isLoading || pathname === '/login') return;
     if (!isAuthenticated) { router.replace('/login'); return; }
-    // Supervisors should never see admin-only pages
-    if (user?.role === 'supervisor' && !pathname.startsWith('/supervisor')) {
+    // Supervisors only reach the admin pages whose lists the backend scopes to
+    // their own team (SUPERVISOR_PAGES); everything else sends them home.
+    if (user?.role === 'supervisor' && !pathname.startsWith('/supervisor') && !isSupervisorPage(pathname)) {
       router.replace('/supervisor/dashboard');
     }
   }, [isAuthenticated, isLoading, pathname, user]);
@@ -104,7 +106,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }, 300);
   }, []);
 
-  if (pathname === '/login') return <>{children}</>;
+  if (pathname === '/login' || pathname === '/accept-invite') return <>{children}</>;
+  // Scoped admin pages open inside the supervisor portal chrome.
+  if (!isLoading && user?.role === 'supervisor' && isSupervisorPage(pathname)) {
+    return <SupervisorLayout>{children}</SupervisorLayout>;
+  }
   if (isLoading) return (
     <div style={{ minHeight: '100svh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
       <div style={{ textAlign: 'center' }}>
@@ -118,8 +124,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // RBAC page guard — the backend rejects the API calls anyway; this shows a
   // clear explanation instead of a page full of failed requests.
   const pageModule = moduleForPath(pathname);
-  if (perms.loaded && pageModule && !perms.canView(pageModule)) {
-    const home = ROLE_LANDING[perms.role || ''] || '/dashboard';
+  const superAdminOnly = SUPER_ADMIN_PAGES.includes(basePath(pathname));
+  if (perms.loaded && ((superAdminOnly && !perms.isSuperAdmin) || (!superAdminOnly && pageModule && !perms.canView(pageModule)))) {
+    const home = landingFor(perms.role);
     return (
       <div className="admin-layout">
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
