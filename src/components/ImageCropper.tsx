@@ -10,7 +10,8 @@ interface Props {
   photo: Blob;
   aspect: number;            // width / height
   outWidth: number;          // px of the saved JPEG
-  background?: 'blur' | string;
+  background?: 'blur' | 'edge' | string;
+  whole?: boolean;           // start with the whole photo visible
   title?: string;
   hint?: string;
   radius?: number;           // corner radius the app shows it with (preview only)
@@ -39,12 +40,22 @@ function render(canvas: HTMLCanvasElement, img: HTMLImageElement, W: number, asp
     const c = sizeAt(1, imgAspect, aspect);
     t.getContext('2d')!.drawImage(img, (t.width - t.width * c.w) / 2, (t.height - t.height * c.h) / 2, t.width * c.w, t.height * c.h);
     ctx.drawImage(t, 0, 0, W, H);
-  } else {
+  } else if (bg !== 'edge') {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
   }
   const s = sizeAt(view.zoom, imgAspect, aspect);
-  ctx.drawImage(img, W * ((1 - s.w) / 2 + view.x), H * ((1 - s.h) / 2 + view.y), W * s.w, H * s.h);
+  const x = W * ((1 - s.w) / 2 + view.x), y = H * ((1 - s.h) / 2 + view.y), w = W * s.w, h = H * s.h;
+  if (bg === 'edge') {
+    // Stretch the photo's outermost pixels into the gaps: seamless for designs
+    // with a plain border colour.
+    const { naturalWidth: nw, naturalHeight: nh } = img;
+    if (x > 0) ctx.drawImage(img, 0, 0, 1, nh, 0, y, x + 1, h);
+    if (x + w < W) ctx.drawImage(img, nw - 1, 0, 1, nh, x + w - 1, y, W - x - w + 1, h);
+    if (y > 0) ctx.drawImage(img, 0, 0, nw, 1, x, 0, w, y + 1);
+    if (y + h < H) ctx.drawImage(img, 0, nh - 1, nw, 1, x, y + h - 1, w, H - y - h + 1);
+  }
+  ctx.drawImage(img, x, y, w, h);
 }
 
 const toJpeg = (canvas: HTMLCanvasElement) => new Promise<File>((resolve, reject) => canvas.toBlob(
@@ -52,20 +63,22 @@ const toJpeg = (canvas: HTMLCanvasElement) => new Promise<File>((resolve, reject
 
 const UNREADABLE = 'This photo can’t be opened. Use a JPG, PNG or WebP (iPhone HEIC photos need converting first).';
 
-// The default crop: fills the frame from the middle of the photo.
-export async function autoCrop(photo: Blob, aspect: number, outWidth: number): Promise<File> {
+// The default crop: fills the frame from the middle of the photo, or with
+// `whole` keeps all of it and extends its edges into the gaps.
+export async function autoCrop(photo: Blob, aspect: number, outWidth: number, whole = false): Promise<File> {
   const url = URL.createObjectURL(photo);
   try {
     const img = new Image();
     img.src = url;
     await img.decode().catch(() => { throw new Error(UNREADABLE); });
     const canvas = document.createElement('canvas');
-    render(canvas, img, outWidth, aspect, FILL, 'blur');
+    const a = img.naturalWidth / img.naturalHeight;
+    render(canvas, img, outWidth, aspect, whole ? { ...FILL, zoom: Math.min(a / aspect, aspect / a) } : FILL, whole ? 'edge' : 'blur');
     return await toJpeg(canvas);
   } finally { URL.revokeObjectURL(url); }
 }
 
-export default function ImageCropper({ photo, aspect, outWidth, background = 'blur', title = 'Adjust photo', hint = 'This is exactly what customers will see.', radius = 16, onDone, onCancel }: Props) {
+export default function ImageCropper({ photo, aspect, outWidth, whole = false, background = whole ? 'edge' : 'blur', title = 'Adjust photo', hint = 'This is exactly what customers will see.', radius = 16, onDone, onCancel }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -76,7 +89,7 @@ export default function ImageCropper({ photo, aspect, outWidth, background = 'bl
   useEffect(() => {
     const url = URL.createObjectURL(photo);
     const el = new Image();
-    el.onload = () => { setImg(el); setView(FILL); };
+    el.onload = () => { const a = el.naturalWidth / el.naturalHeight; setImg(el); setView(whole ? { ...FILL, zoom: Math.min(a / aspect, aspect / a) } : FILL); };
     el.onerror = () => { toast.error(UNREADABLE); onCancel(); };
     el.src = url;
     return () => URL.revokeObjectURL(url);
@@ -149,10 +162,11 @@ export default function ImageCropper({ photo, aspect, outWidth, background = 'bl
           {view.zoom < 0.999 && (
             <div className="crop-controls" style={{ marginTop: 14 }}>
               <span>Background</span>
+              <button type="button" aria-pressed={bg === 'edge'} className={`btn btn-sm ${bg === 'edge' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setBg('edge')}>Extend edges</button>
               <button type="button" aria-pressed={bg === 'blur'} className={`btn btn-sm ${bg === 'blur' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setBg('blur')}>Blurred photo</button>
               <button type="button" aria-pressed={bg === '#ffffff'} className={`btn btn-sm ${bg === '#ffffff' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setBg('#ffffff')}>White</button>
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-                <input type="color" value={bg === 'blur' ? '#03411a' : bg} onChange={e => setBg(e.target.value)} /> Colour
+                <input type="color" value={!bg.startsWith('#') ? '#03411a' : bg} onChange={e => setBg(e.target.value)} /> Colour
               </label>
             </div>
           )}
